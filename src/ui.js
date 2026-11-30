@@ -349,6 +349,7 @@ function buildSettings() {
       buildSettings();
     }, 'danger');
     const c = document.createElement('p'); c.className = 'credits'; c.textContent = t('credits', { v: GAME.version }); body.appendChild(c);
+    const as = document.createElement('p'); as.className = 'credits'; as.style.fontSize = '11px'; as.style.opacity = '.75'; as.textContent = Ads.adStatus(); body.appendChild(as);
   }
 }
 

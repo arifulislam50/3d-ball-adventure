@@ -11,9 +11,19 @@ const Bridge = native ? registerPlugin('UnityAdsBridge') : null;
 export function initAds() {
   if (!save.ads) save.ads = { levels: 0, runs: 0, coinsDay: '', coinsCount: 0 };
   if (!save.ads.spinDay) save.ads.spinDay = ''; if (!save.ads.giftDay) save.ads.giftDay = '';
+  if (native && ADS.gameId) {
+    Bridge.addListener('adsReady', (r) => { status.init = r.ok ? 'OK' : 'FAIL ' + (r.error || ''); });
+    Bridge.addListener('adLoad', (r) => { status[r.placement] = r.ok ? 'ready' : (r.error || 'fail'); });
+  }
   if (native && ADS.gameId) Bridge.init({ gameId: ADS.gameId, testMode: ADS.testMode, placements: [ADS.interstitial, ADS.rewarded] }).catch(() => {});
 }
 
+const status = { init: native ? 'starting…' : 'demo (browser)' };
+// Short text for the Settings screen, so we can see why a video is not showing
+export function adStatus() {
+  const short = (v) => (v || 'waiting…').toString().slice(0, 70);
+  return `Ads ${ADS.gameId} · init: ${short(status.init)} · video: ${short(status[ADS.rewarded])} · full: ${short(status[ADS.interstitial])}`;
+}
 let busy = false;
 async function show(placement) {
   if (busy) return { shown: false, completed: false };

@@ -61,9 +61,13 @@ public class UnityAdsPlugin extends Plugin {
         if (!initialized || loaded.contains(placement) || loading.contains(placement)) return;
         loading.add(placement);
         UnityAds.load(placement, new IUnityAdsLoadListener() {
-            @Override public void onUnityAdsAdLoaded(String placementId) { loading.remove(placementId); loaded.add(placementId); }
+            @Override public void onUnityAdsAdLoaded(String placementId) {
+                loading.remove(placementId); loaded.add(placementId);
+                JSObject r = new JSObject(); r.put("placement", placementId); r.put("ok", true); notifyListeners("adLoad", r);
+            }
             @Override public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 loading.remove(placementId);
+                JSObject r = new JSObject(); r.put("placement", placementId); r.put("ok", false); r.put("error", error + ": " + message); notifyListeners("adLoad", r);
                 // try again a bit later
                 getBridge().getWebView().postDelayed(() -> load(placementId), 30000);
             }
