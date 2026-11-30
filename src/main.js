@@ -4,6 +4,7 @@ import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex } from './config.js';
 import { save, persist, prog } from './storage.js';
 import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio } from './audio.js';
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
+import { initAds } from './ads.js';
 import { generateLevel, segAt, endlessGen, nextChunk } from './levels.js';
 import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
@@ -199,7 +200,7 @@ function diffMods() {
 function resetRunState() {
   const dm = diffMods();
   S.maxLives = S.endless ? 1 : Math.max(1, 3 + (save.upgrades.lives || 0) + dm.lives);
-  S.lives = S.maxLives; S.lostLives = 0; S.coinsF = 0; S.invuln = 0; S.time = 0; S.wt = 0; S.continues = 0; S.distance = 0;
+  S.lives = S.maxLives; S.lostLives = 0; S.coinsF = 0; S.invuln = 0; S.time = 0; S.wt = 0; S.continues = 0; S.adContinued = false; S.distance = 0;
   S.power = { speed: 0, shield: 0, magnet: 0, double: 0, slow: 0, ghost: 0, x2: 0, star: 0, fly: 0 };
   S.meteorT = 2.5; sparks.clear(); S.combo = 0; S.bestCombo = 0; S.hints = {};
   if (save.upgrades.freeShield) S.power.shield = powerTime('shield');
@@ -342,7 +343,8 @@ function runOver() {
 export function continueRun(useTicket) {
   if (S.mode !== 'gameover') return false;
   const cost = 50 * (S.continues + 1);
-  if (useTicket) { if (save.items.tickets <= 0) return false; save.items.tickets--; }
+  if (useTicket === 'ad') { /* paid for by watching a video */ }
+  else if (useTicket) { if (save.items.tickets <= 0) return false; save.items.tickets--; }
   else { if (save.coins < cost) return false; save.coins -= cost; }
   S.continues++; persist();
   S.lives = 1; UI.hudStart({ endless: S.endless, lvl: S.lvl, boss: S.level.boss, lives: 1, max: S.maxLives, keep: true });
@@ -384,9 +386,16 @@ function completeLevel() {
   save.stats.bestCombo = Math.max(save.stats.bestCombo || 0, S.bestCombo);
   xpGain(L.boss ? 80 : 25);
   const rares = grantRares();
+  // Finishing the last level of a world opens the next world for free
+  let newWorld = null;
+  if (S.lvl >= LEVELS_PER_WORLD) {
+    const nw = WORLDS[worldIndex(S.worldId) + 1];
+    if (nw && !save.worlds.includes(nw.id)) { save.worlds.push(nw.id); newWorld = nw.id; }
+  }
   persist();
   for (let i = 0; i < 4; i++) sparks.emit(new THREE.Vector3(ball.position.x + (i - 1.5), ball.position.y + 2, ball.position.z - 2), [0xffd23a, 0xff5a8a, 0x5ad1ff, 0x7ee37a][i], 25, 6, 1.2, 5, 1, 0.45);
-  UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares });
+  S.lastReward = earned + bonus;
+  UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares, newWorld });
 }
 
 // ---------------- Meteors (boss levels) ----------------
@@ -902,6 +911,7 @@ const API = {
   state: S, initAudio, sfx, vibrate, jump,
 };
 UI.init(API);
+initAds();
 applyGraphics();
 applyLook();
 showMenuScene();

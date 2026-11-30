@@ -6,6 +6,8 @@ import { BALLS, TRAILS, STYLE, PETS, UPGRADES, SPECIAL, DAILY_REWARDS, SPIN_PRIZ
 import { ensureMissions, ACHIEVEMENTS, claimableCount, giftAvailable, giftDay, claimGift, freeSpin, spinWheel, givePrize, openMysteryBox, dailyOffer, ownsWorld, xpNeeded, TITLES, FRAMES, legendPackOwned, buyLegendPack, affordableNew, markSeen } from './progress.js';
 import { THEMES } from './world.js';
 import { shareText, openUrl } from './native.js';
+import * as Ads from './ads.js';
+import { ADS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
 let api = null;
@@ -88,7 +90,8 @@ function buildLevels() {
   grid.innerHTML = '';
   if (!ownsWorld(selWorld)) {
     grid.classList.add('hidden'); lockBox.classList.remove('hidden');
-    lockBox.innerHTML = `<div class="big-emoji">${w.icon}</div><b>${t('buyWorld', { w: tName(w.name) })}</b>`;
+    const prevW = WORLDS[WORLDS.findIndex((x) => x.id === w.id) - 1];
+    lockBox.innerHTML = `<div class="big-emoji">${w.icon}</div><b>${t('buyWorld', { w: tName(w.name) })}</b>` + (prevW ? `<p class="small">${t('orFinish', { w: prevW.icon + ' ' + tName(prevW.name) })}</p>` : '');
     const btn = document.createElement('button'); btn.className = 'main-btn small-btn'; btn.innerHTML = coinSpan(w.price); btn.disabled = save.coins < w.price;
     click(btn, () => buy(w.price, () => { save.worlds.push(w.id); }, () => buildLevels())); lockBox.appendChild(btn);
     return;
@@ -212,6 +215,15 @@ function buildShop() {
     const gday = giftDay();
     addRow('🎁', t('dailyGift'), `${t('dayN', { n: gday })} · ${coinSpan(DAILY_REWARDS[gday - 1])}${gday === 7 ? ' + 📦' : ''}`, giftAvailable() ? t('claim') : t('claimed'),
       () => { const r = claimGift(); if (r) { api.sfx.gift(); popup('🎁', t('dailyGift'), `${t('dayN', { n: r.day })}: ${coinSpan(r.coins)}`, () => r.box && rewardPopup(r.box)); buildShop(); updateDots(); } }, giftAvailable() ? 'green' : 'done', !giftAvailable());
+    const left = Ads.freeCoinsLeft();
+    addRow('📺', t('adCoins'), t('adCoinsSub', { n: left }), left > 0 ? `${t('adWatch')} +${ADS.freeCoins}` : '✔',
+      async () => { if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += ADS.freeCoins; persist(); api.sfx.gift(); updateWallets(); message(`+${ADS.freeCoins} 🪙`); buildShop(); } else message(t('adNotReady')); },
+      left > 0 ? 'green' : 'done', left <= 0);
+    if (!giftAvailable() && save.ads.giftDay !== todayStr()) {
+      const g = DAILY_REWARDS[(((save.daily.streak || 1) - 1) % 7)];
+      addRow('🎁', t('adGift'), t('adGiftSub', { n: g }), t('adWatch'),
+        async () => { if (await Ads.rewarded()) { save.ads.giftDay = todayStr(); save.coins += g; persist(); api.sfx.gift(); updateWallets(); message(`+${g} 🪙`); buildShop(); } else message(t('adNotReady')); }, 'green');
+    }
     addRow('🎡', t('spin'), '', freeSpin() ? t('spinFree') : t('spinCost', { n: SPECIAL.spin }), openSpin, freeSpin() ? 'green' : '');
     addRow('🏆', t('legendPack'), `${t('legendPackSub')}`, legendPackOwned() ? '✔' : coinSpan(SPECIAL.legendPack),
       () => { if (buyLegendPack()) { api.sfx.buy(); api.applyLook(); updateWallets(); popup(`<img src="${api.ballThumb(LEGEND_PACK.ball)}" width="90">`, t('legendPack'), t('legendPackSub')); buildShop(); } else { api.sfx.error(); message(t('notEnough')); } },
@@ -232,10 +244,14 @@ function buildWheel() {
   w.innerHTML = SPIN_PRIZES.map((p, i) => { const a = (i + 0.5) * 360 / n; return `<span style="transform:translate(-50%,-50%) rotate(${a}deg) translateY(-84px) rotate(${-a}deg)">${p.type === 'coins' ? '🪙' + p.label : p.label}</span>`; }).join('');
 }
 function openSpin() { buildWheel(); updateSpinBtn(); $('spinPop').classList.remove('hidden'); }
-function updateSpinBtn() { $('spinGo').innerHTML = freeSpin() ? t('spinFree') : t('spinCost', { n: SPECIAL.spin }); }
-function doSpin() {
+function updateSpinBtn() {
+  $('spinGo').innerHTML = freeSpin() ? t('spinFree') : t('spinCost', { n: SPECIAL.spin });
+  const sa = $('spinAd'); sa.textContent = t('adSpin'); sa.classList.toggle('hidden', freeSpin() || save.ads.spinDay === todayStr());
+}
+function doSpin(paidByAd) {
   if (spinning) return;
-  if (!freeSpin()) { if (save.coins < SPECIAL.spin) { api.sfx.error(); message(t('notEnough')); return; } save.coins -= SPECIAL.spin; }
+  if (paidByAd === true) { /* video watched */ }
+  else if (!freeSpin()) { if (save.coins < SPECIAL.spin) { api.sfx.error(); message(t('notEnough')); return; } save.coins -= SPECIAL.spin; }
   else save.spin.last = todayStr();
   persist(); updateWallets();
   spinning = true;
@@ -378,6 +394,16 @@ async function doShare(score) {
 }
 
 // ---------------- Complete / game over ----------------
+let levelAdPending = false, skipInterstitial = false, runAdPending = false;
+// Full-screen ad after every 3 finished levels (shown when leaving the result screen)
+async function leaveComplete(go) {
+  if (levelAdPending) { levelAdPending = false; if (skipInterstitial) Ads.countLevel(); else await Ads.afterLevel(); }
+  go();
+}
+async function leaveGameOver(go) {
+  if (runAdPending) { runAdPending = false; await Ads.afterRun(); }
+  go();
+}
 export function showComplete(o) {
   $('completeIcon').textContent = o.boss ? '👑' : '🏆';
   $('completeTitle').textContent = o.boss ? t('bossDefeated') : t('levelComplete');
@@ -389,14 +415,22 @@ export function showComplete(o) {
   const lastInWorld = o.lvl >= LEVELS_PER_WORLD;
   const wi = WORLDS.findIndex((w) => w.id === o.worldId), nextW = WORLDS[wi + 1];
   $('nextBtn').textContent = lastInWorld ? (nextW ? `${nextW.icon} ${tName(nextW.name)}` : t('playAgain')) : t('nextLevel');
-  $('nextBtn').onclick = () => {
+  const ad = $('adDoubleBtn'); ad.textContent = t('adDouble'); ad.disabled = false; ad.classList.toggle('hidden', !(o.earned + o.bonus > 0));
+  ad.onclick = async () => {
+    ad.disabled = true;
+    if (await Ads.rewarded()) { const n = o.earned + o.bonus; save.coins += n; persist(); updateWallets(); api.sfx.gift(); message(`+${n} 🪙 ${t('adThanks')}`, 1800); ad.classList.add('hidden'); skipInterstitial = true; }
+    else { ad.disabled = false; message(t('adNotReady')); }
+  };
+  skipInterstitial = false; levelAdPending = true;
+  if (o.newWorld) { const nw = worldById(o.newWorld); setTimeout(() => popup(nw.icon, t('worldOpened'), tName(nw.name)), 1500); }
+  $('nextBtn').onclick = () => leaveComplete(() => {
     api.sfx.click();
     if (!lastInWorld) return api.startLevel(o.worldId, o.lvl + 1);
     if (nextW && ownsWorld(nextW.id)) return api.startLevel(nextW.id, prog(nextW.id).unlocked);
     if (nextW) { goMenu(); selWorld = nextW.id; buildLevels(); showPanel('levelsPanel'); return; }
     api.startLevel(o.worldId, 1);
-  };
-  $('replayBtn').onclick = () => { api.sfx.click(); api.startLevel(o.worldId, o.lvl); };
+  });
+  $('replayBtn').onclick = () => leaveComplete(() => { api.sfx.click(); api.startLevel(o.worldId, o.lvl); });
   $('shareBtn').onclick = () => { api.sfx.click(); doShare(o.earned + o.bonus); };
   showPanel('completePanel'); rarePopups(o.rares); updateDots();
 }
@@ -411,6 +445,8 @@ export function showGameOver(o) {
   tk.classList.toggle('hidden', save.items.tickets <= 0); tk.textContent = t('continueTicket', { n: save.items.tickets });
   const cost = api.continueCost(); cc.innerHTML = t('continueCoins', { n: `<span class="coin-ico"></span>${cost}` }); cc.disabled = save.coins < cost;
   sk.classList.toggle('hidden', o.endless || save.items.skip <= 0); sk.textContent = t('skipLevel', { n: save.items.skip });
+  const ca = $('contAd'); ca.textContent = t('adContinue'); ca.disabled = false; ca.classList.toggle('hidden', !!api.state.adContinued);
+  runAdPending = !!o.endless;
   const tips = t('tips'); $('goTip').textContent = tips[Math.floor(Math.random() * tips.length)];
   showPanel('gameoverPanel'); rarePopups(o.rares);
 }
@@ -465,9 +501,20 @@ export function init(a) {
   click('resumeBtn', () => api.resumeGame());
   click('restartBtn', () => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl)));
   click('homeBtn', goMenu);
-  click('menuBtn', goMenu);
-  click('retryBtn', () => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl)));
-  click('goMenuBtn', goMenu);
+  click('menuBtn', () => leaveComplete(goMenu));
+  click('retryBtn', () => leaveGameOver(() => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl))));
+  click('goMenuBtn', () => leaveGameOver(goMenu));
+  click('contAd', async () => {
+    const b = $('contAd'); b.disabled = true;
+    if (await Ads.rewarded()) { runAdPending = false; api.state.adContinued = true; api.continueRun('ad'); }
+    else { b.disabled = false; message(t('adNotReady')); }
+  });
+  click('spinAd', async () => {
+    if (spinning) return; const b = $('spinAd'); b.disabled = true;
+    if (await Ads.rewarded()) { save.ads.spinDay = todayStr(); persist(); doSpin(true); }
+    else message(t('adNotReady'));
+    b.disabled = false; updateSpinBtn();
+  });
   click('contTicket', () => { if (!api.continueRun(true)) message(t('notEnough')); });
   click('contCoins', () => { if (!api.continueRun(false)) message(t('notEnough')); });
   click('skipBtn', () => api.skipLevel());

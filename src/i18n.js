@@ -15,6 +15,7 @@ const S = {
     p_speed: '⚡ SPEED', p_shield: '🛡️ SHIELD', p_magnet: '🧲 MAGNET', p_double: '🪽 DOUBLE JUMP', p_slow: '🐢 SLOW-MO', p_ghost: '👻 GHOST', p_x2: '✖️2 COINS',
     // levels
     world: 'WORLD', locked: 'LOCKED', buyWorld: 'Unlock {w}', boss: 'BOSS',
+    orFinish: 'Finish level 6 of {w} to open it free, or unlock now:', worldOpened: 'New world opened!', adDouble: '▶ ×2 COINS (video)', adContinue: '▶ CONTINUE (video)', adCoins: '📺 Free coins', adCoinsSub: 'Watch a video · {n} left today', adGift: '📺 Double today\'s gift', adGiftSub: 'Watch a video for +{n}', adSpin: '▶ EXTRA SPIN (video)', adWatch: '▶ WATCH', adNotReady: 'Video not ready, try again soon', adThanks: 'Thanks for watching!',
     // shop
     t_balls: 'BALLS', t_worlds: 'WORLDS', t_trails: 'TRAILS', t_style: 'STYLE', t_upgrades: 'UPGRADES', t_special: 'SPECIAL',
     equip: 'EQUIP', equipped: 'EQUIPPED', remove: 'REMOVE', owned: 'OWNED', max: 'MAX', rare: 'RARE', offer: '🔥 TODAY\'S OFFER', offerEnds: 'ends in {t}', new: 'NEW',
@@ -72,6 +73,7 @@ const S = {
     tapStart: 'শুরু করতে ট্যাপ করুন', tutSteer: '<b>আঙুল ডানে-বামে টানুন</b> বল সরাতে', tutJump: '<b>ট্যাপ করুন</b> লাফ দিতে',
     p_speed: '⚡ গতি', p_shield: '🛡️ শিল্ড', p_magnet: '🧲 চুম্বক', p_double: '🪽 ডাবল লাফ', p_slow: '🐢 ধীর গতি', p_ghost: '👻 ভূত', p_x2: '✖️২ কয়েন',
     world: 'জগৎ', locked: 'বন্ধ', buyWorld: '{w} খুলুন', boss: 'বস',
+    orFinish: '{w}-এর ৬ নম্বর লেভেল শেষ করলে ফ্রিতে খুলবে, অথবা এখনই খুলুন:', worldOpened: 'নতুন জগৎ খুলে গেছে!', adDouble: '▶ কয়েন ×২ (ভিডিও)', adContinue: '▶ চালিয়ে যান (ভিডিও)', adCoins: '📺 ফ্রি কয়েন', adCoinsSub: 'ভিডিও দেখুন · আজ আর {n}বার', adGift: '📺 আজকের উপহার দ্বিগুণ', adGiftSub: 'ভিডিও দেখে +{n}', adSpin: '▶ বাড়তি স্পিন (ভিডিও)', adWatch: '▶ দেখুন', adNotReady: 'ভিডিও এখনো তৈরি নয়, একটু পরে চেষ্টা করুন', adThanks: 'দেখার জন্য ধন্যবাদ!',
     t_balls: 'বল', t_worlds: 'জগৎ', t_trails: 'লেজ', t_style: 'সাজ', t_upgrades: 'আপগ্রেড', t_special: 'বিশেষ',
     equip: 'লাগান', equipped: 'লাগানো', remove: 'খুলুন', owned: 'কেনা', max: 'সর্বোচ্চ', rare: 'দুর্লভ', offer: '🔥 আজকের অফার', offerEnds: 'শেষ হবে {t}', new: 'নতুন',
     notEnough: 'যথেষ্ট কয়েন নেই', bought: 'খুলে গেছে!', eyes: 'চোখ', hats: 'টুপি', face: 'মুখ', pets: 'পোষা প্রাণী',

@@ -1,4 +1,6 @@
 // Persistent progress (localStorage inside the Android WebView).
+import { WORLDS } from './config.js';
+const WORLD_ORDER = WORLDS.map((w) => w.id);
 const KEY = 'marblo-save-v2';
 
 const defaultLang = () => ((navigator.language || '').toLowerCase().startsWith('bn') ? 'bn' : 'en');
@@ -19,6 +21,7 @@ export const defaults = () => ({
   chests: {},
   profile: { name: '', xp: 0, level: 1, title: 'rookie', frame: 'none', claimedLevel: 1 },
   worldPlays: {},
+  ads: { levels: 0, runs: 0, coinsDay: '', coinsCount: 0 },
   stats: { time: 0, coins: 0, jumps: 0, falls: 0, hits: 0, levels: 0, bosses: 0, threeStars: 0, endlessBest: 0, powerups: 0, nodeath: 0, chests: 0, bestCombo: 0, bestLevelCoins: 0, fastest: 0, purchases: 0 },
   lastWorld: 'meadow',
   tutorialDone: false,
@@ -45,6 +48,11 @@ function load() {
     if (raw) {
       const m = merge(data, JSON.parse(raw));
       for (const w in m.progress) m.progress[w].unlocked = Math.min(6, m.progress[w].unlocked || 1);
+      // Worlds open by themselves: finishing level 6 of a world opens the next one
+      for (let i = 0; i + 1 < WORLD_ORDER.length; i++) {
+        const pr = m.progress[WORLD_ORDER[i]];
+        if (pr && pr.stars && pr.stars[6] && !m.worlds.includes(WORLD_ORDER[i + 1])) m.worlds.push(WORLD_ORDER[i + 1]);
+      }
       return m;
     }
     // Migrate version 1 saves
