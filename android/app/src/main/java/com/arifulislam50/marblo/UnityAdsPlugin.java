@@ -23,8 +23,8 @@ import java.util.Set;
 @CapacitorPlugin(name = "UnityAdsBridge")
 public class UnityAdsPlugin extends Plugin {
 
-    private final Set<String> loaded = new HashSet<>();
-    private final Set<String> loading = new HashSet<>();
+    private final Set<String> loaded = java.util.Collections.synchronizedSet(new HashSet<>());
+    private final Set<String> loading = java.util.Collections.synchronizedSet(new HashSet<>());
     private boolean initialized = false;
 
     @PluginMethod
@@ -68,10 +68,17 @@ public class UnityAdsPlugin extends Plugin {
             @Override public void onUnityAdsFailedToLoad(String placementId, UnityAds.UnityAdsLoadError error, String message) {
                 loading.remove(placementId);
                 JSObject r = new JSObject(); r.put("placement", placementId); r.put("ok", false); r.put("error", error + ": " + message); notifyListeners("adLoad", r);
-                // try again a bit later
-                getBridge().getWebView().postDelayed(() -> load(placementId), 30000);
             }
         });
+    }
+
+    /** Called by the game on menus / result screens (not during a run). */
+    @PluginMethod
+    public void preload(PluginCall call) {
+        final String[] placements = toArray(call);
+        Activity act = getActivity();
+        if (act != null) act.runOnUiThread(() -> { for (String p : placements) load(p); });
+        call.resolve();
     }
 
     @PluginMethod
@@ -86,20 +93,17 @@ public class UnityAdsPlugin extends Plugin {
         final String placement = call.getString("placement", "");
         final Activity act = getActivity();
         if (!initialized || !loaded.contains(placement) || act == null) {
-            load(placement);
             JSObject r = new JSObject(); r.put("shown", false); r.put("completed", false);
             call.resolve(r); return;
         }
         loaded.remove(placement);
         act.runOnUiThread(() -> UnityAds.show(act, placement, new UnityAdsShowOptions(), new IUnityAdsShowListener() {
             @Override public void onUnityAdsShowFailure(String placementId, UnityAds.UnityAdsShowError error, String message) {
-                load(placementId);
                 JSObject r = new JSObject(); r.put("shown", false); r.put("completed", false); call.resolve(r);
             }
             @Override public void onUnityAdsShowStart(String placementId) { }
             @Override public void onUnityAdsShowClick(String placementId) { }
             @Override public void onUnityAdsShowComplete(String placementId, UnityAds.UnityAdsShowCompletionState state) {
-                load(placementId);
                 JSObject r = new JSObject(); r.put("shown", true);
                 r.put("completed", state == UnityAds.UnityAdsShowCompletionState.COMPLETED);
                 call.resolve(r);

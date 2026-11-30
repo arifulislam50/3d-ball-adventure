@@ -16,7 +16,7 @@ let current = 'menu', settingsReturn = 'menu';
 const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const coinSpan = (n) => `<span class="coin-ico"></span>${n}`;
 
-export function showPanel(id) { PANELS.forEach((p) => $(p).classList.toggle('hidden', p !== id)); current = id; if (id !== 'shopPanel') api?.previewActive(false); }
+export function showPanel(id) { if (id) Ads.preload(); PANELS.forEach((p) => $(p).classList.toggle('hidden', p !== id)); current = id; if (id !== 'shopPanel') api?.previewActive(false); }
 const click = (el, fn) => (typeof el === 'string' ? $(el) : el).addEventListener('click', () => { api.initAudio(); api.sfx.click(); fn(); });
 
 // ---------------- HUD ----------------
@@ -144,7 +144,20 @@ function buildOffer() {
   const b = document.createElement('button'); b.innerHTML = coinSpan(o.price); box.appendChild(b);
   click(b, () => buy(o.price, () => { save.owned[o.cat].push(o.item.id); save.equip[o.cat] = o.item.id; }, () => { api.applyLook(); buildShop(); }));
 }
+function updateShopAd() {
+  const b = $('shopAdCoins'); if (!b) return;
+  const left = Ads.freeCoinsLeft();
+  b.innerHTML = left > 0 ? `📺 +${ADS.freeCoins} <small>(${left})</small>` : '📺 ✔'; b.disabled = left <= 0;
+}
+async function shopAdCoins() {
+  if (Ads.freeCoinsLeft() <= 0) return;
+  const b = $('shopAdCoins'); b.disabled = true;
+  if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += ADS.freeCoins; persist(); api.sfx.gift(); updateWallets(); message(`+${ADS.freeCoins} 🪙`); buildShop(); }
+  else { message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
+  updateShopAd();
+}
 function buildShop() {
+  updateShopAd();
   updateWallets(); buildOffer(); preview();
   const tabs = $('shopTabs'); tabs.innerHTML = '';
   ['balls', 'worlds', 'trails', 'style', 'upgrades', 'special'].forEach((k) => {
@@ -229,7 +242,6 @@ function buildShop() {
       () => { if (buyLegendPack()) { api.sfx.buy(); api.applyLook(); updateWallets(); popup(`<img src="${api.ballThumb(LEGEND_PACK.ball)}" width="90">`, t('legendPack'), t('legendPackSub')); buildShop(); } else { api.sfx.error(); message(t('notEnough')); } },
       legendPackOwned() ? 'done' : '', legendPackOwned());
     addRow('📦', t('mystery'), '', coinSpan(SPECIAL.mystery), () => buy(SPECIAL.mystery, () => {}, () => { const got = openMysteryBox(); rewardPopup(got); api.applyLook(); buildShop(); }));
-    addRow('🎟️', t('tickets'), t('youHave', { n: save.items.tickets }), coinSpan(SPECIAL.tickets), () => buy(SPECIAL.tickets, () => { save.items.tickets += 3; }, buildShop));
     addRow('🛡️', t('startShield'), t('youHave', { n: save.items.startShield }), coinSpan(SPECIAL.startShield), () => buy(SPECIAL.startShield, () => { save.items.startShield += 3; }, buildShop));
     addRow('⏭️', t('skipTicket'), t('youHave', { n: save.items.skip }), coinSpan(SPECIAL.skip), () => buy(SPECIAL.skip, () => { save.items.skip += 1; }, buildShop));
   }
@@ -443,10 +455,10 @@ export function showGameOver(o) {
     ? `${t('distance', { n: o.dist })} ${o.isBest ? '· ' + t('newBest') : ''}<br>${t('bestDist', { n: o.best })} · +${o.coins} 🪙`
     : (o.coins ? t('keepCoins', { n: o.coins }) : t('dontGiveUp'));
   const tk = $('contTicket'), cc = $('contCoins'), sk = $('skipBtn');
-  tk.classList.toggle('hidden', save.items.tickets <= 0); tk.textContent = t('continueTicket', { n: save.items.tickets });
-  const cost = api.continueCost(); cc.innerHTML = t('continueCoins', { n: `<span class="coin-ico"></span>${cost}` }); cc.disabled = save.coins < cost;
+  tk.classList.add('hidden'); cc.classList.add('hidden'); // continue is only by watching a video now
   sk.classList.toggle('hidden', o.endless || save.items.skip <= 0); sk.textContent = t('skipLevel', { n: save.items.skip });
-  const ca = $('contAd'); ca.textContent = t('adContinue'); ca.disabled = false; ca.classList.toggle('hidden', !!api.state.adContinued);
+  const used = api.state.adConts || 0, left = ADS.maxContinues - used;
+  const ca = $('contAd'); ca.textContent = `${t('adContinue')} · ${left}/${ADS.maxContinues}`; ca.disabled = false; ca.classList.toggle('hidden', left <= 0);
   runAdPending = !!o.endless;
   const tips = t('tips'); $('goTip').textContent = tips[Math.floor(Math.random() * tips.length)];
   showPanel('gameoverPanel'); rarePopups(o.rares);
@@ -505,9 +517,10 @@ export function init(a) {
   click('menuBtn', () => leaveComplete(goMenu));
   click('retryBtn', () => leaveGameOver(() => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl))));
   click('goMenuBtn', () => leaveGameOver(goMenu));
+  click('shopAdCoins', shopAdCoins);
   click('contAd', async () => {
     const b = $('contAd'); b.disabled = true;
-    if (await Ads.rewarded()) { runAdPending = false; api.state.adContinued = true; api.continueRun('ad'); }
+    if (await Ads.rewarded()) { runAdPending = false; api.state.adConts = (api.state.adConts || 0) + 1; api.continueRun('ad'); }
     else { b.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
   });
   click('spinAd', async () => {

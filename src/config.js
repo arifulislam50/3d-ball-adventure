@@ -55,8 +55,9 @@ export const ADS = {
   testMode: false,
   interstitial: 'BP_Interstitial_Android',
   rewarded: 'BP_Rewarded_Android',
-  everyLevels: 1,       // one full-screen ad after every finished level
+  everyLevels: 3,       // one full-screen ad after every 3 finished levels
   everyRuns: 3,         // ...and after every 3 endless runs
+  maxContinues: 3,      // out of lives: up to 3 continues, each by watching a video
   freeCoins: 50,        // shop: watch a video for coins
   freeCoinsPerDay: 5,
 };

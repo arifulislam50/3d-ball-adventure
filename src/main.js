@@ -200,7 +200,7 @@ function diffMods() {
 function resetRunState() {
   const dm = diffMods();
   S.maxLives = S.endless ? 1 : Math.max(1, 3 + (save.upgrades.lives || 0) + dm.lives);
-  S.lives = S.maxLives; S.lostLives = 0; S.coinsF = 0; S.invuln = 0; S.time = 0; S.wt = 0; S.continues = 0; S.adContinued = false; S.distance = 0;
+  S.lives = S.maxLives; S.lostLives = 0; S.coinsF = 0; S.invuln = 0; S.time = 0; S.wt = 0; S.continues = 0; S.adConts = 0; S.distance = 0;
   S.power = { speed: 0, shield: 0, magnet: 0, double: 0, slow: 0, ghost: 0, x2: 0, star: 0, fly: 0 };
   S.meteorT = 2.5; sparks.clear(); S.combo = 0; S.bestCombo = 0; S.hints = {};
   if (save.upgrades.freeShield) S.power.shield = powerTime('shield');
@@ -917,4 +917,4 @@ applyLook();
 showMenuScene();
 UI.bootDone();
 animate();
-window.__game = { S, API, save, update, jump, groundAt, ball, ballZ: () => ball.position.z, THEMES, WORLDS, worldIndex, GAME };
+window.__game = { S, API, save, update, loseLife, jump, groundAt, ball, ballZ: () => ball.position.z, THEMES, WORLDS, worldIndex, GAME };

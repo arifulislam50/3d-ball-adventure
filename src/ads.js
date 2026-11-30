@@ -24,6 +24,13 @@ export function adStatus() {
   const short = (v) => (v || 'waiting…').toString().slice(0, 70);
   return `Ads ${ADS.gameId} · init: ${short(status.init)} · video: ${short(status[ADS.rewarded])} · full: ${short(status[ADS.interstitial])}`;
 }
+// Load ads only while on menus / result screens, never during a run, so the game stays smooth
+let lastPreload = 0;
+export function preload() {
+  if (!native || !ADS.gameId || Date.now() - lastPreload < 5000) return;
+  lastPreload = Date.now();
+  Bridge.preload({ placements: [ADS.interstitial, ADS.rewarded] }).catch(() => {});
+}
 let busy = false;
 async function show(placement) {
   if (busy) return { shown: false, completed: false };
