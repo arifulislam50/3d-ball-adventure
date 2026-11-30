@@ -51,10 +51,10 @@ export const dateSeed = (s = todayStr()) => [...s].reduce((a, c) => (a * 31 + c.
 // ---- Unity Ads (real ads, production) ----
 // Change gameId here if you ever make a new Unity project.
 export const ADS = {
-  gameId: '800460223',
+  gameId: '800460224',
   testMode: false,
-  interstitial: 'Interstitial_Android',
-  rewarded: 'Rewarded_Android',
+  interstitial: 'BP_Interstitial_Android',
+  rewarded: 'BP_Rewarded_Android',
   everyLevels: 1,       // one full-screen ad after every finished level
   everyRuns: 3,         // ...and after every 3 endless runs
   freeCoins: 50,        // shop: watch a video for coins
