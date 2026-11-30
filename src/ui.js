@@ -398,7 +398,7 @@ async function doShare(score) {
 let levelAdPending = false, skipInterstitial = false, runAdPending = false;
 // Full-screen ad after every 3 finished levels (shown when leaving the result screen)
 async function leaveComplete(go) {
-  if (levelAdPending) { levelAdPending = false; if (skipInterstitial) Ads.countLevel(); else await Ads.afterLevel(); }
+  if (levelAdPending) { levelAdPending = false; await Ads.afterLevel(); }
   go();
 }
 async function leaveGameOver(go) {
