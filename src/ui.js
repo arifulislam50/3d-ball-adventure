@@ -217,12 +217,12 @@ function buildShop() {
       () => { const r = claimGift(); if (r) { api.sfx.gift(); popup('🎁', t('dailyGift'), `${t('dayN', { n: r.day })}: ${coinSpan(r.coins)}`, () => r.box && rewardPopup(r.box)); buildShop(); updateDots(); } }, giftAvailable() ? 'green' : 'done', !giftAvailable());
     const left = Ads.freeCoinsLeft();
     addRow('📺', t('adCoins'), t('adCoinsSub', { n: left }), left > 0 ? `${t('adWatch')} +${ADS.freeCoins}` : '✔',
-      async () => { if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += ADS.freeCoins; persist(); api.sfx.gift(); updateWallets(); message(`+${ADS.freeCoins} 🪙`); buildShop(); } else message(t('adNotReady')); },
+      async () => { if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += ADS.freeCoins; persist(); api.sfx.gift(); updateWallets(); message(`+${ADS.freeCoins} 🪙`); buildShop(); } else message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); },
       left > 0 ? 'green' : 'done', left <= 0);
     if (!giftAvailable() && save.ads.giftDay !== todayStr()) {
       const g = DAILY_REWARDS[(((save.daily.streak || 1) - 1) % 7)];
       addRow('🎁', t('adGift'), t('adGiftSub', { n: g }), t('adWatch'),
-        async () => { if (await Ads.rewarded()) { save.ads.giftDay = todayStr(); save.coins += g; persist(); api.sfx.gift(); updateWallets(); message(`+${g} 🪙`); buildShop(); } else message(t('adNotReady')); }, 'green');
+        async () => { if (await Ads.rewarded()) { save.ads.giftDay = todayStr(); save.coins += g; persist(); api.sfx.gift(); updateWallets(); message(`+${g} 🪙`); buildShop(); } else message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }, 'green');
     }
     addRow('🎡', t('spin'), '', freeSpin() ? t('spinFree') : t('spinCost', { n: SPECIAL.spin }), openSpin, freeSpin() ? 'green' : '');
     addRow('🏆', t('legendPack'), `${t('legendPackSub')}`, legendPackOwned() ? '✔' : coinSpan(SPECIAL.legendPack),
@@ -420,7 +420,7 @@ export function showComplete(o) {
   ad.onclick = async () => {
     ad.disabled = true;
     if (await Ads.rewarded()) { const n = o.earned + o.bonus; save.coins += n; persist(); updateWallets(); api.sfx.gift(); message(`+${n} 🪙 ${t('adThanks')}`, 1800); ad.classList.add('hidden'); skipInterstitial = true; }
-    else { ad.disabled = false; message(t('adNotReady')); }
+    else { ad.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
   };
   skipInterstitial = false; levelAdPending = true;
   if (o.newWorld) { const nw = worldById(o.newWorld); setTimeout(() => popup(nw.icon, t('worldOpened'), tName(nw.name)), 1500); }
@@ -508,12 +508,12 @@ export function init(a) {
   click('contAd', async () => {
     const b = $('contAd'); b.disabled = true;
     if (await Ads.rewarded()) { runAdPending = false; api.state.adContinued = true; api.continueRun('ad'); }
-    else { b.disabled = false; message(t('adNotReady')); }
+    else { b.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
   });
   click('spinAd', async () => {
     if (spinning) return; const b = $('spinAd'); b.disabled = true;
     if (await Ads.rewarded()) { save.ads.spinDay = todayStr(); persist(); doSpin(true); }
-    else message(t('adNotReady'));
+    else message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000);
     b.disabled = false; updateSpinBtn();
   });
   click('contTicket', () => { if (!api.continueRun(true)) message(t('notEnough')); });
