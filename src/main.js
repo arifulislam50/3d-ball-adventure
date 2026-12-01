@@ -5,6 +5,7 @@ import { save, persist, prog } from './storage.js';
 import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio } from './audio.js';
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
 import { initAds } from './ads.js';
+import { countAppOpen } from './stats.js';
 import { generateLevel, segAt, endlessGen, nextChunk } from './levels.js';
 import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
@@ -919,7 +920,7 @@ const API = {
 // ?bg = website background: just the animated menu scene, cycling through worlds
 const BG_MODE = new URLSearchParams(location.search).has('bg');
 UI.init(API);
-if (!BG_MODE) initAds();
+if (!BG_MODE) { initAds(); countAppOpen(); }
 applyGraphics();
 applyLook();
 if (BG_MODE) {

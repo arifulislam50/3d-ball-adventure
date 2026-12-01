@@ -2,7 +2,7 @@
 export const GAME = {
   name: 'Marblo',
   subtitle: 'Island Roll',
-  version: '3.1.0',
+  version: '3.2.0',
   appId: 'com.arifulislam50.marblo',
   privacyUrl: 'https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html',
   storeUrl: 'https://arifulislam50.github.io/3d-ball-adventure/',

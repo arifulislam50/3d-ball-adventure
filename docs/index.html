@@ -261,11 +261,16 @@
 
 <script>
   const APK = 'https://github.com/arifulislam50/3d-ball-adventure/releases/latest/download/marblo.apk';
-  document.querySelectorAll('.dl').forEach((a) => (a.href = APK));
+  document.querySelectorAll('.dl').forEach((a) => {
+    a.href = APK;
+    a.addEventListener('click', () => { try { window.goatcounter && window.goatcounter.count({ path: 'download-click', title: 'Download APK', event: true }); } catch (e) {} });
+  });
   document.getElementById('share').addEventListener('click', async () => {
     const data = { title: 'Marblo: Island Roll', text: 'Try this free 3D ball game! 🎮', url: location.href.split('#')[0] };
     try { if (navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.text + ' ' + data.url); alert('Link copied ✔'); } } catch (e) {}
   });
 </script>
+<!-- Visitor counter (GoatCounter: no cookies, no personal data) -->
+<script data-goatcounter="https://marblo.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
