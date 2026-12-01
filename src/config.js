@@ -5,7 +5,7 @@ export const GAME = {
   version: '3.1.0',
   appId: 'com.arifulislam50.marblo',
   privacyUrl: 'https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html',
-  storeUrl: 'https://play.google.com/store/apps/details?id=com.arifulislam50.marblo',
+  storeUrl: 'https://arifulislam50.github.io/3d-ball-adventure/',
   contactUrl: 'https://github.com/arifulislam50/3d-ball-adventure/issues',
 };
 

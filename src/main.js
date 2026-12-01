@@ -747,11 +747,17 @@ function hintCheck(bp) {
 
 // ---------------- Camera ----------------
 const camTarget = new THREE.Vector3(), lookTarget = new THREE.Vector3();
+const IS_BG = new URLSearchParams(location.search).has('bg');
 const CAM = { near: [2.7, 6.2], normal: [3.3, 7.6], far: [4.3, 9.8] };
 function updateCamera(dt) {
   const b = ball.position;
   if (S.mode === 'menu' || S.mode === 'loading') {
     const a = elapsed * 0.12;
+    if (IS_BG) { // website background: wider, higher view so the islands show behind the text
+      camTarget.set(b.x + Math.sin(a) * 15, b.y + 8.5, b.z + Math.cos(a) * 15 - 6);
+      camera.position.lerp(camTarget, 1 - Math.pow(0.02, dt)); camera.lookAt(b.x, b.y - 1.5, b.z - 6);
+      return;
+    }
     camTarget.set(b.x + Math.sin(a) * 10, b.y + 4.5, b.z + Math.cos(a) * 10 - 4);
     camera.position.lerp(camTarget, 1 - Math.pow(0.02, dt)); camera.lookAt(b.x, b.y + 0.5, b.z - 4);
     return;
@@ -910,11 +916,19 @@ const API = {
   applyLook, applyGraphics, applyAudioSettings, reloadScene, ballThumb, previewCanvas, previewSet, previewActive, exitApp,
   state: S, initAudio, sfx, vibrate, jump,
 };
+// ?bg = website background: just the animated menu scene, cycling through worlds
+const BG_MODE = new URLSearchParams(location.search).has('bg');
 UI.init(API);
-initAds();
+if (!BG_MODE) initAds();
 applyGraphics();
 applyLook();
-showMenuScene();
+if (BG_MODE) {
+  document.body.classList.add('bgmode');
+  const tour = ['meadow', 'candy', 'beach', 'sundarbans', 'space', 'cherry', 'ice', 'volcano', 'rainbow'];
+  let ti = 0;
+  S.mode = 'menu'; loadLevelWorld(tour[0], 1);
+  setInterval(() => { ti = (ti + 1) % tour.length; S.mode = 'menu'; loadLevelWorld(tour[ti], 1); }, 9000);
+} else showMenuScene();
 UI.bootDone();
 animate();
 window.__game = { S, API, save, update, loseLife, jump, groundAt, ball, ballZ: () => ball.position.z, THEMES, WORLDS, worldIndex, GAME };

@@ -4,13 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: [ main ]
+    paths-ignore:
+      - 'docs/**'
+      - 'store/**'
+      - '**.md'
 
 permissions:
-  contents: read
+  contents: write   # needed to publish the APK on the Releases page
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      PROJECT_BUILD_NUMBER: ${{ github.run_number }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v5
@@ -36,17 +42,49 @@ jobs:
       - name: Sync Capacitor
         run: npx cap sync android
 
-      - name: Build debug APK
+      # Signed release APK when the signing key is saved in the repo secrets,
+      # otherwise a debug APK (fine for testing).
+      - name: Build APK
         working-directory: android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
         run: |
           echo "sdk.dir=$ANDROID_HOME" > local.properties
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          mkdir -p ../out
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/marblo.jks"
+            export CM_KEYSTORE_PATH="$RUNNER_TEMP/marblo.jks"
+            export CM_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
+            export CM_KEY_ALIAS="${KEY_ALIAS:-marblo}"
+            export CM_KEY_PASSWORD="$KEYSTORE_PASSWORD"
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../out/marblo.apk
+            echo "APK_KIND=release" >> "$GITHUB_ENV"
+          else
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../out/marblo.apk
+            echo "APK_KIND=debug" >> "$GITHUB_ENV"
+          fi
 
-      - name: Upload APK
+      - name: Upload APK (Actions artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: marblo-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: marblo-apk
+          path: out/marblo.apk
           if-no-files-found: error
           retention-days: 14
+
+      # Public download used by the website's "Free Download" button:
+      # https://github.com/<owner>/<repo>/releases/latest/download/marblo.apk
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" out/marblo.apk \
+            --title "Marblo $TAG" \
+            --notes "Marblo: Island Roll — Android APK ($APK_KIND build). Download marblo.apk below and install it." \
+            --latest

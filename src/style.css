@@ -184,3 +184,7 @@ body.big .secondary-btn, body.big .setting, body.big .hud-pill { font-size: 19px
 .ad-btn:disabled { opacity: .55; }
 .shop-ad { margin-top: 6px; padding: 6px 12px !important; font-size: 15px !important; width: auto !important; }
 .shop-ad small { font-size: 11px; opacity: .85; }
+
+/* Website background mode (?bg): only the 3D scene */
+body.bgmode #app > *:not(canvas) { display: none !important; }
+body.bgmode, body.bgmode #app { pointer-events: none; }
