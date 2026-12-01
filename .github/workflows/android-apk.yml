@@ -56,7 +56,11 @@ jobs:
           mkdir -p ../out
           if [ -n "$KEYSTORE_BASE64" ]; then
             # tolerate copy/paste extras: spaces, new lines, or the "Keystore password:" label
-            KEYSTORE_PASSWORD=$(printf '%s' "$KEYSTORE_PASSWORD" | sed 's/^.*[Pp]assword:[[:space:]]*//' | tr -d '[:space:]')
+            if printf '%s' "$KEYSTORE_PASSWORD" | grep -qi 'password:'; then
+              KEYSTORE_PASSWORD=$(printf '%s\n' "$KEYSTORE_PASSWORD" | grep -i -m1 'password:' | sed 's/^.*[Pp]assword:[[:space:]]*//')
+            fi
+            KEYSTORE_PASSWORD=$(printf '%s' "$KEYSTORE_PASSWORD" | tr -d '[:space:]')
+            echo "password length: ${#KEYSTORE_PASSWORD} (expected 24)"
             KEY_ALIAS=$(printf '%s' "$KEY_ALIAS" | tr -d '[:space:]')
             printf '%s' "$KEYSTORE_BASE64" | tr -d '[:space:]' | base64 -d > "$RUNNER_TEMP/marblo.jks"
             export CM_KEYSTORE_PATH="$RUNNER_TEMP/marblo.jks"
