@@ -1,9 +1,9 @@
 // Simple, privacy-friendly usage counter (GoatCounter). No personal data, no cookies.
-// Dashboard: https://marblo.goatcounter.com
+// Dashboard: https://marblogame.goatcounter.com
 import { Capacitor } from '@capacitor/core';
 import { GAME } from './config.js';
 
-const GC = 'https://marblo.goatcounter.com/count';
+const GC = 'https://marblogame.goatcounter.com/count';
 
 function hit(path, title, event) {
   try {
