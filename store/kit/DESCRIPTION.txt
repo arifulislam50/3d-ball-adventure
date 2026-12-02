@@ -1,0 +1,67 @@
+=== GAME NAME ===
+Marblo: Island Roll 3D
+
+=== PACKAGE NAME (some stores ask) ===
+com.arifulislam50.marblo
+
+=== SHORT DESCRIPTION (max 80 characters) ===
+Roll, jump & dodge across 25 colorful worlds. 150 levels + Endless mode!
+
+=== FULL DESCRIPTION ===
+Roll into a bright 3D adventure! Guide your ball across floating islands, deserts, candy land, under the sea, volcanoes and outer space. The ball rolls on its own — just drag to steer and tap to jump!
+
+★ SIMPLE ONE-FINGER CONTROLS
+Drag left or right to steer, tap to jump. A classic joystick is also available in Settings.
+
+★ 150 LEVELS IN 25 WORLDS
+Green Meadow, Bangla Village, Sundarbans, Cox's Bazar Beach, Candy Land, Under the Sea, Volcano, Pirate Island, Dino Valley, Crystal Caves, Sky Kingdom, Robot Factory, Moon Base, Outer Space and more. Every 6th level is a BOSS level — beat it and the next world opens!
+
+★ ENDLESS MODE
+How far can you roll? The track never ends and gets faster and harder.
+
+★ OBSTACLES TO DODGE
+Saws, sweepers, crushers, cannons, walls, lasers, hammers, boulders, crumbling tiles, wind, meteors and more.
+
+★ 10 POWER-UPS
+Speed, Shield, Magnet, Double Jump, Slow-mo, Ghost, ×2 Coins, Super Star, Fly and Coin Rain. Coin combos, hidden treasure chests and ×5 bonus gates!
+
+★ HUGE SHOP
+60 balls (10 legendary), 25 glowing trails, 30 style items (hats, glasses, wings, capes) and 12 cute pets.
+
+★ DAILY FUN
+Daily gift, lucky spin, mystery boxes, daily missions, 69 achievements and your own player profile.
+
+★ ENGLISH & BANGLA
+Play in English or বাংলা.
+
+★ FREE TO PLAY
+Free game supported by ads. Watch optional videos for extra coins or to continue a run. Plays offline too!
+
+Made with ❤️ in Bangladesh 🇧🇩
+
+=== CATEGORY ===
+Games → Arcade  (or Casual)
+
+=== TAGS / KEYWORDS ===
+ball, 3d, arcade, casual, runner, rolling, marble, offline, endless, kids-friendly, bangla
+
+=== AGE RATING ===
+Everyone / 3+  (no violence, no chat, no purchases). Target audience: 13+
+
+=== CONTAINS ADS ===
+Yes (Unity Ads)
+
+=== IN-APP PURCHASES ===
+No
+
+=== PRIVACY POLICY URL ===
+https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html
+
+=== WEBSITE ===
+https://arifulislam50.github.io/3d-ball-adventure/
+
+=== CONTACT EMAIL ===
+mmdarifulislam781@gmail.com
+
+=== APK DOWNLOAD (to upload to stores) ===
+https://github.com/arifulislam50/3d-ball-adventure/releases/latest/download/marblo.apk
