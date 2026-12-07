@@ -1,7 +1,7 @@
 // All menus and HUD. The game calls these functions; buttons call back into the game API.
 import { GAME, WORLDS, LEVELS_PER_WORLD, worldById, todayStr, globalLevel } from './config.js';
 import { save, persist, prog, resetSave } from './storage.js';
-import { t, tName, lang, applyI18n } from './i18n.js';
+import { t, tName, lang, applyI18n, LANGS } from './i18n.js';
 import { BALLS, TRAILS, STYLE, PETS, UPGRADES, SPECIAL, DAILY_REWARDS, SPIN_PRIZES, ballById, rareUnlocked, LEGEND_PACK } from './catalog.js';
 import { ensureMissions, ACHIEVEMENTS, claimableCount, giftAvailable, giftDay, claimGift, freeSpin, spinWheel, givePrize, openMysteryBox, dailyOffer, ownsWorld, xpNeeded, TITLES, FRAMES, legendPackOwned, buyLegendPack, affordableNew, markSeen } from './progress.js';
 import { THEMES } from './world.js';
@@ -10,6 +10,11 @@ import * as Ads from './ads.js';
 import { isOnline, onNetChange } from './net.js';
 import * as Cloud from './cloud.js';
 import { ADS } from './config.js';
+import { makeScoreImage, shareImage } from './shareimg.js';
+import { initNotify } from './notify.js';
+
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const esc = (x) => String(x ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 
 const $ = (id) => document.getElementById(id);
 let api = null;
@@ -20,7 +25,7 @@ const hex = (n) => '#' + n.toString(16).padStart(6, '0');
 const fmtCoins = (n) => (n >= 10000 ? `${Math.round(n / 100) / 10}K`.replace('.0K', 'K') : `${n}`);
 const coinSpan = (n) => `<span class="coin-ico"></span>${fmtCoins(n)}`;
 
-export function showPanel(id) { if (id) Ads.preload(); PANELS.forEach((p) => $(p).classList.toggle('hidden', p !== id)); current = id; if (id !== 'shopPanel') api?.previewActive(false); }
+export function showPanel(id) { if (id) Ads.preload(id === 'gameoverPanel' ? 'continue' : 'coins'); PANELS.forEach((p) => $(p).classList.toggle('hidden', p !== id)); current = id; if (id !== 'shopPanel') api?.previewActive(false); }
 const click = (el, fn) => (typeof el === 'string' ? $(el) : el).addEventListener('click', () => { api.initAudio(); api.sfx.click(); fn(); });
 
 // ---------------- HUD ----------------
@@ -53,12 +58,16 @@ export function showTutorial(on) { $('tutorial').classList.toggle('hidden', !on)
 export function showPause(on) { if (on) { showPanel('pausePanel'); $('controls').classList.add('hidden'); } else { showPanel(null); $('controls').classList.toggle('hidden', save.settings.control !== 'joystick'); } }
 
 // ---------------- Popups ----------------
-let popupCb = null;
-export function popup(icon, title, text, cb) {
+let popupCb = null, popupAltCb = null;
+// opts: { ok: 'label', alt: 'label', onAlt: fn }
+export function popup(icon, title, text, cb, opts = {}) {
   $('popupIcon').innerHTML = icon; $('popupTitle').textContent = title; $('popupText').innerHTML = text || '';
-  $('popup').classList.remove('hidden'); popupCb = cb || null;
+  $('popupOk').textContent = opts.ok || t('ok');
+  const alt = $('popupAlt'); alt.classList.toggle('hidden', !opts.alt); alt.textContent = opts.alt || '';
+  $('popup').classList.remove('hidden'); popupCb = cb || null; popupAltCb = opts.onAlt || null;
 }
-function closePopup() { $('popup').classList.add('hidden'); const cb = popupCb; popupCb = null; cb && cb(); }
+function closePopup() { $('popup').classList.add('hidden'); const cb = popupCb; popupCb = null; popupAltCb = null; cb && cb(); }
+function closePopupAlt() { $('popup').classList.add('hidden'); const cb = popupAltCb; popupCb = null; popupAltCb = null; cb && cb(); }
 function rewardPopup(got) {
   if (!got) return;
   if (got.cat === 'coins') return popup('🪙', t('youWon'), coinSpan(got.n));
@@ -290,8 +299,26 @@ function doSpin(paidByAd) {
 
 // ---------------- Endless ----------------
 let endlessWorld = null;
+function buildTour() {
+  const box = $('tourBox'); box.innerHTML = '';
+  const w = api.tourWorld(), left = Math.max(0, Cloud.weekEnds() - Date.now());
+  const d = Math.floor(left / 86400000), h = Math.floor(left / 3600000) % 24;
+  if (save.tour?.week !== Cloud.weekId()) save.tour = { ...(save.tour || {}), week: Cloud.weekId(), best: 0 };
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<div class="ri">📅</div><div class="rt">${esc(t('tournament'))}<small>${esc(t('tourSub', { w: `${w.icon} ${tName(w.name)}`, t: d ? `${d}d ${h}h` : `${h}h` }))}</small><small>${esc(t('tourBest', { n: save.tour.best || 0 }))}</small><small>${esc(t('tourPrize'))}</small></div>`;
+  const rk = document.createElement('button'); rk.textContent = '🏆'; click(rk, () => openBoard('tour')); row.appendChild(rk);
+  box.appendChild(row);
+  const play = document.createElement('button'); play.className = 'main-btn small-btn'; play.textContent = t('tourPlay');
+  click(play, () => {
+    if (needNet()) return;
+    if (!Cloud.cloud.user) return openBoard('tour');
+    api.startTour();
+  });
+  box.appendChild(play);
+}
 function buildEndless() {
   $('endlessBest').textContent = t('bestDist', { n: save.stats.endlessBest });
+  buildTour();
   if (!endlessWorld || !ownsWorld(endlessWorld)) endlessWorld = ownsWorld(save.lastWorld) ? save.lastWorld : 'meadow';
   const box = $('endlessWorlds'); box.innerHTML = '';
   WORLDS.filter((w) => ownsWorld(w.id)).forEach((w) => {
@@ -318,6 +345,13 @@ function buildMissions() {
     r.appendChild(b); list.appendChild(r);
   };
   const rewardCoins = (n) => { save.coins += n; persist(); api.sfx.gift(); api.vibrate('light'); updateWallets(); updateDots(); buildMissions(); message(`+${n} 🪙`); };
+  if (mTab === 'daily') {
+    const done = save.challenge?.day === todayStr(), c = api.challengeLevel(), w = worldById(c.worldId);
+    const r = document.createElement('div'); r.className = 'row';
+    r.innerHTML = `<div class="ri">🎯</div><div class="rt">${esc(t('challenge'))}<small>${w.icon} ${esc(tName(w.name))} · ${esc(done ? t('challengeDone') : t('challengeSub', { n: api.CHALLENGE_COINS }))}</small></div>`;
+    const b = document.createElement('button'); b.className = done ? 'done' : 'green'; b.textContent = done ? '✔ ▶' : '▶';
+    click(b, () => api.startChallenge()); r.appendChild(b); list.appendChild(r);
+  }
   if (mTab === 'daily') save.missions.list.forEach((m) => row(t('m_' + m.id, { n: m.target }), m.progress, m.target, m.reward, m.claimed, () => { m.claimed = true; rewardCoins(m.reward); }));
   else ACHIEVEMENTS.forEach((a) => row(t(a.key, { n: a.n }), a.stat(), a.n, a.reward, !!save.achievements[a.id], () => { save.achievements[a.id] = true; rewardCoins(a.reward); }));
 }
@@ -334,7 +368,8 @@ function buildSettings() {
     if (['music', 'sfx', 'musicVol', 'sfxVol'].includes(k)) api.applyAudioSettings();
     if (['quality', 'shadows', 'particles', 'trailFx', 'battery'].includes(k)) { api.applyGraphics(); if (k === 'quality' || k === 'battery') api.reloadScene(); }
     if (k === 'vibe' && s.vibe) api.vibrate('medium');
-    if (k === 'lang') { applyI18n(); goMenuTexts(); }
+    if (k === 'lang') { applyI18n(); goMenuTexts(); initNotify(); }
+    if (k === 'reminders') initNotify(s.reminders);
     if (k === 'bigText') document.body.classList.toggle('big', s.bigText);
     if (k === 'showFps') $('fps').classList.toggle('hidden', !s.showFps);
   };
@@ -343,31 +378,11 @@ function buildSettings() {
   const slider = (k, label, min, max, step) => { const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = s[k]; i.addEventListener('input', () => { s[k] = Number(i.value); after(k); }); row(label, i); };
   const link = (label, fn, cls = '') => { const b = document.createElement('button'); b.className = `linkbtn ${cls}`; b.textContent = label; click(b, fn); body.appendChild(b); return b; };
 
-  if (Cloud.cloudAvailable) {
-    sec('s_account');
-    const u = Cloud.cloud.user;
-    if (u) {
-      const info = document.createElement('div'); info.className = 'setting';
-      info.innerHTML = `<span>👤 ${(u.displayName || u.email || '').replace(/[<>&]/g, '')}</span><span class="small">${Cloud.cloud.lastSync ? '☁️ ' + t('cloudSaved') : ''}</span>`;
-      body.appendChild(info);
-      link(t('syncNow'), async () => { if (needNet()) return; try { await Cloud.syncNow(); message('☁️ ' + t('cloudSaved')); } catch (e) { message(t('signInFail')); } buildSettings(); });
-      link(t('signOut'), async () => { await Cloud.signOut(); buildSettings(); });
-    } else {
-      link(Cloud.cloud.busy ? '…' : t('signInGoogle'), async () => {
-        if (needNet()) return;
-        try {
-          const r = await Cloud.signIn();
-          if (r === 'restored') { popup('☁️', t('cloudRestored'), '', () => location.reload()); }
-          else if (r === 'gift') { api.sfx.gift(); popup('🎁', t('loginGift', { n: Cloud.LOGIN_GIFT_COINS }), t('cloudOn')); updateWallets(); }
-          else if (r) message('☁️ ' + t('cloudOn'), 2200);
-        } catch (e) { message(t('signInFail'), 2500); }
-        buildSettings();
-      });
-    }
-  }
-  sec('s_language'); choice('lang', t('language'), ['en', 'bn'], ['English', 'বাংলা']);
-  sec('s_sound'); toggle('music', t('music')); slider('musicVol', t('musicVol'), 0, 1, 0.05); toggle('sfx', t('sfx')); slider('sfxVol', t('sfxVol'), 0, 1, 0.05); toggle('vibe', t('vibe'));
-  sec('s_controls'); choice('control', t('controls'), ['drag', 'joystick']); slider('sens', t('sens'), 5, 14, 0.5); choice('jump', t('jumpBy'), ['tap', 'swipe', 'button']); choice('difficulty', t('difficultyLbl'), ['easy', 'normal', 'hard']); choice('ballSpeed', t('ballSpeed'), ['slow', 'normal', 'fast']);
+  sec('s_language');
+  { const box = document.createElement('div'); box.className = 'opts'; body.appendChild(box);
+    LANGS.forEach(([code, name]) => { const b = document.createElement('button'); b.className = `opt${lang() === code ? ' on' : ''}`; b.textContent = name; click(b, () => { s.lang = code; after('lang'); buildSettings(); }); box.appendChild(b); }); }
+  sec('s_sound'); toggle('music', t('music')); slider('musicVol', t('musicVol'), 0, 1, 0.05); toggle('sfx', t('sfx')); slider('sfxVol', t('sfxVol'), 0, 1, 0.05); toggle('vibe', t('vibe')); toggle('voice', t('voice'));
+  sec('s_controls'); choice('control', t('controls'), ['drag', 'joystick']); slider('sens', t('sens'), 5, 14, 0.5); choice('jump', t('jumpBy'), ['tap', 'swipe', 'button']); choice('difficulty', t('difficultyLbl'), ['easy', 'normal', 'hard']); choice('ballSpeed', t('ballSpeed'), ['slow', 'normal', 'fast']); toggle('ghost', t('ghost')); toggle('reminders', t('reminders'));
   sec('s_graphics'); choice('quality', t('quality'), ['auto', 'low', 'medium', 'high']); toggle('battery', t('battery'));
   const more = link(showMore ? t('s_less') : t('s_more'), () => { showMore = !showMore; buildSettings(); }); more.style.textAlign = 'center';
   if (showMore) {
@@ -382,10 +397,11 @@ function buildSettings() {
     body.appendChild(g);
     link(t('howTo'), () => showPanel('howtoPanel'));
     link(t('tutorialAgain'), () => { save.tutorialDone = false; persist(); message('✔'); });
-    link(t('rate'), () => openUrl(GAME.storeUrl));
+    link(t('rate'), () => { save.rate.done = true; persist(); openUrl(GAME.rateUrl); });
     link(t('shareGame'), () => doShare(save.stats.levels));
     link(t('contact'), () => openUrl(GAME.contactUrl));
     link(t('privacy'), () => openUrl(GAME.privacyUrl));
+    if (Ads.privacyOptionsNeeded()) link(t('adPrivacy'), () => Ads.showPrivacyOptions());
     link(resetArmed && Date.now() - resetArmed < 3000 ? t('resetConfirm') : t('resetProgress'), () => {
       if (resetArmed && Date.now() - resetArmed < 3000) { resetSave(); resetArmed = 0; message(t('resetDone')); api.applyLook(); updateWallets(); updateDots(); }
       else resetArmed = Date.now();
@@ -405,12 +421,116 @@ function buildSettings() {
 
 async function doShareText(text) { const r = await shareText(GAME.name, text, GAME.storeUrl); if (r === 'copied') message('📋 ✔'); }
 
+// ---- Sign in with Google (inside Profile) ----
+async function signInFlow(after) {
+  if (needNet()) return;
+  try {
+    const r = await Cloud.signIn();
+    if (r === 'restored') { popup('☁️', t('cloudRestored'), '', () => location.reload()); }
+    else if (r === 'gift') { api.sfx.gift(); popup('🎁', t('loginGift', { n: Cloud.LOGIN_GIFT_COINS }), t('cloudOn')); updateWallets(); }
+    else if (r) message('☁️ ' + t('cloudOn'), 2200);
+    else message(t('signInFail'), 2500);
+    if (r) onlineRewards();
+  } catch (e) { message(t('signInFail'), 2500); }
+  after && after();
+}
+function buildAccount() {
+  const box = $('profAccount'); box.innerHTML = '';
+  const u = Cloud.cloud.user;
+  if (!u) {
+    const b = document.createElement('button'); b.className = 'gbtn';
+    b.innerHTML = `${G_LOGO}<span>${Cloud.cloud.busy ? '…' : esc(t('signInGoogle'))}<small>${esc(t('loginGift', { n: Cloud.LOGIN_GIFT_COINS }))}</small></span>`;
+    click(b, () => signInFlow(buildProfile)); box.appendChild(b);
+    return;
+  }
+  const line = document.createElement('div'); line.className = 'acct-line';
+  line.innerHTML = `${G_LOGO}<span>${esc(t('signedInAs', { n: u.email || u.displayName || '' }))}${Cloud.cloud.lastSync ? ' · ☁️' : ''}</span>`;
+  const sync = document.createElement('button'); sync.textContent = '☁️';
+  click(sync, async () => { if (needNet()) return; try { await Cloud.syncNow(); message('☁️ ' + t('cloudSaved')); } catch (e) { message(t('signInFail')); } buildAccount(); });
+  const out = document.createElement('button'); out.textContent = t('signOut');
+  click(out, async () => { await Cloud.signOut(); buildProfile(); });
+  line.append(sync, out); box.appendChild(line);
+}
+function avatarHtml() {
+  const ph = save.profile.photo || Cloud.cloud.user?.photoUrl;
+  return ph ? `<img class="photo" src="${esc(ph)}" referrerpolicy="no-referrer">` : `<img src="${api.ballThumb(save.equip.ball)}">`;
+}
+// Picture from the phone gallery: cut to a square and made small (about 5 KB), so it fits the cloud save
+function usePhoto(file) {
+  if (!file) return;
+  const url = URL.createObjectURL(file), img = new Image();
+  img.onload = () => {
+    const S = 128, c = document.createElement('canvas'); c.width = S; c.height = S;
+    const m = Math.min(img.naturalWidth, img.naturalHeight);
+    c.getContext('2d').drawImage(img, (img.naturalWidth - m) / 2, (img.naturalHeight - m) / 2, m, m, 0, 0, S, S);
+    save.profile.photo = c.toDataURL('image/jpeg', 0.8); persist(); URL.revokeObjectURL(url);
+    message('📷 ' + t('photoSaved')); buildProfile(); if (Cloud.cloud.user && isOnline()) Cloud.push().catch(() => {});
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); message(t('photoFail')); };
+  img.src = url;
+}
+function lbRows(list, val) {
+  const me = Cloud.cloud.user?.uid;
+  if (!list.length) return `<p>${esc(t('lbEmpty'))}</p>`;
+  return `<div class="lb-list">${list.map((d, i) => `<div class="lb-row${d.id === me ? ' me' : ''}"><i>${['🥇', '🥈', '🥉'][i] || i + 1}</i>${d.photo ? `<img src="${esc(d.photo)}" referrerpolicy="no-referrer">` : '<div class="ph">🟠</div>'}<span>${esc(d.name || 'Player')}${d.id === me ? ` (${esc(t('lbYou'))})` : ''}</span><b>${val(d)}</b></div>`).join('')}</div>`;
+}
+async function openBoard(kind) {
+  if (needNet()) return;
+  const title = kind === 'tour' ? t('tourRanks') : t('lbTitle');
+  if (!Cloud.cloud.user) { popup('🌍', title, esc(t('lbNeedLogin')), () => signInFlow(() => { if (current === 'profilePanel') buildProfile(); if (current === 'endlessPanel') buildEndless(); }), { ok: t('signInGoogle'), alt: t('back'), onAlt: () => {} }); return; }
+  popup(kind === 'tour' ? '📅' : '🌍', title, esc(t('lbLoading')));
+  try {
+    const list = kind === 'tour' ? await Cloud.getTour() : await Cloud.getBoard();
+    $('popupText').innerHTML = lbRows(list, (d) => `${kind === 'tour' ? d.best || 0 : d.endless || 0} m`);
+  } catch (e) { $('popupText').textContent = t('lbFail'); }
+}
+// tournament prize + friend invite coins, checked when online and signed in
+let rewardsChecked = false;
+async function onlineRewards() {
+  if (rewardsChecked || !Cloud.cloud.user || !isOnline()) return;
+  rewardsChecked = true;
+  try {
+    const prize = await Cloud.checkTourPrize();
+    if (prize) { api.sfx.gift(); updateWallets(); popup('🏆', t('tourWon', { r: prize.rank }), coinSpan(prize.coins)); }
+    const n = await Cloud.claimInvites();
+    if (n) { api.sfx.gift(); updateWallets(); setTimeout(() => popup('🤝', t('invite'), t('inviteGot', { f: n, n: n * Cloud.INVITE_COINS })), prize ? 2500 : 0); }
+  } catch (e) { rewardsChecked = false; }
+}
+function buildInvite(body) {
+  const sec = document.createElement('div'); sec.className = 'sec'; sec.textContent = t('invite'); body.appendChild(sec);
+  const sub = document.createElement('p'); sub.className = 'small'; sub.style.margin = '0'; body.appendChild(sub);
+  if (!Cloud.cloud.user) { sub.textContent = t('inviteNeedLogin'); return; }
+  sub.textContent = t('inviteSub', { n: Cloud.INVITE_COINS });
+  const code = Cloud.myCode();
+  const mine = document.createElement('div'); mine.className = 'code-box';
+  mine.innerHTML = `<span class="small">${esc(t('yourCode'))}</span><b>${code}</b>`;
+  const sh = document.createElement('button'); sh.className = 'name-edit'; sh.textContent = '📤';
+  click(sh, () => doShareText(t('inviteShare', { code, n: Cloud.INVITE_COINS }))); mine.appendChild(sh); body.appendChild(mine);
+  if (save.invite?.used) return;
+  const use = document.createElement('div'); use.className = 'code-box';
+  const inp = document.createElement('input'); inp.maxLength = 10; inp.placeholder = t('enterCode'); inp.autocomplete = 'off';
+  inp.addEventListener('pointerdown', (e) => e.stopPropagation());
+  const ok = document.createElement('button'); ok.className = 'main-btn small-btn'; ok.style.minWidth = '70px'; ok.textContent = t('redeem');
+  click(ok, async () => {
+    if (needNet() || !inp.value.trim()) return;
+    ok.disabled = true;
+    try {
+      const r = await Cloud.redeemCode(inp.value);
+      if (r === 'ok') { api.sfx.gift(); updateWallets(); popup('🤝', t('invite'), t('inviteDone', { n: Cloud.INVITE_COINS })); buildProfile(); return; }
+      message(t({ bad: 'codeBad', own: 'codeOwn', used: 'codeUsed' }[r] || 'codeBad'), 2200);
+    } catch (e) { message(t('lbFail'), 2200); }
+    ok.disabled = false;
+  });
+  use.append(inp, ok); body.appendChild(use);
+}
+
 function buildProfile() {
   const p = save.profile, st = save.stats;
   $('profName').value = p.name || ''; $('profName').placeholder = t('namePh');
   const fr = FRAMES.find((f) => f.id === p.frame) || FRAMES[0];
   $('profAvatar').style.background = fr.css;
-  $('profAvatar').innerHTML = `<img src="${api.ballThumb(save.equip.ball)}">`;
+  $('profAvatar').innerHTML = avatarHtml();
+  buildAccount();
   $('profTitle').textContent = '🏷️ ' + t(TITLES.find((x) => x.id === p.title)?.key || 'ti_rookie');
   $('profLv').textContent = `${t('lv')} ${p.level}`;
   $('profXpTxt').textContent = t('xp', { a: p.xp, b: xpNeeded(p.level) });
@@ -437,6 +557,11 @@ function buildProfile() {
   [[t('c_balls'), `${save.owned.ball.length} / ${BALLS.length}`], [t('c_trails'), `${save.owned.trail.length} / ${TRAILS.length}`], [t('c_style'), `${save.owned.style.length} / ${STYLE.length}`], [t('c_pets'), `${save.owned.pet.length} / ${PETS.length}`], [t('c_worlds'), `${WORLDS.filter((w) => ownsWorld(w.id)).length} / ${WORLDS.length}`]]
     .forEach(([a, b]) => { c.innerHTML += `<span>${a}</span><b>${b}</b>`; });
   body.appendChild(c);
+  // world leaderboard
+  const lb = document.createElement('div'); lb.className = 'row';
+  lb.innerHTML = `<div class="ri">🌍</div><div class="rt">${esc(t('lbTitle'))}<small>${esc(t('lbEndless'))}: ${st.endlessBest} m</small></div>`;
+  const lbb = document.createElement('button'); lbb.className = 'green'; lbb.textContent = '🏆 50'; click(lbb, () => openBoard('board')); lb.appendChild(lbb); body.appendChild(lb);
+  buildInvite(body);
 }
 
 async function doShare(score) {
@@ -456,13 +581,14 @@ async function leaveGameOver(go) {
   go();
 }
 export function showComplete(o) {
-  $('completeIcon').textContent = o.boss ? '👑' : '🏆';
-  $('completeTitle').textContent = o.boss ? t('bossDefeated') : t('levelComplete');
+  $('completeIcon').textContent = o.challenge ? '🎯' : o.boss ? '👑' : '🏆';
+  $('completeTitle').textContent = o.challenge ? t('challengeTitle') : o.boss ? t('bossDefeated') : t('levelComplete');
   const spans = $('starRow').children; [...spans].forEach((s) => s.classList.remove('on'));
   for (let i = 0; i < o.stars; i++) setTimeout(() => { spans[i].classList.add('on'); api.sfx.star(i); }, 400 + i * 350);
   $('completeText').innerHTML = (o.boss ? t('allDone', { n: o.earned + o.bonus }) : t('coinsGained', { n: o.earned + o.bonus, c: o.earned, t: o.collected }))
     + (o.gateMult > 1 ? `<br>🚪 ${t('gateBonus', { n: o.gateMult })}` : '') + (o.combo >= 5 ? ` · 🔥 ${t('bestComboTxt', { n: o.combo })}` : '');
-  $('completeTime').textContent = `${t('time', { t: o.time })} · ${o.record ? t('newRecord') : t('best', { t: o.best })}`;
+  $('completeTime').textContent = o.challenge ? t('time', { t: o.time }) : `${t('time', { t: o.time })} · ${o.record ? t('newRecord') : t('best', { t: o.best })}`;
+  if (o.challenge) $('completeText').innerHTML = o.challengeFirst ? t('challengeWin', { n: o.earned + o.bonus }) : t('coinsGained', { n: o.earned, c: o.earned, t: o.collected });
   const lastInWorld = o.lvl >= LEVELS_PER_WORLD;
   const wi = WORLDS.findIndex((w) => w.id === o.worldId), nextW = WORLDS[wi + 1];
   $('nextBtn').textContent = lastInWorld && !nextW ? t('playAgain') : t('nextLevel');
@@ -474,23 +600,39 @@ export function showComplete(o) {
   };
   skipInterstitial = false; levelAdPending = true;
   if (o.newWorld) { const nw = worldById(o.newWorld); setTimeout(() => popup(nw.icon, t('worldOpened'), tName(nw.name)), 1500); }
+  $('nextBtn').classList.toggle('hidden', !!o.challenge);
+  const gl = globalLevel(wi, o.lvl);
   $('nextBtn').onclick = () => leaveComplete(() => {
     api.sfx.click();
+    if (o.challenge) { goMenu(); return; }
     if (!lastInWorld) return api.startLevel(o.worldId, o.lvl + 1);
     if (nextW && ownsWorld(nextW.id)) return api.startLevel(nextW.id, prog(nextW.id).unlocked);
     if (nextW) { goMenu(); selWorld = nextW.id; buildLevels(); showPanel('levelsPanel'); return; }
     api.startLevel(o.worldId, 1);
   });
-  $('replayBtn').onclick = () => leaveComplete(() => { api.sfx.click(); api.startLevel(o.worldId, o.lvl); });
-  $('shareBtn').onclick = () => { api.sfx.click(); doShare(o.earned + o.bonus); };
+  $('replayBtn').onclick = () => leaveComplete(() => { api.sfx.click(); if (o.challenge) api.startChallenge(); else api.startLevel(o.worldId, o.lvl); });
+  $('shareBtn').onclick = async () => {
+    api.sfx.click();
+    const big = o.challenge ? '🎯' : `${t('lv')} ${gl}`;
+    const img = await makeScoreImage({ big, sub: '★'.repeat(o.stars) + '☆'.repeat(3 - o.stars), ballSrc: api.ballThumb(save.equip.ball), name: save.profile.name });
+    const r = await shareImage(img, o.challenge ? t('challengeWin', { n: o.earned + o.bonus }) : t('shareLevel', { n: gl })); if (r === 'copied') message('📋 ✔');
+  };
   showPanel('completePanel'); rarePopups(o.rares); updateDots();
+  maybeAskRating(!!o.rares?.length || !!o.newWorld);
+}
+
+// "Enjoying Marblo?" after 5 wins, then again later if the player chose "Later"
+function maybeAskRating(busy) {
+  const r = save.rate; if (!r || r.done || r.wins < r.next || !isOnline()) return;
+  r.next = r.wins + 15; persist();
+  setTimeout(() => popup('⭐', t('rateTitle'), esc(t('rateText')), () => { r.done = true; persist(); openUrl(GAME.rateUrl); }, { ok: t('rateYes'), alt: t('rateLater'), onAlt: () => {} }), busy ? 3200 : 1600);
 }
 
 export function showGameOver(o) {
   $('goIcon').textContent = o.endless ? (o.isBest ? '🏅' : '♾️') : '💥';
   $('goTitle').textContent = o.endless ? t('runOver') : t('outOfLives');
   $('gameoverText').innerHTML = o.endless
-    ? `${t('distance', { n: o.dist })} ${o.isBest ? '· ' + t('newBest') : ''}<br>${t('bestDist', { n: o.best })} · +${o.coins} 🪙`
+    ? `${t('distance', { n: o.dist })} ${o.isBest ? '· ' + t('newBest') : ''}<br>${t('bestDist', { n: o.best })} · +${o.coins} 🪙` + (o.tour ? `<br>📅 ${t('tourBest', { n: o.tourBest })}` : '')
     : (o.coins ? t('keepCoins', { n: o.coins }) : t('dontGiveUp'));
   const tk = $('contTicket'), cc = $('contCoins'), sk = $('skipBtn');
   tk.classList.add('hidden'); cc.classList.add('hidden'); // continue is only by watching a video now
@@ -498,6 +640,12 @@ export function showGameOver(o) {
   const used = api.state.adConts || 0, left = ADS.maxContinues - used;
   const ca = $('contAd'); ca.textContent = `${t('adContinue')} · ${left}/${ADS.maxContinues}`; ca.disabled = false; ca.classList.toggle('hidden', left <= 0);
   runAdPending = !!o.endless;
+  const gs = $('goShare'); gs.classList.toggle('hidden', !o.endless);
+  gs.onclick = async () => {
+    api.sfx.click();
+    const img = await makeScoreImage({ big: t('distance', { n: o.dist }), sub: o.tour ? t('tournament') : t('endlessTitle'), ballSrc: api.ballThumb(save.equip.ball), name: save.profile.name });
+    const r = await shareImage(img, t('shareRun', { n: o.dist })); if (r === 'copied') message('📋 ✔');
+  };
   const tips = t('tips'); $('goTip').textContent = tips[Math.floor(Math.random() * tips.length)];
   showPanel('gameoverPanel'); rarePopups(o.rares);
 }
@@ -534,7 +682,10 @@ export function init(a) {
   click('shopBtn', () => { buildShop(); showPanel('shopPanel'); api.previewActive(true); markSeen(); });
   click('profileBtn', () => { buildProfile(); showPanel('profilePanel'); });
   click('profShare', () => { const p = save.profile; doShareText(t('profileShare', { name: p.name || 'Player', lvl: p.level, title: t(TITLES.find((x) => x.id === p.title)?.key || 'ti_rookie'), lv: save.stats.levels, coins: save.stats.coins, run: save.stats.endlessBest })); });
-  $('profName').addEventListener('change', () => { save.profile.name = $('profName').value.trim().slice(0, 16); persist(); });
+  $('profName').addEventListener('change', () => { save.profile.name = $('profName').value.trim().slice(0, 16); persist(); if (Cloud.cloud.user && isOnline()) Cloud.push().catch(() => {}); });
+  click('profNameEdit', () => { const i = $('profName'); i.focus(); i.select(); });
+  click('profAvatarWrap', () => $('photoInput').click());
+  $('photoInput').addEventListener('change', (e) => { usePhoto(e.target.files?.[0]); e.target.value = ''; });
   $('profName').addEventListener('pointerdown', (e) => e.stopPropagation());
   click('endlessBtn', () => { buildEndless(); showPanel('endlessPanel'); });
   click('missionsBtn', () => { buildMissions(); showPanel('missionsPanel'); });
@@ -550,22 +701,27 @@ export function init(a) {
   click('endlessStart', () => api.startEndless(endlessWorld || 'meadow'));
   click('pauseBtn', () => api.pauseGame());
   click('resumeBtn', () => api.resumeGame());
-  click('restartBtn', () => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl)));
+  click('restartBtn', () => (api.state.tour ? api.startTour() : api.state.endless ? api.startEndless(api.state.worldId) : api.state.challenge ? api.startChallenge() : api.startLevel(api.state.worldId, api.state.lvl)));
   click('homeBtn', goMenu);
   click('menuBtn', () => leaveComplete(goMenu));
-  click('retryBtn', () => leaveGameOver(() => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl))));
+  click('retryBtn', () => leaveGameOver(() => (api.state.tour ? api.startTour() : api.state.endless ? api.startEndless(api.state.worldId) : api.state.challenge ? api.startChallenge() : api.startLevel(api.state.worldId, api.state.lvl))));
   click('goMenuBtn', () => leaveGameOver(goMenu));
   click('shopAdCoins', shopAdCoins);
-  Cloud.onCloudChange(() => { if (!$('settingsPanel').classList.contains('hidden')) buildSettings(); });
+  Cloud.onCloudChange(() => {
+    if (!$('settingsPanel').classList.contains('hidden')) buildSettings();
+    if (!$('profilePanel').classList.contains('hidden')) buildProfile();
+    if (Cloud.cloud.user) setTimeout(onlineRewards, 1500);
+  });
   // when the connection changes, refresh the shop and the ad buttons
   onNetChange((on) => {
+    if (on) onlineRewards();
     if (!$('shopPanel').classList.contains('hidden')) buildShop();
     updateDots();
     if (!on) message(t('offlineNote'), 2200);
   });
   click('contAd', async () => {
     const b = $('contAd'); b.disabled = true;
-    if (await Ads.rewarded()) { runAdPending = false; api.state.adConts = (api.state.adConts || 0) + 1; api.continueRun('ad'); }
+    if (await Ads.rewarded('continue')) { runAdPending = false; api.state.adConts = (api.state.adConts || 0) + 1; api.continueRun('ad'); }
     else { b.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
   });
   click('spinAd', async () => {
@@ -578,6 +734,7 @@ export function init(a) {
   click('contCoins', () => { if (!api.continueRun(false)) message(t('notEnough')); });
   click('skipBtn', () => api.skipLevel());
   click('popupOk', closePopup);
+  click('popupAlt', closePopupAlt);
   click('spinGo', doSpin);
   click('spinClose', () => { if (!spinning) $('spinPop').classList.add('hidden'); });
   $('tutorial').addEventListener('pointerdown', () => api.tutorialDone());

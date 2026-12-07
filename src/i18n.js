@@ -1,5 +1,6 @@
 // English / Bangla text. t('key', {n: 5}) replaces {n}.
 import { save } from './storage.js';
+import { MORE } from './i18n-more.js';
 
 const S = {
   en: {
@@ -15,7 +16,7 @@ const S = {
     p_speed: '⚡ SPEED', p_shield: '🛡️ SHIELD', p_magnet: '🧲 MAGNET', p_double: '🪽 DOUBLE JUMP', p_slow: '🐢 SLOW-MO', p_ghost: '👻 GHOST', p_x2: '✖️2 COINS',
     // levels
     world: 'WORLD', locked: 'LOCKED', buyWorld: 'Unlock {w}', boss: 'BOSS',
-    orFinish: 'Finish level {w} to open it free, or unlock now:', worldOpened: 'New world opened!', s_account: '👤 Account', signInGoogle: '🔑 Sign in with Google', signOut: 'Sign out', syncNow: '☁️ Save to cloud now', cloudSaved: 'Saved', cloudOn: 'Your progress is now saved online', cloudRestored: 'Your saved progress was restored!', loginGift: '+{n} coins for signing in!', signInFail: 'Could not sign in. Check the internet and try again.', deleteAccount: '🗑️ Delete my account', deleteConfirm: 'Tap again to delete your account and online save', accountDeleted: 'Account deleted', needNet: '📶 Turn on the internet to use this', offlineNote: '📶 Offline: you can play, but the shop needs internet', adDouble: '▶ ×2 COINS (video)', adContinue: '▶ CONTINUE (video)', adCoins: '📺 Free coins', adCoinsSub: 'Watch a video · {n} left today', adGift: '📺 Double today\'s gift', adGiftSub: 'Watch a video for +{n}', adSpin: '▶ EXTRA SPIN (video)', adWatch: '▶ WATCH', adNotReady: 'Video not ready, try again soon', adThanks: 'Thanks for watching!',
+    orFinish: 'Finish level {w} to open it free, or unlock now:', worldOpened: 'New world opened!', s_account: '👤 Account', signOut: 'Sign out', syncNow: '☁️ Save to cloud now', cloudSaved: 'Saved', cloudOn: 'Your progress is now saved online', cloudRestored: 'Your saved progress was restored!', loginGift: '+{n} coins for signing in!', signInFail: 'Could not sign in. Check the internet and try again.', deleteAccount: '🗑️ Delete my account', deleteConfirm: 'Tap again to delete your account and online save', accountDeleted: 'Account deleted', needNet: '📶 Turn on the internet to use this', offlineNote: '📶 Offline: you can play, but the shop needs internet', adDouble: '▶ ×2 COINS (video)', adContinue: '▶ CONTINUE (video)', adCoins: '📺 Free coins', adCoinsSub: 'Watch a video · {n} left today', adGift: '📺 Double today\'s gift', adGiftSub: 'Watch a video for +{n}', adSpin: '▶ EXTRA SPIN (video)', adWatch: '▶ WATCH', adNotReady: 'Video not ready, try again soon', adThanks: 'Thanks for watching!',
     // shop
     t_balls: 'BALLS', t_worlds: 'WORLDS', t_trails: 'TRAILS', t_style: 'STYLE', t_upgrades: 'UPGRADES', t_special: 'SPECIAL',
     equip: 'EQUIP', equipped: 'EQUIPPED', remove: 'REMOVE', owned: 'OWNED', max: 'MAX', rare: 'RARE', offer: '🔥 TODAY\'S OFFER', offerEnds: 'ends in {t}', new: 'NEW',
@@ -59,6 +60,16 @@ const S = {
     ti_rookie: 'New Roller', ti_roller: 'Island Roller', ti_coinking: 'Coin King', ti_jumper: 'Sky Jumper', ti_hunter: 'Boss Hunter', ti_runner: 'Endless Runner', ti_explorer: 'World Explorer', ti_collector: 'Collector', ti_treasure: 'Treasure Hunter', ti_legend: 'Legend',
     profileShare: '🟠 {name} · LV {lvl} · {title} — {lv} levels, {coins} coins, best run {run} m in Marblo: Island Roll!',
     loading: 'Loading…',
+    signInGoogle: 'Sign in with Google', signedInAs: 'Signed in · {n}', changePhoto: '📷 Photo', photoSaved: 'Photo saved', photoFail: 'Could not use this picture', editName: 'Edit name',
+    leaderboard: '🌍 WORLD TOP 50', lbTitle: 'World leaderboard', lbEndless: 'Best endless run', lbEmpty: 'No scores yet. Be the first!', lbYou: 'YOU', lbNeedLogin: 'Sign in with Google to join the leaderboard', lbLoading: 'Loading…', lbFail: 'Could not load. Check the internet.',
+    invite: '🤝 INVITE FRIENDS', inviteSub: 'You both get {n} coins', yourCode: 'Your code', enterCode: "Friend's code", redeem: 'OK', codeBad: 'Code not found', codeOwn: "That's your own code", codeUsed: 'You already used a friend code', inviteDone: '+{n} coins! Your friend gets {n} too', inviteGot: '🤝 {f} friend(s) used your code! +{n} coins', inviteShare: 'Play Marblo with me! Use my code {code} and we both get {n} coins 🪙', inviteNeedLogin: 'Sign in with Google to get your invite code',
+    tournament: '📅 WEEKLY TOURNAMENT', tourSub: 'This week: {w} · ends in {t}', tourBest: 'Your best this week: {n} m', tourPrize: 'Top 3 win 🥇5000 🥈3000 🥉2000', tourWon: 'Tournament prize! You were #{r} last week', tourRanks: "This week's top 50", tourPlay: '▶ PLAY TOURNAMENT',
+    reminders: '🔔 Reminders', n_gift: '🎁 Your daily gift is ready!', n_spin: '🎡 Your free lucky spin is waiting!', n_tour: '🏆 The weekly tournament is on. Can you reach the top 3?', n_miss: '🟠 Marblo misses you! New missions are ready.',
+    shareRun: 'I rolled {n} m in Marblo! Can you beat me? 🟠', shareLevel: 'I beat level {n} in Marblo! 🟠',
+    rateTitle: 'Enjoying Marblo?', rateText: 'A 5-star rating helps a lot! ⭐⭐⭐⭐⭐', rateYes: 'RATE ⭐', rateLater: 'Later',
+    challenge: '🎯 DAILY CHALLENGE', challengeSub: 'A new level every day · +{n} coins', challengeDone: 'Done today ✔ Come back tomorrow', challengeWin: '🎯 Daily challenge complete! +{n}', challengeTitle: 'DAILY CHALLENGE',
+    ghost: '👻 Race your best (ghost)', voice: '🗣️ Voice cheers', adPrivacy: '🔒 Ad privacy choices',
+    cheers: ['Awesome!', 'Great!', 'Amazing!', 'Perfect!', 'Wow!'],
     shareText: 'I am playing Marblo: Island Roll! 🟠 Can you beat my score of {n}?',
   },
   bn: {
@@ -73,7 +84,7 @@ const S = {
     tapStart: 'শুরু করতে ট্যাপ করুন', tutSteer: '<b>আঙুল ডানে-বামে টানুন</b> বল সরাতে', tutJump: '<b>ট্যাপ করুন</b> লাফ দিতে',
     p_speed: '⚡ গতি', p_shield: '🛡️ শিল্ড', p_magnet: '🧲 চুম্বক', p_double: '🪽 ডাবল লাফ', p_slow: '🐢 ধীর গতি', p_ghost: '👻 ভূত', p_x2: '✖️২ কয়েন',
     world: 'জগৎ', locked: 'বন্ধ', buyWorld: '{w} খুলুন', boss: 'বস',
-    orFinish: 'লেভেল {w} শেষ করলে ফ্রিতে খুলবে, অথবা এখনই খুলুন:', worldOpened: 'নতুন জগৎ খুলে গেছে!', s_account: '👤 অ্যাকাউন্ট', signInGoogle: '🔑 Google দিয়ে লগইন', signOut: 'লগআউট', syncNow: '☁️ এখনই অনলাইনে সেভ করুন', cloudSaved: 'সেভ হয়েছে', cloudOn: 'আপনার অগ্রগতি এখন অনলাইনে সেভ থাকবে', cloudRestored: 'আপনার সেভ করা অগ্রগতি ফিরে এসেছে!', loginGift: 'লগইনের জন্য +{n} কয়েন!', signInFail: 'লগইন হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', deleteAccount: '🗑️ আমার অ্যাকাউন্ট মুছুন', deleteConfirm: 'অ্যাকাউন্ট আর অনলাইন সেভ মুছতে আবার চাপুন', accountDeleted: 'অ্যাকাউন্ট মুছে গেছে', needNet: '📶 এটা ব্যবহার করতে ইন্টারনেট চালু করুন', offlineNote: '📶 অফলাইন: খেলা যাবে, কিন্তু শপের জন্য ইন্টারনেট লাগবে', adDouble: '▶ কয়েন ×২ (ভিডিও)', adContinue: '▶ চালিয়ে যান (ভিডিও)', adCoins: '📺 ফ্রি কয়েন', adCoinsSub: 'ভিডিও দেখুন · আজ আর {n}বার', adGift: '📺 আজকের উপহার দ্বিগুণ', adGiftSub: 'ভিডিও দেখে +{n}', adSpin: '▶ বাড়তি স্পিন (ভিডিও)', adWatch: '▶ দেখুন', adNotReady: 'ভিডিও এখনো তৈরি নয়, একটু পরে চেষ্টা করুন', adThanks: 'দেখার জন্য ধন্যবাদ!',
+    orFinish: 'লেভেল {w} শেষ করলে ফ্রিতে খুলবে, অথবা এখনই খুলুন:', worldOpened: 'নতুন জগৎ খুলে গেছে!', s_account: '👤 অ্যাকাউন্ট', signOut: 'লগআউট', syncNow: '☁️ এখনই অনলাইনে সেভ করুন', cloudSaved: 'সেভ হয়েছে', cloudOn: 'আপনার অগ্রগতি এখন অনলাইনে সেভ থাকবে', cloudRestored: 'আপনার সেভ করা অগ্রগতি ফিরে এসেছে!', loginGift: 'লগইনের জন্য +{n} কয়েন!', signInFail: 'লগইন হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।', deleteAccount: '🗑️ আমার অ্যাকাউন্ট মুছুন', deleteConfirm: 'অ্যাকাউন্ট আর অনলাইন সেভ মুছতে আবার চাপুন', accountDeleted: 'অ্যাকাউন্ট মুছে গেছে', needNet: '📶 এটা ব্যবহার করতে ইন্টারনেট চালু করুন', offlineNote: '📶 অফলাইন: খেলা যাবে, কিন্তু শপের জন্য ইন্টারনেট লাগবে', adDouble: '▶ কয়েন ×২ (ভিডিও)', adContinue: '▶ চালিয়ে যান (ভিডিও)', adCoins: '📺 ফ্রি কয়েন', adCoinsSub: 'ভিডিও দেখুন · আজ আর {n}বার', adGift: '📺 আজকের উপহার দ্বিগুণ', adGiftSub: 'ভিডিও দেখে +{n}', adSpin: '▶ বাড়তি স্পিন (ভিডিও)', adWatch: '▶ দেখুন', adNotReady: 'ভিডিও এখনো তৈরি নয়, একটু পরে চেষ্টা করুন', adThanks: 'দেখার জন্য ধন্যবাদ!',
     t_balls: 'বল', t_worlds: 'জগৎ', t_trails: 'লেজ', t_style: 'সাজ', t_upgrades: 'আপগ্রেড', t_special: 'বিশেষ',
     equip: 'লাগান', equipped: 'লাগানো', remove: 'খুলুন', owned: 'কেনা', max: 'সর্বোচ্চ', rare: 'দুর্লভ', offer: '🔥 আজকের অফার', offerEnds: 'শেষ হবে {t}', new: 'নতুন',
     notEnough: 'যথেষ্ট কয়েন নেই', bought: 'খুলে গেছে!', eyes: 'চোখ', hats: 'টুপি', face: 'মুখ', pets: 'পোষা প্রাণী',
@@ -113,11 +124,24 @@ const S = {
     ti_rookie: 'নতুন খেলোয়াড়', ti_roller: 'দ্বীপের গড়ানো', ti_coinking: 'কয়েন রাজা', ti_jumper: 'আকাশ লাফানো', ti_hunter: 'বস শিকারি', ti_runner: 'অসীম দৌড়বিদ', ti_explorer: 'জগৎ ভ্রমণকারী', ti_collector: 'সংগ্রাহক', ti_treasure: 'গুপ্তধন শিকারি', ti_legend: 'কিংবদন্তি',
     profileShare: '🟠 {name} · লেভেল {lvl} · {title} — Marblo: Island Roll-এ {lv}টা লেভেল, {coins} কয়েন, সেরা দৌড় {run} মি.!',
     loading: 'লোড হচ্ছে…',
+    signInGoogle: 'Google দিয়ে লগইন', signedInAs: 'লগইন করা · {n}', changePhoto: '📷 ছবি', photoSaved: 'ছবি সেভ হয়েছে', photoFail: 'এই ছবিটা ব্যবহার করা গেল না', editName: 'নাম বদলান',
+    leaderboard: '🌍 বিশ্বের সেরা ৫০', lbTitle: 'বিশ্ব লিডারবোর্ড', lbEndless: 'সেরা অসীম দৌড়', lbEmpty: 'এখনো কোনো স্কোর নেই। আপনিই প্রথম হোন!', lbYou: 'আপনি', lbNeedLogin: 'লিডারবোর্ডে আসতে Google দিয়ে লগইন করুন', lbLoading: 'লোড হচ্ছে…', lbFail: 'লোড হয়নি। ইন্টারনেট দেখুন।',
+    invite: '🤝 বন্ধুকে আমন্ত্রণ', inviteSub: 'দুজনেই {n} কয়েন পাবেন', yourCode: 'আপনার কোড', enterCode: 'বন্ধুর কোড', redeem: 'ঠিক আছে', codeBad: 'কোডটা পাওয়া যায়নি', codeOwn: 'এটা আপনার নিজের কোড', codeUsed: 'আপনি আগেই একটা কোড ব্যবহার করেছেন', inviteDone: '+{n} কয়েন! আপনার বন্ধুও {n} পাবে', inviteGot: '🤝 {f} জন বন্ধু আপনার কোড দিয়েছে! +{n} কয়েন', inviteShare: 'আমার সাথে Marblo খেলো! আমার কোড {code} দিলে দুজনেই {n} কয়েন পাব 🪙', inviteNeedLogin: 'আমন্ত্রণ কোড পেতে Google দিয়ে লগইন করুন',
+    tournament: '📅 সাপ্তাহিক টুর্নামেন্ট', tourSub: 'এই সপ্তাহ: {w} · শেষ হবে {t}', tourBest: 'এই সপ্তাহে আপনার সেরা: {n} মি.', tourPrize: 'সেরা ৩ জন পাবে 🥇৫০০০ 🥈৩০০০ 🥉২০০০', tourWon: 'টুর্নামেন্টের পুরস্কার! গত সপ্তাহে আপনি #{r} ছিলেন', tourRanks: 'এই সপ্তাহের সেরা ৫০', tourPlay: '▶ টুর্নামেন্ট খেলুন',
+    reminders: '🔔 রিমাইন্ডার', n_gift: '🎁 আপনার আজকের উপহার তৈরি!', n_spin: '🎡 ফ্রি লাকি স্পিন অপেক্ষা করছে!', n_tour: '🏆 সাপ্তাহিক টুর্নামেন্ট চলছে। সেরা ৩-এ আসতে পারবেন?', n_miss: '🟠 Marblo আপনাকে মিস করছে! নতুন মিশন তৈরি।',
+    shareRun: 'আমি Marblo-তে {n} মি. গেছি! আমাকে হারাতে পারবে? 🟠', shareLevel: 'আমি Marblo-র লেভেল {n} পার করেছি! 🟠',
+    rateTitle: 'Marblo ভালো লাগছে?', rateText: '৫ স্টার রেটিং অনেক সাহায্য করে! ⭐⭐⭐⭐⭐', rateYes: 'রেটিং দিন ⭐', rateLater: 'পরে',
+    challenge: '🎯 দৈনিক চ্যালেঞ্জ', challengeSub: 'প্রতিদিন নতুন লেভেল · +{n} কয়েন', challengeDone: 'আজ শেষ ✔ কাল আবার আসুন', challengeWin: '🎯 দৈনিক চ্যালেঞ্জ শেষ! +{n}', challengeTitle: 'দৈনিক চ্যালেঞ্জ',
+    ghost: '👻 নিজের সেরার সাথে দৌড় (ভূত-বল)', voice: '🗣️ উল্লাসের কণ্ঠ', adPrivacy: '🔒 এডের প্রাইভেসি',
+    cheers: ['দারুণ!', 'অসাধারণ!', 'চমৎকার!', 'একদম ঠিক!', 'ওয়াও!'],
     shareText: 'আমি Marblo: Island Roll খেলছি! 🟠 আমার {n} স্কোর ভাঙতে পারবেন?',
   },
 };
 
-export const lang = () => (save.settings.lang === 'bn' ? 'bn' : 'en');
+Object.assign(S, MORE);
+// Languages shown in Settings (English is always the default)
+export const LANGS = [['en', 'English'], ['bn', 'বাংলা'], ['hi', 'हिन्दी'], ['es', 'Español'], ['pt', 'Português'], ['id', 'Indonesia'], ['ar', 'العربية'], ['fr', 'Français'], ['tr', 'Türkçe'], ['ru', 'Русский']];
+export const lang = () => (S[save.settings.lang] ? save.settings.lang : 'en');
 export function t(key, vars = {}) {
   let s = S[lang()][key] ?? S.en[key] ?? key;
   if (typeof s === 'string') for (const k in vars) s = s.split(`{${k}}`).join(vars[k]);
@@ -129,4 +153,5 @@ export function applyI18n(root = document) {
   root.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-html]').forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
   document.documentElement.lang = lang();
+  document.body.classList.toggle('rtl', lang() === 'ar');
 }

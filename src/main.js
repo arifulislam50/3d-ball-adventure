@@ -2,12 +2,14 @@ import * as THREE from 'three';
 import './style.css';
 import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex, globalLevel } from './config.js';
 import { save, persist, prog } from './storage.js';
-import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio } from './audio.js';
+import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio, cheerVoice, preloadVoices } from './audio.js';
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
 import { initAds } from './ads.js';
 import { countAppOpen } from './stats.js';
 import { initNet } from './net.js';
-import { initCloud, syncNow } from './cloud.js';
+import { initCloud, syncNow, submitTour, weekId } from './cloud.js';
+import { initNotify } from './notify.js';
+import { dateSeed, todayStr } from './config.js';
 import { generateLevel, segAt, endlessGen, nextChunk } from './levels.js';
 import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
@@ -185,10 +187,10 @@ function placeBallAt(x, y, z) {
   ball.position.set(x, y, z); S.desiredX = x; S.vx = 0; S.vy = 0; S.onGround = true; S.lastGroundY = y - R;
   trail.reset(ball.position); pet.position.set(x + 0.9, y + 1, z + 0.6);
 }
-function loadLevelWorld(worldId, lvl) {
+function loadLevelWorld(worldId, lvl, seed) {
   clearWorld();
   S.worldId = worldId; S.lvl = lvl; S.endless = false;
-  S.level = generateLevel(worldId, lvl);
+  S.level = generateLevel(worldId, lvl, seed);
   setupEnv(worldId);
   S.contents.push(buildTrack(scene, S.level, worldId, QUALITY));
   const st = S.level.segs[0];
@@ -211,20 +213,66 @@ function resetRunState() {
   if (save.items.startShield > 0) { save.items.startShield--; S.power.shield = powerTime('shield'); persist(); }
 }
 
-export function startLevel(worldId, lvl) {
-  initAudio();
+export function startLevel(worldId, lvl, opts = {}) {
+  initAudio(); preloadVoices();
   lvl = Math.max(1, Math.min(LEVELS_PER_WORLD, lvl));
-  save.lastWorld = worldId; save.worldPlays[worldId] = (save.worldPlays[worldId] || 0) + 1; persist();
-  loadLevelWorld(worldId, lvl);
+  S.challenge = !!opts.challenge; S.tour = false;
+  if (!S.challenge) { save.lastWorld = worldId; save.worldPlays[worldId] = (save.worldPlays[worldId] || 0) + 1; persist(); }
+  loadLevelWorld(worldId, lvl, opts.seed);
+  ghostStart(S.challenge ? null : `${worldId}:${lvl}`);
   resetRunState();
   S.coinTotal = S.level.coins.length + 5 * S.level.gems.length;
   const key = `${worldId}:${lvl}`;
-  if (save.chests[key]) S.contents[0].chests.forEach((c) => { c.taken = true; c.mesh.visible = false; });
+  if (save.chests[key] && !S.challenge) S.contents[0].chests.forEach((c) => { c.taken = true; c.mesh.visible = false; });
   UI.hudStart({ endless: false, lvl: globalLevel(worldIndex(worldId), lvl), boss: S.level.boss, lives: S.lives, max: S.maxLives });
   playMusic(worldId, S.level.boss);
   if ((FAILS[key] || 0) >= 3) { S.power.shield = Math.max(S.power.shield, powerTime('shield')); FAILS[key] = 0; setTimeout(() => UI.message(t('helpShield'), 2000), 1900); }
   if (!save.tutorialDone && save.settings.control === 'drag') { S.mode = 'tutorial'; UI.showTutorial(true); }
   else beginIntro();
+}
+
+// ---- Daily challenge: one special level per day (same for everyone), not part of normal progress ----
+export const CHALLENGE_COINS = 600;
+export function challengeLevel(day = todayStr()) {
+  const seed = dateSeed(day), owned = WORLDS.filter((w) => save.worlds.includes(w.id));
+  const w = owned[seed % owned.length] || WORLDS[0];
+  const lvl = 2 + (seed >>> 5) % 4; // levels 2-5 of that world (never a boss)
+  return { worldId: w.id, lvl, seed: seed ^ 0x5bd1e995 };
+}
+export function startChallenge() { const c = challengeLevel(); startLevel(c.worldId, c.lvl, { challenge: true, seed: c.seed }); }
+
+// ---- Ghost ball: replays your best run of a level next to you ----
+const GHOST_KEY = 'marblo-ghosts', GHOST_DT = 0.15, GHOST_MAX = 30;
+let ghostRec = null, ghostPlay = null;
+const ghostMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 14), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.35, depthWrite: false }));
+ghostMesh.visible = false;
+function ghostsLoad() { try { return JSON.parse(localStorage.getItem(GHOST_KEY) || '{}'); } catch (e) { return {}; } }
+function ghostStart(key) {
+  ghostRec = key ? { key, pts: [] } : null; ghostPlay = null; ghostMesh.visible = false;
+  if (!ghostMesh.parent) scene.add(ghostMesh);
+  if (key && save.settings.ghost) { const g = ghostsLoad()[key]; if (g && g.p && g.p.length > 6) ghostPlay = g; }
+}
+function ghostUpdate(dt) {
+  if (S.mode !== 'playing' || S.endless) { if (S.mode !== 'paused' && S.mode !== 'dying') ghostMesh.visible = false; return; }
+  if (ghostRec) {
+    if (S.time >= GHOST_DT * ghostRec.pts.length / 3) ghostRec.pts.push(Math.round(ball.position.x * 10), Math.round(ball.position.y * 10), Math.round(ball.position.z * 10));
+  }
+  if (ghostPlay) {
+    const p = ghostPlay.p, f = S.time / GHOST_DT, i = Math.floor(f) * 3;
+    if (i + 5 < p.length) {
+      const k = f - Math.floor(f);
+      ghostMesh.position.set((p[i] + (p[i + 3] - p[i]) * k) / 10, (p[i + 1] + (p[i + 4] - p[i + 1]) * k) / 10, (p[i + 2] + (p[i + 5] - p[i + 2]) * k) / 10);
+      ghostMesh.visible = true;
+    } else ghostMesh.visible = false;
+  }
+}
+// called when a level is finished with a new best time: keep this run as the ghost
+function ghostSave() {
+  if (!ghostRec || ghostRec.pts.length < 9 || S.lostLives > 0) return;
+  const all = ghostsLoad(); all[ghostRec.key] = { p: ghostRec.pts, at: Date.now() };
+  const keys = Object.keys(all).sort((a, b) => all[b].at - all[a].at);
+  keys.slice(GHOST_MAX).forEach((k) => delete all[k]);
+  try { localStorage.setItem(GHOST_KEY, JSON.stringify(all)); } catch (e) { /* storage full: skip */ }
 }
 
 function beginIntro() {
@@ -235,12 +283,13 @@ function beginIntro() {
 export function skipIntro() { if (S.mode === 'intro') S.introT = 0; }
 export function tutorialDone() { save.tutorialDone = true; persist(); UI.showTutorial(false); beginIntro(); }
 
-export function startEndless(worldId) {
-  initAudio();
-  clearWorld();
+export function startEndless(worldId, opts = {}) {
+  initAudio(); preloadVoices();
+  clearWorld(); ghostStart(null);
+  S.challenge = false; S.tour = !!opts.tour;
   S.worldId = worldId; S.endless = true; S.level = { speed: 7.5, icy: worldId === 'ice', boss: false, theme: worldId };
   setupEnv(worldId);
-  S.gen = endlessGen(worldId);
+  S.gen = endlessGen(worldId, S.tour ? weekId() * 7919 + 17 : undefined);
   appendChunk(); appendChunk();
   const st = S.contents[0].segs[0];
   placeBallAt(st.cx0, st.y0 + R, S.startZ);
@@ -254,6 +303,9 @@ function appendChunk() {
   const data = nextChunk(S.gen, Math.max(0, S.startZ - S.gen.z));
   S.contents.push(buildTrack(scene, data, S.worldId, QUALITY));
 }
+
+export const tourWorld = () => WORLDS[(weekId() * 7) % WORLDS.length];
+export function startTour() { startEndless(tourWorld().id, { tour: true }); }
 
 export function showMenuScene() {
   S.mode = 'menu';
@@ -302,6 +354,7 @@ function hurt() {
 }
 
 function loseLife(reason) {
+  ghostRec = null;
   S.lives--; S.lostLives++; UI.hudLives(S.lives, S.maxLives);
   S.mode = 'dying'; S.deathReason = reason; S.deadTimer = reason === 'fall' ? 1.0 : 0.9;
   vibrate('heavy'); if (save.settings.shake) S.shake = 0.4;
@@ -338,7 +391,15 @@ function runOver() {
     save.stats.bestCombo = Math.max(save.stats.bestCombo || 0, S.bestCombo); track('combo', S.bestCombo);
     save.stats.endlessBest = Math.max(best, dist); track('endless', dist); xpGain(Math.floor(dist / 10));
     save.coins += coinsEarned(); S.coinsF = 0; const rares = grantRares(); persist();
-    UI.showGameOver({ endless: true, dist, best: save.stats.endlessBest, isBest, coins: coinsEarned(), continues: S.continues, rares });
+    let tourBest = null;
+    if (S.tour) {
+      if (!save.tour) save.tour = { week: 0, best: 0, claimed: 0 };
+      if (save.tour.week !== weekId()) { save.tour.week = weekId(); save.tour.best = 0; }
+      if (dist > save.tour.best) { save.tour.best = dist; submitTour(dist).catch(() => {}); }
+      tourBest = save.tour.best; persist();
+    }
+    if (isBest) cheerVoice('wow');
+    UI.showGameOver({ endless: true, dist, best: save.stats.endlessBest, isBest, coins: coinsEarned(), continues: S.continues, rares, tour: S.tour, tourBest });
   } else {
     const key = `${S.worldId}:${S.lvl}`; FAILS[key] = (FAILS[key] || 0) + 1;
     save.coins += coinsEarned(); const c = coinsEarned(); S.coinsF = 0; persist();
@@ -373,6 +434,8 @@ export function skipLevel() {
 function completeLevel() {
   S.mode = 'complete'; UI.hudHide(); sfx.win(); setTimeout(() => sfx.cheer(), 650); vibrate('medium');
   const L = S.level;
+  save.rate = save.rate || { wins: 0, next: 5, done: false }; save.rate.wins++;
+  if (S.challenge) return completeChallenge();
   // replaying a level you already beat gives half the coins (no easy farming)
   const replay = (prog(S.worldId).stars[S.lvl] || 0) > 0;
   const rawEarned = coinsEarned();
@@ -386,7 +449,7 @@ function completeLevel() {
   const p = prog(S.worldId), prev = p.stars[S.lvl] || 0;
   p.stars[S.lvl] = Math.max(prev, stars);
   const time = Math.round(S.time * 10) / 10, oldBest = p.best[S.lvl], record = !oldBest || time < oldBest;
-  if (record) p.best[S.lvl] = time;
+  if (record) { p.best[S.lvl] = time; ghostSave(); }
   p.unlocked = Math.max(p.unlocked, Math.min(LEVELS_PER_WORLD, S.lvl + 1));
   save.coins += earned + bonus;
   save.stats.levels++; track('levels');
@@ -406,7 +469,18 @@ function completeLevel() {
   persist();
   for (let i = 0; i < 4; i++) sparks.emit(new THREE.Vector3(ball.position.x + (i - 1.5), ball.position.y + 2, ball.position.z - 2), [0xffd23a, 0xff5a8a, 0x5ad1ff, 0x7ee37a][i], 25, 6, 1.2, 5, 1, 0.45);
   S.lastReward = earned + bonus;
+  setTimeout(() => cheerVoice(stars === 3 ? 'perfect' : record && oldBest ? 'amazing' : 'great'), 900);
   UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares, newWorld });
+}
+
+function completeChallenge() {
+  const earned = coinsEarned(), first = save.challenge?.day !== todayStr();
+  const bonus = first ? CHALLENGE_COINS : 0;
+  save.challenge = { day: todayStr(), wins: (save.challenge?.wins || 0) + (first ? 1 : 0) };
+  save.coins += earned + bonus; save.stats.levels++; track('levels'); xpGain(40);
+  const rares = grantRares(); persist();
+  setTimeout(() => cheerVoice('awesome'), 900);
+  UI.showComplete({ stars: S.lostLives === 0 ? 3 : 2, earned, bonus, gateMult: 1, combo: S.bestCombo, collected: S.coinTotal, boss: false, time: Math.round(S.time * 10) / 10, best: 0, record: false, worldId: S.worldId, lvl: S.lvl, rares, challenge: true, challengeFirst: first });
 }
 
 // ---------------- Meteors (boss levels) ----------------
@@ -495,7 +569,7 @@ function update(dt) {
   if (S.env) S.env.anim.forEach((f) => f(dt, elapsed, ball.position));
   for (const c of S.contents) c.anim.forEach((f) => f(wdt, S.wt, ball.position));
 
-  updateBoss(dt);
+  updateBoss(dt); ghostUpdate(dt);
   if (S.mode === 'playing') { updatePlay(dt, slow); updateMeteors(dt * slow); }
   else if (S.mode === 'intro') { S.introT -= dt; if (S.introT <= 0) S.mode = 'playing'; }
   else if (S.mode === 'dying') {
@@ -570,7 +644,7 @@ function comboMult() { return S.combo >= 20 ? 2 : S.combo >= 10 ? 1.5 : S.combo 
 function collectCoin(c) {
   c.taken = true; c.pop = 0.35;
   S.combo = S.time - S.lastCoinT < comboWindow() ? S.combo + 1 : 1; S.lastCoinT = S.time; S.bestCombo = Math.max(S.bestCombo, S.combo);
-  if (S.combo === 5 || S.combo === 10 || S.combo === 20) { UI.message(t('combo', { n: comboMult() }), 900); sfx.cheer(); }
+  if (S.combo === 5 || S.combo === 10 || S.combo === 20) { const vi = cheerVoice(S.combo === 5 ? 1 : S.combo === 10 ? 0 : 2); UI.message(vi >= 0 ? `${t('cheers')[vi] || ''} ${t('combo', { n: comboMult() })}` : t('combo', { n: comboMult() }), 1000); sfx.cheer(); }
   if (S.combo % 10 === 0) xpGain(1);
   const v = coinMult() * (S.power.x2 > 0 ? 2 : 1) * diffMods().coins * comboMult();
   S.coinsF += v; save.stats.coins += 1; track('coins'); if (S.combo >= 3) sfx.combo(S.combo); else sfx.coin();
@@ -987,14 +1061,14 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 
 // ---------------- Boot ----------------
 const API = {
-  startLevel, startEndless, showMenuScene, pauseGame, resumeGame, continueRun, continueCost, skipLevel, skipIntro, tutorialDone,
+  startLevel, startEndless, startChallenge, challengeLevel, startTour, tourWorld, CHALLENGE_COINS, showMenuScene, pauseGame, resumeGame, continueRun, continueCost, skipLevel, skipIntro, tutorialDone,
   applyLook, applyGraphics, applyAudioSettings, reloadScene, ballThumb, previewCanvas, previewSet, previewActive, exitApp,
   state: S, initAudio, sfx, vibrate, jump,
 };
 // ?bg = website background: just the animated menu scene, cycling through worlds
 const BG_MODE = new URLSearchParams(location.search).has('bg');
 UI.init(API);
-if (!BG_MODE) { initNet(); initAds(); countAppOpen(); initCloud(); }
+if (!BG_MODE) { initNet(); initAds(); countAppOpen(); initCloud(); initNotify(); }
 applyGraphics();
 applyLook();
 if (BG_MODE) {

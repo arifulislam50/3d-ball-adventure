@@ -196,10 +196,10 @@ export class TrackGen {
 
 export const levelSpeed = (d, boss) => 8.3 + d * 6 + (boss ? 0.4 : 0);
 
-export function generateLevel(worldId, lvl) {
+export function generateLevel(worldId, lvl, seed) {
   const wi = WORLDS.findIndex((w) => w.id === worldId), boss = lvl === LEVELS_PER_WORLD;
   const d = difficulty(wi, lvl);
-  const gen = new TrackGen((wi + 1) * 7919 + lvl * 131, worldId, d, boss);
+  const gen = new TrackGen(seed ?? (wi + 1) * 7919 + lvl * 131, worldId, d, boss);
   gen.start();
   // roughly 40-60 seconds of rolling (bosses longer). The level gets a bit harder towards its end:
   // the track is built in 4 parts, from slightly easier than the level's difficulty to slightly harder.
@@ -233,8 +233,8 @@ export function generateLevel(worldId, lvl) {
 }
 
 // Endless: one generator that keeps producing chunks, harder the further you go.
-export function endlessGen(worldId) {
-  const gen = new TrackGen((Date.now() & 0xffff) + 99, worldId, 0.08, false);
+export function endlessGen(worldId, seed) {
+  const gen = new TrackGen(seed ?? (Date.now() & 0xffff) + 99, worldId, 0.08, false);
   gen.start();
   return gen;
 }

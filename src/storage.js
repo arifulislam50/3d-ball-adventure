@@ -3,7 +3,7 @@ import { WORLDS } from './config.js';
 const WORLD_ORDER = WORLDS.map((w) => w.id);
 const KEY = 'marblo-save-v2';
 
-const defaultLang = () => ((navigator.language || '').toLowerCase().startsWith('bn') ? 'bn' : 'en');
+const defaultLang = () => 'en'; // English is always the first language; players can change it in Settings
 
 export const defaults = () => ({
   coins: 0,
@@ -19,7 +19,11 @@ export const defaults = () => ({
   achievements: {},
   seen: {},
   chests: {},
-  profile: { name: '', xp: 0, level: 1, title: 'rookie', frame: 'none', claimedLevel: 1 },
+  profile: { name: '', photo: '', xp: 0, level: 1, title: 'rookie', frame: 'none', claimedLevel: 1 },
+  invite: { used: '' },
+  tour: { week: 0, best: 0, claimed: 0 },
+  challenge: { day: '', wins: 0 },
+  rate: { wins: 0, next: 5, done: false },
   worldPlays: {},
   ads: { levels: 0, runs: 0, coinsDay: '', coinsCount: 0 },
   stats: { time: 0, coins: 0, jumps: 0, falls: 0, hits: 0, levels: 0, bosses: 0, threeStars: 0, endlessBest: 0, powerups: 0, nodeath: 0, chests: 0, bestCombo: 0, bestLevelCoins: 0, fastest: 0, purchases: 0 },
@@ -29,7 +33,7 @@ export const defaults = () => ({
     music: true, sfx: true, musicVol: 0.7, sfxVol: 0.8, vibe: true, vibeStrength: 'normal',
     control: 'drag', sens: 9, jump: 'tap', difficulty: 'normal', ballSpeed: 'normal',
     quality: 'auto', fps: 60, shadows: true, trailFx: true, particles: true, camera: 'normal', shake: true,
-    showFps: false, battery: false, bigText: false, lang: defaultLang(),
+    showFps: false, battery: false, bigText: false, lang: defaultLang(), reminders: true, ghost: true, voice: true,
   },
 });
 

@@ -2,10 +2,12 @@
 export const GAME = {
   name: 'Marblo',
   subtitle: 'Island Roll',
-  version: '3.3.0',
+  version: '3.4.0',
   appId: 'com.arifulislam50.marblo',
   privacyUrl: 'https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html',
   storeUrl: 'https://arifulislam50.github.io/3d-ball-adventure/',
+  // where the ⭐ rating button goes: change to the Play Store page once the game is published there
+  rateUrl: 'https://arifulislam50.github.io/3d-ball-adventure/',
   contactUrl: 'https://github.com/arifulislam50/3d-ball-adventure/issues',
 };
 
@@ -57,8 +59,13 @@ export const difficulty = (wi, lvl) => {
 export const todayStr = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 export const dateSeed = (s = todayStr()) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-// ---- Unity Ads (real ads, production) ----
-// Change gameId here if you ever make a new Unity project.
+// ---- Ads: Google AdMob first, Unity Ads as backup (both real, production) ----
+export const ADMOB = {
+  appId: 'ca-app-pub-2709515252282246~5678916555',
+  interstitial: 'ca-app-pub-2709515252282246/2871296526', // level_end
+  continue: 'ca-app-pub-2709515252282246/3812843106',     // continue after losing
+  coins: 'ca-app-pub-2709515252282246/2374096362',        // shop_coins (and other coin rewards)
+};
 export const ADS = {
   gameId: '800460224',
   testMode: false,
