@@ -80,6 +80,15 @@ export function persist() {
   try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (e) { /* ignore */ }
 }
 
+// Replace the whole save with another one (cloud restore). Settings on this phone are kept.
+export function replaceSave(data) {
+  const keepSettings = { ...save.settings };
+  const fresh = defaults();
+  for (const k of Object.keys(save)) delete save[k];
+  Object.assign(save, fresh, data, { settings: keepSettings });
+  persist();
+}
+
 export function resetSave() {
   const keepSettings = { ...save.settings };
   const fresh = defaults();

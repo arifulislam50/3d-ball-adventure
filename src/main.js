@@ -7,6 +7,7 @@ import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
 import { initAds } from './ads.js';
 import { countAppOpen } from './stats.js';
 import { initNet } from './net.js';
+import { initCloud, syncNow } from './cloud.js';
 import { generateLevel, segAt, endlessGen, nextChunk } from './levels.js';
 import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
@@ -963,7 +964,7 @@ function autoTune(f) {
 
 // ---------------- App lifecycle ----------------
 onBackButton(() => UI.backPressed());
-onAppState(() => { pauseGame(); suspendAudio(); }, () => resumeAudio());
+onAppState(() => { pauseGame(); suspendAudio(); syncNow().catch(() => {}); }, () => resumeAudio());
 export { exitApp };
 
 // ---------------- Loop ----------------
@@ -993,7 +994,7 @@ const API = {
 // ?bg = website background: just the animated menu scene, cycling through worlds
 const BG_MODE = new URLSearchParams(location.search).has('bg');
 UI.init(API);
-if (!BG_MODE) { initNet(); initAds(); countAppOpen(); }
+if (!BG_MODE) { initNet(); initAds(); countAppOpen(); initCloud(); }
 applyGraphics();
 applyLook();
 if (BG_MODE) {

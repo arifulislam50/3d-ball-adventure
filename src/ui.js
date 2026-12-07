@@ -8,6 +8,7 @@ import { THEMES } from './world.js';
 import { shareText, openUrl } from './native.js';
 import * as Ads from './ads.js';
 import { isOnline, onNetChange } from './net.js';
+import * as Cloud from './cloud.js';
 import { ADS } from './config.js';
 
 const $ = (id) => document.getElementById(id);
@@ -323,6 +324,7 @@ function buildMissions() {
 
 // ---------------- Settings ----------------
 let showMore = false, resetArmed = 0;
+let deleteArmed = 0;
 function buildSettings() {
   const body = $('settingsBody'), s = save.settings; body.innerHTML = '';
   const sec = (k) => { const d = document.createElement('div'); d.className = 'sec'; d.textContent = t(k); body.appendChild(d); };
@@ -341,6 +343,28 @@ function buildSettings() {
   const slider = (k, label, min, max, step) => { const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = s[k]; i.addEventListener('input', () => { s[k] = Number(i.value); after(k); }); row(label, i); };
   const link = (label, fn, cls = '') => { const b = document.createElement('button'); b.className = `linkbtn ${cls}`; b.textContent = label; click(b, fn); body.appendChild(b); return b; };
 
+  if (Cloud.cloudAvailable) {
+    sec('s_account');
+    const u = Cloud.cloud.user;
+    if (u) {
+      const info = document.createElement('div'); info.className = 'setting';
+      info.innerHTML = `<span>👤 ${(u.displayName || u.email || '').replace(/[<>&]/g, '')}</span><span class="small">${Cloud.cloud.lastSync ? '☁️ ' + t('cloudSaved') : ''}</span>`;
+      body.appendChild(info);
+      link(t('syncNow'), async () => { if (needNet()) return; try { await Cloud.syncNow(); message('☁️ ' + t('cloudSaved')); } catch (e) { message(t('signInFail')); } buildSettings(); });
+      link(t('signOut'), async () => { await Cloud.signOut(); buildSettings(); });
+    } else {
+      link(Cloud.cloud.busy ? '…' : t('signInGoogle'), async () => {
+        if (needNet()) return;
+        try {
+          const r = await Cloud.signIn();
+          if (r === 'restored') { popup('☁️', t('cloudRestored'), '', () => location.reload()); }
+          else if (r === 'gift') { api.sfx.gift(); popup('🎁', t('loginGift', { n: Cloud.LOGIN_GIFT_COINS }), t('cloudOn')); updateWallets(); }
+          else if (r) message('☁️ ' + t('cloudOn'), 2200);
+        } catch (e) { message(t('signInFail'), 2500); }
+        buildSettings();
+      });
+    }
+  }
   sec('s_language'); choice('lang', t('language'), ['en', 'bn'], ['English', 'বাংলা']);
   sec('s_sound'); toggle('music', t('music')); slider('musicVol', t('musicVol'), 0, 1, 0.05); toggle('sfx', t('sfx')); slider('sfxVol', t('sfxVol'), 0, 1, 0.05); toggle('vibe', t('vibe'));
   sec('s_controls'); choice('control', t('controls'), ['drag', 'joystick']); slider('sens', t('sens'), 5, 14, 0.5); choice('jump', t('jumpBy'), ['tap', 'swipe', 'button']); choice('difficulty', t('difficultyLbl'), ['easy', 'normal', 'hard']); choice('ballSpeed', t('ballSpeed'), ['slow', 'normal', 'fast']);
@@ -365,6 +389,13 @@ function buildSettings() {
     link(resetArmed && Date.now() - resetArmed < 3000 ? t('resetConfirm') : t('resetProgress'), () => {
       if (resetArmed && Date.now() - resetArmed < 3000) { resetSave(); resetArmed = 0; message(t('resetDone')); api.applyLook(); updateWallets(); updateDots(); }
       else resetArmed = Date.now();
+      buildSettings();
+    }, 'danger');
+    if (Cloud.cloud.user) link(deleteArmed && Date.now() - deleteArmed < 4000 ? t('deleteConfirm') : t('deleteAccount'), async () => {
+      if (deleteArmed && Date.now() - deleteArmed < 4000) {
+        deleteArmed = 0; if (needNet()) return;
+        try { await Cloud.deleteAccount(); message(t('accountDeleted'), 2500); } catch (e) { message(t('signInFail'), 2500); }
+      } else deleteArmed = Date.now();
       buildSettings();
     }, 'danger');
     const c = document.createElement('p'); c.className = 'credits'; c.textContent = t('credits', { v: GAME.version }); body.appendChild(c);
@@ -525,6 +556,7 @@ export function init(a) {
   click('retryBtn', () => leaveGameOver(() => (api.state.endless ? api.startEndless(api.state.worldId) : api.startLevel(api.state.worldId, api.state.lvl))));
   click('goMenuBtn', () => leaveGameOver(goMenu));
   click('shopAdCoins', shopAdCoins);
+  Cloud.onCloudChange(() => { if (!$('settingsPanel').classList.contains('hidden')) buildSettings(); });
   // when the connection changes, refresh the shop and the ad buttons
   onNetChange((on) => {
     if (!$('shopPanel').classList.contains('hidden')) buildShop();

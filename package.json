@@ -10,11 +10,14 @@
     "site": "vite build && rm -rf docs/bg && cp -r dist docs/bg"
   },
   "dependencies": {
+    "@capacitor-firebase/authentication": "^8.7.0",
+    "@capacitor-firebase/firestore": "^8.7.0",
     "@capacitor/android": "^8.0.0",
     "@capacitor/app": "^8.1.2",
     "@capacitor/core": "^8.0.0",
     "@capacitor/haptics": "^8.0.2",
     "@capacitor/share": "^8.0.3",
+    "firebase": "^12.19.0",
     "three": "^0.180.0"
   },
   "devDependencies": {
