@@ -4,16 +4,16 @@ import { todayStr, dateSeed, WORLDS } from './config.js';
 import { BALLS, TRAILS, STYLE, PETS, DAILY_REWARDS, SPIN_PRIZES, grantRares } from './catalog.js';
 
 const MISSION_POOL = [
-  { id: 'coins', targets: [100, 200, 350], reward: [60, 100, 150] },
-  { id: 'levels', targets: [2, 3, 5], reward: [60, 100, 150] },
-  { id: 'jumps', targets: [30, 60, 100], reward: [50, 80, 120] },
-  { id: 'power', targets: [3, 5, 8], reward: [60, 90, 130] },
-  { id: 'nodeath', targets: [1, 2, 3], reward: [80, 130, 180] },
-  { id: 'endless', targets: [400, 800, 1500], reward: [70, 110, 160] },
-  { id: 'stars3', targets: [1, 2, 3], reward: [80, 120, 170] },
-  { id: 'combo', targets: [10, 20, 30], reward: [70, 110, 160] },
-  { id: 'chest', targets: [1, 2, 3], reward: [80, 130, 200] },
-  { id: 'boss', targets: [1, 1, 2], reward: [120, 120, 250] },
+  { id: 'coins', targets: [100, 200, 350], reward: [180, 300, 450] },
+  { id: 'levels', targets: [2, 3, 5], reward: [180, 300, 450] },
+  { id: 'jumps', targets: [30, 60, 100], reward: [150, 240, 360] },
+  { id: 'power', targets: [3, 5, 8], reward: [180, 270, 390] },
+  { id: 'nodeath', targets: [1, 2, 3], reward: [240, 390, 540] },
+  { id: 'endless', targets: [400, 800, 1500], reward: [210, 330, 480] },
+  { id: 'stars3', targets: [1, 2, 3], reward: [240, 360, 510] },
+  { id: 'combo', targets: [10, 20, 30], reward: [210, 330, 480] },
+  { id: 'chest', targets: [1, 2, 3], reward: [240, 390, 600] },
+  { id: 'boss', targets: [1, 1, 2], reward: [360, 360, 750] },
 ];
 
 export function ensureMissions() {
@@ -40,7 +40,7 @@ export function track(event, amount = 1) {
 }
 
 // 60 achievements built from tiers
-const tiers = (id, key, stat, ns, rewards) => ns.map((n, i) => ({ id: `${id}${i}`, key, n, stat, reward: rewards[i] }));
+const tiers = (id, key, stat, ns, rewards) => ns.map((n, i) => ({ id: `${id}${i}`, key, n, stat, reward: rewards[i] * 2 }));
 const S = () => save.stats;
 export const ACHIEVEMENTS = [
   ...tiers('coins', 'a_coins', () => S().coins, [500, 2500, 10000, 25000, 60000, 150000], [100, 250, 500, 900, 1500, 3000]),
@@ -66,7 +66,7 @@ export const xpNeeded = (lvl) => 100 + 40 * lvl;
 export function addXP(n) {
   const p = save.profile, ups = [];
   p.xp += n;
-  while (p.xp >= xpNeeded(p.level)) { p.xp -= xpNeeded(p.level); p.level++; ups.push(p.level); save.coins += 25 * p.level; }
+  while (p.xp >= xpNeeded(p.level)) { p.xp -= xpNeeded(p.level); p.level++; ups.push(p.level); save.coins += 60 * p.level; }
   if (ups.length) { grantRares(); persist(); }
   return ups;
 }

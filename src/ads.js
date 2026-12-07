@@ -3,6 +3,7 @@
 import { Capacitor, registerPlugin } from '@capacitor/core';
 import { ADS, todayStr } from './config.js';
 import { save, persist } from './storage.js';
+import { maxGlobalLevel } from './catalog.js';
 import { suspendAudio, resumeAudio } from './audio.js';
 
 const native = Capacitor.isNativePlatform();
@@ -68,6 +69,8 @@ export function freeCoinsLeft() {
   if (save.ads.coinsDay !== todayStr()) { save.ads.coinsDay = todayStr(); save.ads.coinsCount = 0; }
   return ADS.freeCoinsPerDay - save.ads.coinsCount;
 }
+// coins for one shop video: grows with how far the player got (200 at the start, up to 600)
+export function adCoinAmount() { return Math.min(600, ADS.freeCoins + 3 * maxGlobalLevel()); }
 export function useFreeCoins() { freeCoinsLeft(); save.ads.coinsCount++; persist(); }
 
 // Browser-only stand-in so every ad button can be tried on a computer.

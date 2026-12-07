@@ -17,12 +17,12 @@ export function segAt(s, z) {
   return { t, x: lerp(s.cx0, s.cx1, t), y: lerp(s.y0, s.y1, t) };
 }
 
-const POWERS = (d) => ['speed', 'shield', 'magnet', 'x2', 'coinrain', ...(d >= 0.06 ? ['double'] : []), ...(d >= 0.12 ? ['fly'] : []), ...(d >= 0.18 ? ['slow'] : []), ...(d >= 0.25 ? ['ghost', 'star'] : [])];
+const POWERS = (d) => ['speed', 'shield', 'magnet', 'x2', 'coinrain', ...(d >= 0.06 ? ['double'] : []), ...(d >= 0.12 ? ['fly'] : []), ...(d >= 0.15 ? ['giant'] : []), ...(d >= 0.18 ? ['slow'] : []), ...(d >= 0.25 ? ['ghost', 'star'] : [])];
 
 export class TrackGen {
   constructor(seed, theme, d, boss = false) {
     this.r = rng(seed); this.theme = theme; this.d = d; this.boss = boss;
-    this.icy = theme === 'ice'; this.z = 10; this.x = 0; this.y = 0; this.sincePower = 0;
+    this.icy = theme === 'ice'; this.lg = { moon: 0.5, space: 0.62 }[theme] || 1; this.z = 10; this.x = 0; this.y = 0; this.sincePower = 0;
     this.out = this.fresh();
   }
   fresh() { return { segs: [], coins: [], gems: [], powerups: [], obstacles: [], pads: [], deco: [], checkpoints: [], chests: [] }; }
@@ -30,7 +30,8 @@ export class TrackGen {
   pick(a) { return a[Math.floor(this.r() * a.length)]; }
   add(len, o = {}) {
     const s = { z0: this.z, z1: this.z - len, cx0: this.x, cx1: this.x + (o.dx || 0), y0: this.y, y1: this.y + (o.dy || 0),
-      w: o.w || 4.5, type: o.type || (this.icy ? 'ice' : 'normal'), amp: o.amp || 0, freq: o.freq || 0, phase: this.r() * 6.28, wind: o.wind || 0 };
+      w: o.w || 4.5, type: o.type || (this.icy ? 'ice' : 'normal'), amp: o.amp || 0, freq: o.freq || 0, phase: this.r() * 6.28, wind: o.wind || 0,
+      reverse: !!o.reverse, belt: o.belt || 0, slick: !!o.slick };
     this.out.segs.push(s); this.z -= len; this.x += o.dx || 0; this.y += o.dy || 0; return s;
   }
   coinLine(s, count, off = 0) {
@@ -67,7 +68,8 @@ export class TrackGen {
       { min: 0.03, w: 2, fn: () => { const s = this.add(9 + R() * 5, { w: 2.3, type: 'bridge' }); this.coinLine(s, 4, 0); } },
       { min: 0.03, w: 2, fn: () => { // jump gap
         const g = 2.2 + d * 1.8 + R() * 0.6; this.coinArc(g); this.z -= g;
-        const s = this.add(9, { w: 4.5 }); this.coinLine(s, 3, 0);
+        // low gravity (Moon, Space) = longer jumps, so the landing platform is longer too
+        const s = this.add(this.lg < 1 ? 9 / this.lg + 3 : 9, { w: 4.5 }); this.coinLine(s, 3, 0);
       } },
       { min: 0.08, w: 2, fn: () => { // zig-zag
         const w = this.width() - 0.3, dx = (R() < 0.5 ? -1 : 1) * (1.5 + R() * 1.8);
@@ -78,7 +80,7 @@ export class TrackGen {
         const g = 6 + R() * 2.5;
         this.out.pads.push({ type: 'jump', x: p.x, y: p.y, z: pz, gap: g + 3 }); this.coinLine(s, 2, 0);
         this.coinArc(g, 4.2, 6); this.z -= g;
-        this.coinLine(this.add(10, { w: 4.8 }), 3, 0);
+        this.coinLine(this.add(this.lg < 1 ? 10 / this.lg + 3 : 10, { w: 4.8 }), 3, 0);
       } },
       { min: 0.12, w: 1.5, fn: () => { // ramp
         const w = this.width(), h = 1.4 + R() * 1.2;
@@ -105,8 +107,8 @@ export class TrackGen {
       { min: 0.25, w: 1.4, fn: () => { // moving platforms
         // the three platforms move together (like a swinging bridge) so a jump between them is always fair
         const amp = 0.9 + d * 0.8, freq = 1.1 + d * 0.7, ph = R() * 6.28;
-        for (let i = 0; i < 3; i++) { this.z -= 0.8; const s = this.add(4.5, { w: 3.2, type: 'moving', amp, freq }); s.phase = ph; this.coinLine(s, 2, 0); }
-        this.z -= 0.8; this.add(8, { w: 4.5 });
+        for (let i = 0; i < 3; i++) { this.z -= 0.5; const s = this.add(4.8, { w: 3.6, type: 'moving', amp, freq }); s.phase = ph; this.coinLine(s, 2, 0); }
+        this.z -= 0.5; this.add(8, { w: 4.5 });
       } },
       { min: 0.3, w: 1.2, fn: () => { // rolling boulder
         const w = 4.4, s = this.add(26, { w }); this.coinLine(s, 6, this.lane(w));
@@ -140,6 +142,27 @@ export class TrackGen {
         const w = 4.4, s = this.add(15, { w }); this.coinLine(s, 5, 0);
         const zz = lerp(s.z0, s.z1, 0.5), p = segAt(s, zz), side = R() < 0.5 ? -1 : 1;
         O.push({ type: 'cannon', x: p.x, y: p.y, z: zz, w, side, period: 2.2 - d * 0.5, phase: R() * 2 });
+      } },
+      { min: 0.2, w: 1.0, fn: () => { // slippery ice patch (in any world)
+        const w = 4.4, s = this.add(15, { w, type: 'ice', slick: true }); const l = this.pick([-1, 1]);
+        for (let i = 0; i < 6; i++) { const zz = lerp(s.z0 - 1, s.z1 + 1, i / 5), p = segAt(s, zz); this.out.coins.push({ x: p.x + (i % 2 ? l : -l) * 1.1, y: p.y + 1, z: zz }); }
+      } },
+      { min: 0.16, w: 1.0, fn: () => { // conveyor belt: forward (faster) or backward (slower)
+        const s = this.add(14, { w: 4.4, belt: this.r() < 0.6 ? 1 : -1 }); this.coinLine(s, 5, this.lane(4.4));
+        if (d >= 0.3 && this.r() < 0.5) { const zz = lerp(s.z0, s.z1, 0.6), p = segAt(s, zz); O.push({ type: 'bumper', seg: s, z: zz, range: 1.5, speed: 1.4 + d, phase: this.r() * 6 }); }
+      } },
+      { min: 0.3, w: 0.9, fn: () => { // reverse zone: steering is mirrored
+        const w = 4.6, s = this.add(17, { w, reverse: true }); const l = this.pick([-1, 1]) * 1.3;
+        this.coinLine(s, 6, l);
+        const zz = lerp(s.z0, s.z1, 0.6), p = segAt(s, zz); O.push({ type: 'spike', x: p.x - l, y: p.y, z: zz });
+      } },
+      { min: 0.24, w: 0.9, fn: () => { // portal: the only way over a huge gap
+        const w = 4.6, a = this.add(12, { w }); const lane = this.pick([-1, 1]) * 1.2;
+        this.coinLine(a, 4, lane);
+        const pz = a.z1 + 1.6, pa = segAt(a, pz);
+        this.z -= 11;
+        const b = this.add(11, { w }); this.coinLine(b, 3, 0);
+        O.push({ type: 'portal', x: pa.x + lane, y: pa.y, z: pz, ex: b.cx0, ey: b.y0, ez: b.z0 - 2.5 });
       } },
       { min: 0.35, w: 1.2, fn: () => { // wind zone
         const dir = R() < 0.5 ? -1 : 1, s = this.add(16, { w: 4.8, wind: dir * (2.2 + d * 2) }); this.coinLine(s, 6, -dir * 1.2);
@@ -178,8 +201,14 @@ export function generateLevel(worldId, lvl) {
   const d = difficulty(wi, lvl);
   const gen = new TrackGen((wi + 1) * 7919 + lvl * 131, worldId, d, boss);
   gen.start();
-  // roughly 40-60 seconds of rolling (bosses longer)
-  gen.run(levelSpeed(d, boss) * (40 + 18 * d) * (boss ? 1.3 : 1));
+  // roughly 40-60 seconds of rolling (bosses longer). The level gets a bit harder towards its end:
+  // the track is built in 4 parts, from slightly easier than the level's difficulty to slightly harder.
+  const total = levelSpeed(d, boss) * (40 + 18 * d) * (boss ? 1.3 : 1);
+  for (let part = 0; part < 4; part++) {
+    gen.d = Math.max(0, Math.min(1, d - 0.05 + part * (0.1 / 3)));
+    gen.run(total / 4);
+  }
+  gen.d = d;
   const end = gen.add(16, { w: 7, type: 'normal' });
   gen.out.gems.push({ x: end.cx0, y: gen.y + 1.2, z: end.z0 - 3 });
   const finishZ = end.z0 - 8;

@@ -188,3 +188,6 @@ body.big .secondary-btn, body.big .setting, body.big .hud-pill { font-size: 19px
 /* Website background mode (?bg): only the 3D scene */
 body.bgmode #app > *:not(canvas) { display: none !important; }
 body.bgmode, body.bgmode #app { pointer-events: none; }
+
+/* Offline: video-ad buttons are hidden (ads need the internet) */
+body.offline .ad-btn { display: none !important; }

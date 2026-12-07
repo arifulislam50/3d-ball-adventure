@@ -456,7 +456,9 @@ export function buildTrack(parent, data, themeId, quality) {
     const p = geo.attributes.position, zc = (s.z0 + s.z1) / 2;
     for (let i = 0; i < p.count; i++) { const wz = p.getZ(i) + zc, info = segAt(s, wz); p.setXYZ(i, p.getX(i) + info.x, p.getY(i) + info.y, wz); }
     geo.computeVertexNormals();
-    const top = M[s.type] || M.normal;
+    const top = s.reverse ? (M.reverse || (M.reverse = mat(0xb07aff, { roughness: 0.5, emissive: 0x6a2aff, emissiveIntensity: 0.25 })))
+      : s.belt ? (M.belt || (M.belt = mat(0x4a505e, { roughness: 0.6 })))
+      : (M[s.type] || M.normal);
     const mesh = new THREE.Mesh(geo, [M.side, M.side, top, M.side, M.side, M.side]);
     mesh.receiveShadow = shadows; root.add(mesh); disposables.push(geo);
     if (s.type !== 'crumble') for (const side of [-1, 1]) {
@@ -466,6 +468,17 @@ export function buildTrack(parent, data, themeId, quality) {
       eg.computeVertexNormals(); mesh.add(new THREE.Mesh(eg, M.edge)); disposables.push(eg);
     }
     s.mesh = mesh; segMeshes.push(s);
+    // markers for the new zones: mirrored steering, conveyor belts, slippery ice
+    const marker = (emoji, n, move, size = 0.8, y = 0.7) => { for (let k = 0; k < n; k++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(emoji, 64), transparent: true, opacity: 0.9, depthWrite: false }));
+      sp.scale.set(size, size, 1); root.add(sp); disposables.push(sp.material);
+      const ph = k / n;
+      if (move) anim.push((dt, t) => { const f = (t * 0.6 * move + ph + 10) % 1, zz = s.z0 - f * L, info = segAt(s, zz); sp.position.set(info.x + ((k % 3) - 1) * s.w / 3, info.y + 0.25, zz); });
+      else { const zz = s.z0 - (k + 0.5) * L / n, info = segAt(s, zz); sp.position.set(info.x + ((k % 2) ? 1 : -1) * (s.w / 2 + 0.4), info.y + y, zz); anim.push((dt, t) => { sp.material.rotation = Math.sin(t * 2 + k) * 0.3; }); }
+    } };
+    if (s.reverse) marker('🔄', 4, 0, 0.9, 1);
+    if (s.belt) marker(s.belt > 0 ? '⏫' : '⏬', 6, s.belt, 0.55);
+    if (s.slick && themeId !== 'ice' && themeId !== 'arctic') marker('❄️', 4, 0, 0.7, 0.9);
     if (s.wind) for (let k = 0; k < 5; k++) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture('💨', 64), transparent: true, opacity: 0.85, depthWrite: false }));
       sp.scale.set(0.9, 0.9, 1); if (s.wind < 0) sp.material.rotation = Math.PI; root.add(sp); disposables.push(sp.material);
@@ -510,8 +523,8 @@ export function buildTrack(parent, data, themeId, quality) {
   const gems = data.gems.map((g) => { const m = new THREE.Mesh(gemGeo, gemMat); m.position.set(g.x, g.y, g.z); root.add(m); return { mesh: m, taken: false }; });
 
   // ---- Power-ups ----
-  const PCOL = { speed: 0xffd34a, shield: 0x5ad1ff, magnet: 0xff5a6a, double: 0xffffff, slow: 0x7ee37a, ghost: 0xc8b8ff, x2: 0xffb52e };
-  const PEMO = { speed: '⚡', shield: '🛡️', magnet: '🧲', double: '🪽', slow: '🐢', ghost: '👻', x2: '✖️' };
+  const PCOL = { speed: 0xffd34a, shield: 0x5ad1ff, magnet: 0xff5a6a, double: 0xffffff, slow: 0x7ee37a, ghost: 0xc8b8ff, x2: 0xffb52e, star: 0xfff27a, fly: 0x8ad8ff, coinrain: 0xffd23a, giant: 0xff7a3a };
+  const PEMO = { speed: '⚡', shield: '🛡️', magnet: '🧲', double: '🪽', slow: '🐢', ghost: '👻', x2: '✖️', star: '🌟', fly: '🎈', coinrain: '🪙', giant: '💪' };
   const bubbleGeo = new THREE.SphereGeometry(0.55, 20, 14); disposables.push(bubbleGeo);
   const powerups = data.powerups.map((p) => {
     const g = new THREE.Group();
@@ -627,6 +640,18 @@ export function buildTrack(parent, data, themeId, quality) {
       const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.9, 12), mat(0x2a2a2a, { metalness: 0.6 })); barrel.rotation.z = Math.PI / 2; barrel.position.set(o.side * (o.w / 2 + 0.3), 0.55, 0);
       ob.ball = new THREE.Mesh(new THREE.SphereGeometry(0.32, 12, 10), mat(0x1a1a1a, { metalness: 0.5, roughness: 0.4 })); ob.ball.visible = false;
       ob.mesh.add(base, barrel, ob.ball); ob.mesh.position.set(o.x, o.y, o.z);
+    }
+    else if (o.type === 'portal') {
+      const ring = (col) => {
+        const g = new THREE.Group();
+        const tor = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.16, 10, 28), new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.9, roughness: 0.3 }));
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24), new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.45, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending }));
+        g.add(tor, disc); disposables.push(tor.geometry, tor.material, disc.geometry, disc.material); return g;
+      };
+      ob.mesh = ring(0xb07aff); ob.mesh.position.set(o.x, o.y + 1.05, o.z);
+      ob.exit = ring(0x3affb0); ob.exit.position.set(o.ex, o.ey + 1.05, o.ez + 1.5); root.add(ob.exit);
+      const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture('🌀', 64), depthWrite: false })); sign.scale.set(0.7, 0.7, 1); sign.position.y = 1.6; ob.mesh.add(sign); disposables.push(sign.material);
+      anim.push((dt, t) => { ob.mesh.children[0].rotation.z = t * 2; ob.exit.children[0].rotation.z = -t * 2; ob.mesh.children[1].material.opacity = 0.35 + Math.sin(t * 5) * 0.15; });
     }
     ob.mesh.traverse((m) => { if (m.isMesh) m.castShadow = shadows; });
     root.add(ob.mesh);

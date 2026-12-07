@@ -42,14 +42,15 @@ function tone(freq, dur, { type = 'sine', vol = 0.4, slide = 0, delay = 0, out =
   o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
 }
 
-function noise(dur, { vol = 0.3, freq = 1200, delay = 0 } = {}) {
+function noise(dur, o = {}) { noiseOut(dur, { ...o, out: sfxGain }); }
+function noiseOut(dur, { vol = 0.3, freq = 1200, delay = 0, out, hp = false } = {}) {
   if (!ctx) return;
   const t = ctx.currentTime + delay;
   const s = ctx.createBufferSource(); s.buffer = noiseBuf;
-  const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = freq;
+  const f = ctx.createBiquadFilter(); f.type = hp ? 'highpass' : 'lowpass'; f.frequency.value = freq;
   const g = ctx.createGain();
   g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  s.connect(f); f.connect(g); g.connect(sfxGain); s.start(t); s.stop(t + dur);
+  s.connect(f); f.connect(g); g.connect(out || sfxGain); s.start(t); s.stop(t + dur);
 }
 
 export const sfx = {
@@ -75,30 +76,40 @@ export const sfx = {
   tick: () => tone(1800, 0.025, { type: 'square', vol: 0.06 }),
   gift: () => [659, 784, 988, 1319, 1568].forEach((f, i) => tone(f, 0.18, { type: 'triangle', vol: 0.25, delay: i * 0.08 })),
   error: () => tone(180, 0.18, { type: 'square', vol: 0.15 }),
+  combo: (n) => { const b = 660 * Math.pow(2, Math.min(12, n) / 12); tone(b, 0.1, { type: 'square', vol: 0.12 }); tone(b * 1.5, 0.14, { type: 'triangle', vol: 0.14, delay: 0.05 }); },
+  cheer: () => { [523, 659, 784, 1047, 1319].forEach((f, i) => tone(f, 0.12, { type: 'triangle', vol: 0.2, delay: i * 0.045 })); noise(0.5, { vol: 0.12, freq: 5000, delay: 0.05 }); },
+  portal: () => { tone(300, 0.45, { type: 'sine', vol: 0.3, slide: 1400 }); tone(1600, 0.35, { type: 'triangle', vol: 0.12, slide: -1200, delay: 0.1 }); },
+  reverse: () => { tone(900, 0.2, { type: 'square', vol: 0.12, slide: -500 }); tone(400, 0.2, { type: 'square', vol: 0.12, slide: 500, delay: 0.15 }); },
+  grow: () => tone(180, 0.4, { type: 'sawtooth', vol: 0.18, slide: -90 }),
+  shrink: () => tone(900, 0.3, { type: 'triangle', vol: 0.2, slide: 1100 }),
+  roar: () => { noise(0.9, { vol: 0.45, freq: 400 }); tone(70, 0.9, { type: 'sawtooth', vol: 0.3, slide: 40 }); tone(95, 0.8, { type: 'square', vol: 0.12, slide: -40, delay: 0.1 }); },
+  smash: () => { noise(0.25, { vol: 0.45, freq: 1500 }); tone(220, 0.2, { type: 'square', vol: 0.15, slide: -150 }); },
+  slip: () => tone(1200, 0.25, { type: 'sine', vol: 0.12, slide: -700 }),
+  levelUp: () => [523, 784, 1047, 1568].forEach((f, i) => tone(f, 0.2, { type: 'triangle', vol: 0.22, delay: i * 0.09 })),
 };
 
-// ---------- Background music: tiny step sequencer, one mood per theme ----------
-const SONGS = {
-  meadow: { bpm: 112, root: 60, scale: [0, 2, 4, 7, 9], wave: 'triangle',
-    melody: [0, 2, 4, 2, 3, 4, 2, -1, 0, 2, 4, 5, 4, 2, 1, -1], bass: [0, 0, 5, 5, 3, 3, 4, 4] },
-  desert: { bpm: 100, root: 57, scale: [0, 1, 4, 5, 7, 8, 10], wave: 'sawtooth',
-    melody: [0, 1, 2, -1, 3, 2, 1, 0, 4, -1, 3, 2, 1, 2, 0, -1], bass: [0, 0, 3, 3, 4, 4, 0, 0] },
-  ice: { bpm: 92, root: 64, scale: [0, 2, 3, 7, 9], wave: 'sine',
-    melody: [4, -1, 3, 2, -1, 0, 1, -1, 2, 3, 4, -1, 3, 1, 0, -1], bass: [0, 0, 2, 2, 3, 3, 1, 1] },
-  candy: { bpm: 128, root: 67, scale: [0, 2, 4, 5, 7, 9, 11], wave: 'square',
-    melody: [0, 2, 4, 2, 4, 6, 4, -1, 5, 4, 2, 0, 1, 2, 0, -1], bass: [0, 0, 3, 3, 4, 4, 0, 0] },
-  ocean: { bpm: 84, root: 62, scale: [0, 2, 3, 5, 7, 9, 10], wave: 'sine',
-    melody: [0, -1, 2, 4, -1, 3, 2, -1, 4, -1, 6, 5, -1, 4, 2, -1], bass: [0, 0, 5, 5, 3, 3, 4, 4] },
-  volcano: { bpm: 132, root: 52, scale: [0, 1, 3, 5, 7, 8, 10], wave: 'sawtooth',
-    melody: [0, 0, 1, 0, 3, 2, 1, 0, 4, 4, 5, 4, 3, 1, 0, -1], bass: [0, 0, 0, 0, 5, 5, 3, 3] },
-  cherry: { bpm: 96, root: 69, scale: [0, 2, 3, 7, 8], wave: 'triangle',
-    melody: [0, 1, 2, -1, 4, 3, 2, -1, 1, 2, 3, 4, 2, -1, 0, -1], bass: [0, 0, 2, 2, 3, 3, 1, 1] },
-  forest: { bpm: 90, root: 57, scale: [0, 2, 3, 5, 7, 8, 11], wave: 'sine',
-    melody: [4, 2, 0, -1, 3, 1, -1, 2, 4, 5, 4, 2, 0, -1, 1, -1], bass: [0, 0, 3, 3, 5, 5, 4, 4] },
-  space: { bpm: 104, root: 60, scale: [0, 2, 4, 6, 7, 9, 11], wave: 'sine',
-    melody: [0, 4, 7, 4, 6, 4, 2, -1, 0, 4, 8, 7, 6, 4, 2, -1], bass: [0, 0, 4, 4, 5, 5, 3, 3] },
-  city: { bpm: 124, root: 55, scale: [0, 3, 5, 7, 10], wave: 'square',
-    melody: [0, 0, 2, 3, 4, 3, 2, 0, 1, 1, 3, 4, 5, 4, 3, 1], bass: [0, 0, 0, 0, 3, 3, 2, 2] },
+// ---------- Background music: a small arranger with lead, arpeggio, chords, bass and drums ----------
+// Every world gets its own song: a style (genre), a scale, a tempo and two melody sections (A/B).
+const STYLES = {
+  pop:     { bpm: [112, 124], lead: 'triangle', arp: 'square',   pad: 'triangle', drums: 'pop',   swing: 0 },
+  chill:   { bpm: [84, 96],   lead: 'sine',     arp: 'triangle', pad: 'sine',     drums: 'soft',  swing: 0.08 },
+  rock:    { bpm: [128, 140], lead: 'sawtooth', arp: 'square',   pad: 'sawtooth', drums: 'rock',  swing: 0 },
+  space:   { bpm: [100, 110], lead: 'sine',     arp: 'sine',     pad: 'triangle', drums: 'soft',  swing: 0 },
+  spooky:  { bpm: [96, 106],  lead: 'square',   arp: 'triangle', pad: 'sawtooth', drums: 'pop',   swing: 0.1 },
+  festive: { bpm: [120, 132], lead: 'square',   arp: 'triangle', pad: 'triangle', drums: 'pop',   swing: 0.12 },
+  tribal:  { bpm: [104, 116], lead: 'triangle', arp: 'sine',     pad: 'sine',     drums: 'tribal', swing: 0.06 },
+  folk:    { bpm: [100, 112], lead: 'triangle', arp: 'triangle', pad: 'sine',     drums: 'soft',  swing: 0.1 },
+};
+const WORLD_STYLE = {
+  meadow: ['pop', [0, 2, 4, 7, 9], 60], desert: ['tribal', [0, 1, 4, 5, 7, 8, 10], 57], village: ['folk', [0, 2, 4, 7, 9], 62],
+  ice: ['chill', [0, 2, 3, 7, 9], 64], beach: ['festive', [0, 2, 4, 5, 7, 9, 11], 65], city: ['rock', [0, 3, 5, 7, 10], 55],
+  candy: ['pop', [0, 2, 4, 5, 7, 9, 11], 67], sundarbans: ['tribal', [0, 2, 3, 7, 8], 58], ocean: ['chill', [0, 2, 3, 5, 7, 9, 10], 62],
+  autumn: ['folk', [0, 2, 3, 5, 7, 8, 10], 60], volcano: ['rock', [0, 1, 3, 5, 7, 8, 10], 52], pirate: ['festive', [0, 2, 3, 5, 7, 8, 10], 57],
+  cherry: ['chill', [0, 2, 3, 7, 8], 69], jungle: ['tribal', [0, 3, 5, 7, 10], 55], forest: ['folk', [0, 2, 3, 5, 7, 8, 11], 57],
+  dino: ['rock', [0, 3, 5, 6, 7, 10], 50], halloween: ['spooky', [0, 1, 3, 6, 7, 8, 11], 57], crystal: ['space', [0, 2, 4, 6, 7, 9, 11], 64],
+  festive: ['festive', [0, 2, 4, 5, 7, 9, 11], 62], sky: ['chill', [0, 2, 4, 7, 9], 67], factory: ['rock', [0, 2, 3, 5, 7, 8, 10], 53],
+  arctic: ['space', [0, 2, 3, 7, 9], 62], rainbow: ['pop', [0, 2, 4, 7, 9], 64], moon: ['space', [0, 2, 4, 6, 9], 60], space: ['space', [0, 2, 4, 6, 7, 9, 11], 57],
+  menu: ['pop', [0, 2, 4, 7, 9], 62],
 };
 const midi = (n) => 440 * Math.pow(2, (n - 69) / 12);
 const noteOf = (s, deg, oct = 0) => {
@@ -107,21 +118,27 @@ const noteOf = (s, deg, oct = 0) => {
   return midi(s.root + s.scale[i] + 12 * (o + oct));
 };
 
-// Worlds without a hand-written song get one generated from their name.
-const SCALES = [[0, 2, 4, 7, 9], [0, 2, 3, 5, 7, 9, 10], [0, 2, 4, 5, 7, 9, 11], [0, 3, 5, 7, 10], [0, 1, 4, 5, 7, 8, 10], [0, 2, 3, 7, 8]];
-const WAVES = ['triangle', 'square', 'sine', 'sawtooth'];
 function makeSong(theme) {
+  const [styleName, scale, root] = WORLD_STYLE[theme] || ['pop', [0, 2, 4, 7, 9], 60];
+  const st = STYLES[styleName];
   let h = 7; for (const c of theme) h = (h * 31 + c.charCodeAt(0)) >>> 0;
   const r = () => ((h = (h * 1103515245 + 12345) >>> 0) / 4294967296);
-  const scale = SCALES[Math.floor(r() * SCALES.length)], len = scale.length;
-  const melody = Array.from({ length: 16 }, (_, i) => (i % 4 === 3 && r() < 0.5 ? -1 : Math.floor(r() * (len + 2))));
-  const bass = Array.from({ length: 8 }, (_, i) => [0, 0, 3, 3, 4, 4, 0, 2][i] % len);
-  return { bpm: 92 + Math.floor(r() * 40), root: 55 + Math.floor(r() * 12), scale, wave: WAVES[Math.floor(r() * WAVES.length)], melody, bass };
+  const len = scale.length;
+  // a short motif (8 steps) repeated with small changes makes melodies catchy
+  const motif = Array.from({ length: 8 }, (_, i) => (i === 7 && r() < 0.6 ? -1 : Math.floor(r() * (len + 3))));
+  const vary = (m, shift) => m.map((n, i) => (n < 0 || r() < 0.65 ? (n < 0 ? n : n + shift * (i % 2)) : Math.floor(r() * (len + 3))));
+  const A = [...motif, ...vary(motif, 1)], B = [...vary(motif, 2), ...vary(motif, -1)];
+  const prog = [[0, 3, 4, 0], [0, 5, 3, 4], [0, 4, 5, 3], [5, 3, 0, 4]][Math.floor(r() * 4)].map((d) => d % len);
+  return { style: styleName, bpm: st.bpm[0] + Math.floor(r() * (st.bpm[1] - st.bpm[0])), root, scale, lead: st.lead, arp: st.arp, pad: st.pad, drums: st.drums, swing: st.swing, A, B, prog };
 }
+const SONGS = {};
 
+let musicFade = 1;
 export function playMusic(theme, boss = false) {
   const base = SONGS[theme] || (SONGS[theme] = makeSong(theme));
-  song = boss ? { ...base, bpm: Math.round(base.bpm * 1.2), wave: 'sawtooth', root: base.root - 2 } : base;
+  const next = boss ? { ...base, bpm: Math.round(base.bpm * 1.15), lead: 'sawtooth', drums: 'rock', root: base.root - 2, boss: true } : base;
+  if (song && song !== next && ctx) { musicGain.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.12); setTimeout(() => { if (ctx) musicGain.gain.setTargetAtTime(musicLevel(), ctx.currentTime, 0.3); }, 350); }
+  song = next; step = 0; musicFade = 1;
   if (ctx) startScheduler();
 }
 function startScheduler() {
@@ -131,18 +148,43 @@ function startScheduler() {
 }
 export function stopMusic() { clearInterval(musicTimer); musicTimer = null; }
 
+function drum(kind, delay) {
+  const out = musicGain;
+  if (kind === 'kick') tone(110, 0.16, { type: 'sine', vol: 0.42, delay, out, slide: -70 });
+  else if (kind === 'snare') { noiseOut(0.12, { vol: 0.16, freq: 2600, delay, out }); tone(190, 0.08, { type: 'triangle', vol: 0.1, delay, out }); }
+  else if (kind === 'hat') noiseOut(0.035, { vol: 0.06, freq: 9000, delay, out, hp: true });
+  else if (kind === 'tom') tone(170, 0.18, { type: 'sine', vol: 0.25, delay, out, slide: -60 });
+  else if (kind === 'shaker') noiseOut(0.05, { vol: 0.05, freq: 6000, delay, out, hp: true });
+}
+const DRUMS = {
+  pop:    { kick: [0, 8, 10], snare: [4, 12], hat: [0, 2, 4, 6, 8, 10, 12, 14] },
+  soft:   { kick: [0, 10], snare: [8], shaker: [2, 6, 10, 14] },
+  rock:   { kick: [0, 3, 8, 11], snare: [4, 12], hat: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15] },
+  tribal: { kick: [0, 6, 8], tom: [3, 11, 14], shaker: [1, 5, 9, 13] },
+};
+
 function scheduler() {
   if (!ctx || !song) return;
-  const eighth = 60 / song.bpm / 2;
+  const s = song, sixteenth = 60 / s.bpm / 4;
   while (nextNoteTime < ctx.currentTime + 0.25) {
-    const delay = nextNoteTime - ctx.currentTime;
-    const m = song.melody[step % song.melody.length];
-    if (m >= 0) tone(noteOf(song, m, 1), eighth * 0.9, { type: song.wave, vol: 0.18, delay, out: musicGain, attack: 0.01 });
-    if (step % 2 === 0) {
-      const b = song.bass[(step / 2) % song.bass.length];
-      tone(noteOf(song, b, -1), eighth * 1.8, { type: 'triangle', vol: 0.32, delay, out: musicGain, attack: 0.01 });
+    const delay = Math.max(0, nextNoteTime - ctx.currentTime);
+    const bar = Math.floor(step / 16), inBar = step % 16, section = Math.floor(bar / 4) % 2 ? s.B : s.A;
+    const chord = s.prog[bar % 4];
+    // lead melody on eighths
+    if (inBar % 2 === 0) {
+      const m = section[(bar % 2) * 8 + inBar / 2];
+      if (m >= 0) tone(noteOf(s, m + chord, 1), sixteenth * 1.8, { type: s.lead, vol: 0.13, delay, out: musicGain, attack: 0.012 });
     }
-    if (step % 4 === 2) tone(90, 0.06, { type: 'sine', vol: 0.18, delay, out: musicGain, slide: -40 });
-    nextNoteTime += eighth; step++;
+    // arpeggio on sixteenths, quieter (not in the first bar so songs build up)
+    if (bar % 8 !== 0) tone(noteOf(s, chord + [0, 2, 4, 2][inBar % 4], 0), sixteenth * 0.9, { type: s.arp, vol: 0.045, delay, out: musicGain });
+    // chord pad at the start of each bar
+    if (inBar === 0) [0, 2, 4].forEach((k) => tone(noteOf(s, chord + k, 0), sixteenth * 15, { type: s.pad, vol: 0.035, delay, out: musicGain, attack: 0.25 }));
+    // bass
+    if (inBar % 4 === 0 || (s.drums === 'rock' && inBar % 2 === 0)) tone(noteOf(s, chord + (inBar === 8 && s.drums !== 'soft' ? 4 : 0), -1), sixteenth * 3.2, { type: 'triangle', vol: 0.3, delay, out: musicGain, attack: 0.01 });
+    // drums (a little fill every 8th bar)
+    const d = DRUMS[s.drums] || DRUMS.pop;
+    for (const k in d) if (d[k].includes(inBar)) drum(k, delay);
+    if (bar % 8 === 7 && inBar >= 12) drum(s.drums === 'tribal' ? 'tom' : 'snare', delay);
+    nextNoteTime += sixteenth * (inBar % 2 ? 1 - s.swing : 1 + s.swing); step++;
   }
 }

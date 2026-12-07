@@ -152,5 +152,41 @@ Object.assign(R, {
   combo: () => std({ roughness: 0.3, emissive: 0xffffff, emissiveIntensity: 0.7, ...glowTex('combo', '#3a0a00', (g, w, h) => { g.fillStyle = '#ff8a1a'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; for (let i = 0; i < 4; i++) g.fillText('×3', 64 + i * 128, h / 2 + 16); }) }),
 });
 
+// ---- v3.3 balls ----
+const grad = (key, cols, vertical = false) => tex(key, (g, w, h) => { const gr = vertical ? g.createLinearGradient(0, 0, 0, h) : g.createLinearGradient(0, 0, w, 0); cols.forEach((c, i) => gr.addColorStop(i / (cols.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, w, h); });
+const glowDots = (key, bg, cols, n = 60, r = 8) => glowTex(key, bg, (g, w, h) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(rnd() * w, rnd() * h, r * (0.5 + rnd()), 0, 7); g.fill(); } });
+Object.assign(R, {
+  mint: () => std({ roughness: 0.35, map: stripes('mint', ['#bff5df', '#ffffff', '#6ad8b0']) }),
+  grape: () => std({ roughness: 0.3, map: dots('grape', '#6a2a9a', '#9a5ad8', 22, 70) }),
+  orange: () => std({ roughness: 0.7, map: dots('orangeb', '#ff9a1a', '#ffb54a', 4, 300) }),
+  strawberry: () => std({ roughness: 0.5, map: dots('straw', '#e8142a', '#ffe14a', 5, 120) }),
+  peach: () => std({ roughness: 0.6, map: grad('peach', ['#ffb58a', '#ff7a6a', '#ffb58a'], true) }),
+  sky: () => std({ roughness: 0.4, map: tex('skyb', (g, w, h) => { g.fillStyle = '#6ac8ff'; g.fillRect(0, 0, w, h); g.fillStyle = '#fff'; for (let i = 0; i < 14; i++) { const x = rnd() * w, y = rnd() * h; for (let k = 0; k < 4; k++) { g.beginPath(); g.arc(x + k * 14, y + (k % 2) * 6, 14, 0, 7); g.fill(); } } }) }),
+  leaf: () => std({ roughness: 0.6, map: tex('leafb', (g, w, h) => { g.fillStyle = '#2e8b3a'; g.fillRect(0, 0, w, h); g.strokeStyle = '#9be37f'; g.lineWidth = 3; for (let i = 0; i < 20; i++) { const x = rnd() * w, y = rnd() * h; g.beginPath(); g.ellipse(x, y, 22, 9, rnd() * 3, 0, 7); g.stroke(); } }) }),
+  coral: () => std({ roughness: 0.5, map: stripes('coral', ['#ff7a6a', '#ffd0b5', '#ff9a8a'], false) }),
+  sand: () => std({ roughness: 0.95, map: dots('sandb', '#e8c88a', '#c8a05a', 3, 400) }),
+  steel: () => std({ color: 0xb8c4d4, metalness: 1, roughness: 0.18 }),
+  rose: () => std({ color: 0xff8ab0, metalness: 0.7, roughness: 0.25 }),
+  tiger: () => std({ roughness: 0.6, map: tex('tiger', (g, w, h) => { g.fillStyle = '#ff9a1a'; g.fillRect(0, 0, w, h); g.fillStyle = '#1a1206'; for (let i = 0; i < 18; i++) { const x = i * w / 18; g.beginPath(); g.moveTo(x, 0); g.quadraticCurveTo(x + 16, h / 2, x + 4, h); g.lineTo(x + 12, h); g.quadraticCurveTo(x + 22, h / 2, x + 10, 0); g.fill(); } }) }),
+  panda: () => std({ roughness: 0.6, map: tex('pandab', (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#111'; [[w * 0.35, h * 0.45], [w * 0.65, h * 0.45]].forEach(([x, y]) => { g.beginPath(); g.ellipse(x, y, 28, 36, 0, 0, 7); g.fill(); }); g.fillRect(0, 0, w, 26); }) }),
+  emerald: () => std({ color: 0x1ad87a, roughness: 0.05, metalness: 0.6, flatShading: true }),
+  ruby: () => std({ color: 0xe8142a, roughness: 0.05, metalness: 0.6, flatShading: true }),
+  sapphire: () => std({ color: 0x2a5aff, roughness: 0.05, metalness: 0.6, flatShading: true, emissive: 0x0a1a6a, emissiveIntensity: 0.4 }),
+  // legendary
+  lavaking: () => std({ roughness: 0.5, emissive: 0xffffff, emissiveIntensity: 1.1, ...glowTex('lavaking', '#1a0400', (g, w, h) => { g.strokeStyle = '#ff5a00'; g.lineWidth = 6; for (let i = 0; i < 24; i++) { let x = rnd() * w, y = rnd() * h; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 5; k++) { x += (rnd() - 0.5) * 60; y += (rnd() - 0.5) * 50; g.lineTo(x, y); } g.stroke(); } }) }),
+  frostqueen: () => std({ roughness: 0.05, metalness: 0.3, emissive: 0xffffff, emissiveIntensity: 0.9, ...glowTex('frostq', '#0a2a4a', (g, w, h) => { g.fillStyle = '#bff4ff'; for (let i = 0; i < 30; i++) star(g, rnd() * w, rnd() * h, 10, 3); }) }),
+  candyking: () => std({ roughness: 0.2, emissive: 0xffffff, emissiveIntensity: 0.6, ...glowTex('candyk', '#ff9ad5', (g, w, h) => { const c = ['#ff3a8a', '#ffffff', '#3ad1ff']; for (let i = 0; i < 24; i++) { g.fillStyle = c[i % 3]; g.fillRect(i * w / 24, 0, w / 48, h); } }) }),
+  oceanlord: () => std({ roughness: 0.1, emissive: 0xffffff, emissiveIntensity: 0.8, ...glowTex('oceanl', '#022a4a', (g, w, h) => { ['#3ad1ff', '#5affc8'].forEach((c, i) => { g.strokeStyle = c; g.lineWidth = 8; for (let r = 0; r < 4; r++) { g.beginPath(); for (let x = 0; x <= w; x += 8) g.lineTo(x, h * (0.2 + r * 0.2) + Math.sin(x * 0.04 + i + r) * 14); g.stroke(); } }); }) }),
+  starlord: () => std({ roughness: 0.15, emissive: 0xffffff, emissiveIntensity: 1, ...glowDots('starlord', '#050510', ['#ffffff', '#ffe14a', '#7ad8ff'], 140, 4) }),
+  // master tier: the most expensive in the game
+  cosmic: () => std({ roughness: 0.1, emissive: 0xffffff, emissiveIntensity: 1.2, ...glowTex('cosmic', '#02000a', (g, w, h) => { for (let i = 0; i < 5; i++) { const gr = g.createRadialGradient(rnd() * w, rnd() * h, 0, w / 2, h / 2, w / 2); gr.addColorStop(0, `hsl(${rnd() * 360},100%,60%)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); } g.fillStyle = '#fff'; for (let i = 0; i < 40; i++) star(g, rnd() * w, rnd() * h, 6, 2); }) }),
+  infinity: () => std({ roughness: 0.1, metalness: 0.5, emissive: 0xffffff, emissiveIntensity: 1, ...glowTex('infinity', '#1a1a1a', (g, w, h) => { const gr = g.createLinearGradient(0, 0, w, h); ['#ff4f4f', '#ffe14a', '#5ad65a', '#3fb7ff', '#b05aff'].forEach((c, i) => gr.addColorStop(i / 4, c)); g.strokeStyle = gr; g.lineWidth = 14; for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 0; x <= w; x += 6) g.lineTo(x, h / 2 + Math.sin(x * 0.05 + k * 2) * (40 + k * 20)); g.stroke(); } }) }),
+  godball: () => std({ color: 0xffffff, metalness: 1, roughness: 0.05, emissive: 0xffd23a, emissiveIntensity: 0.9, ...glowTex('godball', '#ffd23a', (g, w, h) => { g.fillStyle = '#fff6b0'; for (let i = 0; i < 16; i++) star(g, i * w / 16 + 16, h / 2 + Math.sin(i) * 60, 16, 7); }) }),
+  // earned only
+  legend150: () => std({ color: 0xffd23a, metalness: 1, roughness: 0.1, emissive: 0xff8a1a, emissiveIntensity: 0.6, map: stripes('l150', ['#ffd23a', '#ffffff', '#ff8a1a'], false) }),
+  halfway: () => std({ roughness: 0.3, map: grad('halfway', ['#3fb7ff', '#b05aff', '#ff4fd8']) }),
+  allstar: () => std({ roughness: 0.2, emissive: 0xffffff, emissiveIntensity: 0.7, ...glowDots('allstar', '#2a1a00', ['#ffe14a'], 50, 9) }),
+});
+
 export function makeSkinMaterial(id) { return (R[id] || R.classic)(); }
 export const hasRing = (id) => id === 'classic' || id === 'ocean';

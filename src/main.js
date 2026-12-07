@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import './style.css';
-import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex } from './config.js';
+import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex, globalLevel } from './config.js';
 import { save, persist, prog } from './storage.js';
 import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio } from './audio.js';
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
 import { initAds } from './ads.js';
 import { countAppOpen } from './stats.js';
+import { initNet } from './net.js';
 import { generateLevel, segAt, endlessGen, nextChunk } from './levels.js';
 import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
@@ -22,6 +23,7 @@ const R = 0.5, BASE_G = 24, JUMP_V = 8.6, PAD_V = 15;
 function resolvedQuality() {
   if (save.settings.battery) return 'low';
   if (save.settings.quality !== 'auto') return save.settings.quality;
+  if (save.autoQuality) return save.autoQuality; // learned from how smooth the game ran on this phone
   return (navigator.hardwareConcurrency || 4) >= 8 ? 'high' : 'medium';
 }
 let QUALITY = resolvedQuality();
@@ -202,8 +204,8 @@ function resetRunState() {
   const dm = diffMods();
   S.maxLives = S.endless ? 1 : Math.max(1, 3 + (save.upgrades.lives || 0) + dm.lives);
   S.lives = S.maxLives; S.lostLives = 0; S.coinsF = 0; S.invuln = 0; S.time = 0; S.wt = 0; S.continues = 0; S.adConts = 0; S.distance = 0;
-  S.power = { speed: 0, shield: 0, magnet: 0, double: 0, slow: 0, ghost: 0, x2: 0, star: 0, fly: 0 };
-  S.meteorT = 2.5; sparks.clear(); S.combo = 0; S.bestCombo = 0; S.hints = {};
+  S.power = { speed: 0, shield: 0, magnet: 0, double: 0, slow: 0, ghost: 0, x2: 0, star: 0, fly: 0, giant: 0 }; S.reverse = false; S.lastSlick = null;
+  S.meteorT = 2.5; S.bossThrows = 0; S.bossThrow = 0; ball.scale.setScalar(1); sparks.clear(); S.combo = 0; S.bestCombo = 0; S.hints = {};
   if (save.upgrades.freeShield) S.power.shield = powerTime('shield');
   if (save.items.startShield > 0) { save.items.startShield--; S.power.shield = powerTime('shield'); persist(); }
 }
@@ -217,7 +219,7 @@ export function startLevel(worldId, lvl) {
   S.coinTotal = S.level.coins.length + 5 * S.level.gems.length;
   const key = `${worldId}:${lvl}`;
   if (save.chests[key]) S.contents[0].chests.forEach((c) => { c.taken = true; c.mesh.visible = false; });
-  UI.hudStart({ endless: false, lvl, boss: S.level.boss, lives: S.lives, max: S.maxLives });
+  UI.hudStart({ endless: false, lvl: globalLevel(worldIndex(worldId), lvl), boss: S.level.boss, lives: S.lives, max: S.maxLives });
   playMusic(worldId, S.level.boss);
   if ((FAILS[key] || 0) >= 3) { S.power.shield = Math.max(S.power.shield, powerTime('shield')); FAILS[key] = 0; setTimeout(() => UI.message(t('helpShield'), 2000), 1900); }
   if (!save.tutorialDone && save.settings.control === 'drag') { S.mode = 'tutorial'; UI.showTutorial(true); }
@@ -226,7 +228,8 @@ export function startLevel(worldId, lvl) {
 
 function beginIntro() {
   S.mode = 'intro'; S.introT = S.endless ? 0.9 : 1.7;
-  UI.message(S.endless ? t('endlessTitle') : (S.level.boss ? t('bossLevel') : t('level', { n: S.lvl })), 1500);
+  if (S.level.boss && !S.endless) setTimeout(() => { sfx.roar(); }, 600);
+  UI.message(S.endless ? t('endlessTitle') : (S.level.boss ? t('bossLevel') : t('level', { n: globalLevel(worldIndex(S.worldId), S.lvl) })), 1500);
 }
 export function skipIntro() { if (S.mode === 'intro') S.introT = 0; }
 export function tutorialDone() { save.tutorialDone = true; persist(); UI.showTutorial(false); beginIntro(); }
@@ -254,7 +257,7 @@ function appendChunk() {
 export function showMenuScene() {
   S.mode = 'menu';
   loadLevelWorld(save.lastWorld || 'meadow', Math.min(prog(save.lastWorld || 'meadow').unlocked, LEVELS_PER_WORLD));
-  playMusic(S.worldId);
+  playMusic('menu');
 }
 
 export function pauseGame() { if (S.mode === 'playing' || S.mode === 'intro') { S.prevMode = S.mode; S.mode = 'paused'; UI.showPause(true); } }
@@ -287,6 +290,7 @@ export function jump() {
 }
 
 function hurt() {
+  if (S.power.giant > 0) { if (S.wt - (S.lastSmash || 0) > 0.4) { S.lastSmash = S.wt; sfx.smash(); vibrate('light'); sparks.emit(ball.position, 0xff9a5a, 20, 5, 0.6, 6); } return; }
   if (S.invuln > 0 || S.power.ghost > 0 || S.power.star > 0) return;
   if (S.power.shield > 0) {
     S.power.shield = 0; S.invuln = 1.2; sfx.shieldBreak(); vibrate('medium');
@@ -348,7 +352,7 @@ export function continueRun(useTicket) {
   else if (useTicket) { if (save.items.tickets <= 0) return false; save.items.tickets--; }
   else { if (save.coins < cost) return false; save.coins -= cost; }
   S.continues++; persist();
-  S.lives = 1; UI.hudStart({ endless: S.endless, lvl: S.lvl, boss: S.level.boss, lives: 1, max: S.maxLives, keep: true });
+  S.lives = 1; UI.hudStart({ endless: S.endless, lvl: globalLevel(worldIndex(S.worldId), S.lvl), boss: S.level.boss, lives: 1, max: S.maxLives, keep: true });
   UI.hudLives(1, S.maxLives);
   resetHazards();
   const p = S.endless ? S.lastSafe : S.checkpoint;
@@ -366,13 +370,18 @@ export function skipLevel() {
 }
 
 function completeLevel() {
-  S.mode = 'complete'; UI.hudHide(); sfx.win(); vibrate('medium');
-  const L = S.level, earned = coinsEarned();
-  const ratio = S.coinTotal ? earned / (S.coinTotal * coinMult() * diffMods().coins) : 1;
+  S.mode = 'complete'; UI.hudHide(); sfx.win(); setTimeout(() => sfx.cheer(), 650); vibrate('medium');
+  const L = S.level;
+  // replaying a level you already beat gives half the coins (no easy farming)
+  const replay = (prog(S.worldId).stars[S.lvl] || 0) > 0;
+  const rawEarned = coinsEarned();
+  if (replay) S.coinsF *= 0.5;
+  const earned = coinsEarned();
+  const ratio = S.coinTotal ? rawEarned / (S.coinTotal * coinMult() * diffMods().coins) : 1;
   const stars = 1 + (ratio >= 0.5 ? 1 : 0) + (ratio >= 0.8 && S.lostLives === 0 ? 1 : 0);
   const fin = S.contents[0].finish, dx = fin ? ball.position.x - fin.position.x : 0;
   const lane = dx < -1.15 ? 0 : dx > 1.15 ? 2 : 1, gateMult = S.contents[0].gates[lane] || 1;
-  const bonus = (L.boss ? 150 : 20) * gateMult;
+  const bonus = Math.round((L.boss ? 120 : 20) * gateMult * (replay ? 0.5 : 1));
   const p = prog(S.worldId), prev = p.stars[S.lvl] || 0;
   p.stars[S.lvl] = Math.max(prev, stars);
   const time = Math.round(S.time * 10) / 10, oldBest = p.best[S.lvl], record = !oldBest || time < oldBest;
@@ -410,6 +419,33 @@ for (let i = 0; i < 6; i++) {
   g.add(rock, ringM); g.visible = false; scene.add(g);
   meteors.push({ g, rock, ring: ringM, active: false, t: 0, target: new THREE.Vector3() });
 }
+// ---- Boss monster: floats ahead of the ball on boss levels and throws the rocks ----
+const bossMon = new THREE.Group();
+{
+  const body = new THREE.Mesh(new THREE.SphereGeometry(1.7, 24, 18), new THREE.MeshStandardMaterial({ color: 0x5a1a2a, roughness: 0.5, emissive: 0x3a0010, emissiveIntensity: 0.6 }));
+  const face = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture('👹', 128), depthWrite: false })); face.scale.set(3.1, 3.1, 1); face.position.set(0, 0.05, 1.9);
+  const hornM = new THREE.MeshStandardMaterial({ color: 0xfff0d0, roughness: 0.4 });
+  for (const sx of [-1, 1]) { const h = new THREE.Mesh(new THREE.ConeGeometry(0.35, 1.2, 10), hornM); h.position.set(sx * 0.95, 1.55, 0); h.rotation.z = -sx * 0.45; bossMon.add(h); }
+  const aura = new THREE.Sprite(new THREE.SpriteMaterial({ map: SPRITE, color: 0xff3a1a, transparent: true, opacity: 0.55, depthWrite: false, blending: THREE.AdditiveBlending })); aura.scale.set(7, 7, 1);
+  bossMon.add(aura, body, face); bossMon.visible = false; bossMon.userData = { aura, body };
+}
+const bossPos = new THREE.Vector3();
+function updateBoss(dt) {
+  const on = !!(S.level?.boss && !S.endless && (S.mode === 'playing' || S.mode === 'intro' || S.mode === 'dying' || S.mode === 'paused'));
+  if (!bossMon.parent) scene.add(bossMon);
+  bossMon.visible = on;
+  if (!on) return;
+  const bp = ball.position, z = bp.z - 24;
+  let cx = bp.x, cy = bp.y;
+  for (const s of allSegs()) if (z <= s.z0 && z >= s.z1 && !s.fallen) { const p = segAt(s, z); cx = p.x + (s.offset || 0); cy = p.y; break; }
+  bossPos.set(THREE.MathUtils.damp(bossMon.position.x || cx, cx, 2, dt), Math.max(cy, bp.y) + 4.6 + Math.sin(elapsed * 2.2) * 0.4, z);
+  bossMon.position.copy(bossPos);
+  bossMon.rotation.z = Math.sin(elapsed * 1.6) * 0.12;
+  const pulse = S.bossThrow > 0 ? 1 + S.bossThrow * 0.25 : 1; S.bossThrow = Math.max(0, (S.bossThrow || 0) - dt * 3);
+  bossMon.scale.setScalar(pulse);
+  bossMon.userData.aura.material.opacity = 0.4 + Math.sin(elapsed * 4) * 0.15;
+}
+
 function updateMeteors(dt) {
   if (!S.level?.boss) return;
   S.meteorT -= dt;
@@ -424,6 +460,8 @@ function updateMeteors(dt) {
       m.target.set(p.x + (seg.offset || 0) + (Math.random() - 0.5) * (seg.w - 1), p.y, z);
       if (Math.random() < 0.45) m.target.x = ball.position.x + (Math.random() - 0.5) * 0.6; // aim at the player sometimes
       m.active = true; m.t = 0; m.g.visible = true; m.ring.position.copy(m.target).y += 0.04;
+      m.from = bossMon.visible ? bossMon.position.clone() : null; S.bossThrow = 1;
+      S.bossThrows = (S.bossThrows || 0) + 1; if (S.bossThrows % 6 === 1) sfx.roar();
     }
     void g;
   }
@@ -431,7 +469,9 @@ function updateMeteors(dt) {
     if (!m.active) continue;
     m.t += dt / 1.3;
     const k = Math.min(1, m.t);
-    m.rock.position.set(m.target.x + 6 * (1 - k), m.target.y + 0.7 + 26 * (1 - k) * (1 - k), m.target.z - 9 * (1 - k));
+    if (m.from) { // thrown by the boss monster: an arc from the monster to the target
+      m.rock.position.lerpVectors(m.from, m.target, k); m.rock.position.y += 0.7 * k + 5 * k * (1 - k);
+    } else m.rock.position.set(m.target.x + 6 * (1 - k), m.target.y + 0.7 + 26 * (1 - k) * (1 - k), m.target.z - 9 * (1 - k));
     m.rock.rotation.x += dt * 5; m.ring.material.opacity = 0.4 + Math.sin(m.t * 30) * 0.3; m.ring.scale.setScalar(1.2 - k * 0.3);
     if (k >= 1) {
       m.active = false; m.g.visible = false;
@@ -454,6 +494,7 @@ function update(dt) {
   if (S.env) S.env.anim.forEach((f) => f(dt, elapsed, ball.position));
   for (const c of S.contents) c.anim.forEach((f) => f(wdt, S.wt, ball.position));
 
+  updateBoss(dt);
   if (S.mode === 'playing') { updatePlay(dt, slow); updateMeteors(dt * slow); }
   else if (S.mode === 'intro') { S.introT -= dt; if (S.introT <= 0) S.mode = 'playing'; }
   else if (S.mode === 'dying') {
@@ -524,14 +565,14 @@ function updateCollectibles(dt) {
   }
 }
 
-function comboMult() { return S.combo >= 20 ? 3 : S.combo >= 10 ? 2 : S.combo >= 5 ? 1.5 : 1; }
+function comboMult() { return S.combo >= 20 ? 2 : S.combo >= 10 ? 1.5 : S.combo >= 5 ? 1.25 : 1; }
 function collectCoin(c) {
   c.taken = true; c.pop = 0.35;
   S.combo = S.time - S.lastCoinT < comboWindow() ? S.combo + 1 : 1; S.lastCoinT = S.time; S.bestCombo = Math.max(S.bestCombo, S.combo);
-  if (S.combo === 5 || S.combo === 10 || S.combo === 20) UI.message(t('combo', { n: comboMult() }), 900);
+  if (S.combo === 5 || S.combo === 10 || S.combo === 20) { UI.message(t('combo', { n: comboMult() }), 900); sfx.cheer(); }
   if (S.combo % 10 === 0) xpGain(1);
   const v = coinMult() * (S.power.x2 > 0 ? 2 : 1) * diffMods().coins * comboMult();
-  S.coinsF += v; save.stats.coins += 1; track('coins'); sfx.coin();
+  S.coinsF += v; save.stats.coins += 1; track('coins'); if (S.combo >= 3) sfx.combo(S.combo); else sfx.coin();
   sparks.emit(c.pos, 0xffd23a, 7, 2.6, 0.45, 4, 1, 0.26); sparks.emit(c.pos, 0xffffff, 3, 1.6, 0.3, 0, 1, 0.2);
 }
 
@@ -549,12 +590,21 @@ function updatePlay(dt, slow) {
   bp.z -= speed * dt;
 
   // Steering
-  const icy = (L.icy || S.worldId === 'ice') && S.onGround;
-  if (keys.left) S.desiredX -= 7 * dt;
-  if (keys.right) S.desiredX += 7 * dt;
+  const icy = (L.icy || S.worldId === 'ice' || (S.seg && S.seg.type === 'ice')) && S.onGround;
+  // reverse zones mirror the steering; conveyor belts speed you up or slow you down
+  let zone = null;
+  for (const s of allSegs()) if ((s.reverse || s.belt) && bp.z <= s.z0 && bp.z >= s.z1) { zone = s; break; }
+  const rev = !!(zone && zone.reverse);
+  if (rev && !S.reverse) { sfx.reverse(); UI.message(t('reverseZone'), 1000); }
+  S.reverse = rev;
+  if (zone && zone.belt && S.onGround) { bp.z -= speed * dt * (zone.belt > 0 ? 0.4 : -0.3); }
+  if (S.seg && S.seg.slick && S.onGround && S.lastSlick !== S.seg) { S.lastSlick = S.seg; sfx.slip(); }
+  const kd = rev ? -1 : 1;
+  if (keys.left) S.desiredX -= 7 * dt * kd;
+  if (keys.right) S.desiredX += 7 * dt * kd;
   if (joystick) {
-    S.vx = THREE.MathUtils.damp(S.vx, joy.x * 7, icy ? 2.5 : 8, dt);
-    if (keys.left || keys.right) S.vx = (keys.right - keys.left) * 7;
+    S.vx = THREE.MathUtils.damp(S.vx, joy.x * 7 * kd, icy ? 2.5 : 8, dt);
+    if (keys.left || keys.right) S.vx = (keys.right - keys.left) * 7 * kd;
   } else {
     S.desiredX = THREE.MathUtils.clamp(S.desiredX, bp.x - 4, bp.x + 4);
     S.vx = THREE.MathUtils.damp(S.vx, THREE.MathUtils.clamp((S.desiredX - bp.x) * 14, -13, 13), icy ? 3 : 18, dt);
@@ -698,6 +748,15 @@ function updatePlay(dt, slow) {
         o.ball.position.set(from + (to - from) * f, 0.42, 0);
         hit = Math.hypot(o.x + o.ball.position.x - bp.x, o.z - bp.z) < R * 0.8 + 0.32 && bp.y - R < o.y + 0.75;
       }
+    } else if (o.type === 'portal') {
+      if (!o.used && Math.hypot(o.x - bp.x, o.z - bp.z) < 1.15 && Math.abs(bp.y - R - o.y) < 1.6) {
+        o.used = true; sfx.portal(); vibrate('light');
+        sparks.emit(bp, 0xb07aff, 30, 5, 0.6, 2, 1, 0.35);
+        bp.set(o.ex, o.ey + R, o.ez); S.desiredX = o.ex; S.vx = 0; S.vy = 0; S.onGround = true; S.lastGroundY = o.ey;
+        S.lastSafe.copy(bp);
+        sparks.emit(bp, 0x3affb0, 30, 5, 0.6, 2, 1, 0.35);
+      }
+      if (o.used && bp.z > o.z + 3) o.used = false;
     } else if (o.type === 'laser') {
       const on = ((ot + o.phase) % o.period) < o.period * 0.55;
       o.beam.visible = on; o.glow.visible = on;
@@ -716,6 +775,7 @@ function updatePlay(dt, slow) {
 
   // Timers
   for (const k in S.power) S.power[k] = Math.max(0, S.power[k] - dt);
+  { const sc = THREE.MathUtils.damp(ball.scale.x, S.power.giant > 0 ? 1.55 : 1, 8, dt); ball.scale.setScalar(sc); }
   S.invuln = Math.max(0, S.invuln - dt);
 
   // Endless: build ahead, drop behind
@@ -797,7 +857,7 @@ canvas.addEventListener('pointerdown', (e) => {
 });
 canvas.addEventListener('pointermove', (e) => {
   if (!drag || e.pointerId !== drag.id) return;
-  S.desiredX += (e.clientX - drag.last) * ((save.settings.sens || 9) / innerWidth);
+  S.desiredX += (S.reverse ? -1 : 1) * (e.clientX - drag.last) * ((save.settings.sens || 9) / innerWidth);
   drag.last = e.clientX;
   if (Math.abs(e.clientX - drag.x0) > 12) drag.moved = true;
   if (save.settings.jump !== 'button' && !drag.jumped && drag.y0 - e.clientY > 55) { drag.jumped = true; jump(); }
@@ -888,6 +948,19 @@ export function previewCanvas() { return thumbRig().r.domElement; }
 export function previewSet(cfg) { setThumb(cfg); }
 export function previewActive(on) { previewOn = on; }
 
+// ---- Smooth play on weaker phones: with Graphics = Auto, lower the quality if the game runs slowly ----
+const tune = { samples: [] };
+function autoTune(f) {
+  if (save.settings.quality !== 'auto' || save.settings.battery || S.mode !== 'playing') { tune.samples = []; return; }
+  tune.samples.push(f); if (tune.samples.length < 8) return; // 4 seconds of play
+  const avg = tune.samples.reduce((a, b) => a + b, 0) / tune.samples.length; tune.samples = [];
+  const target = (save.settings.fps || 60) >= 60 ? 45 : 26;
+  if (avg < target && QUALITY !== 'low') {
+    save.autoQuality = QUALITY === 'high' ? 'medium' : 'low'; persist();
+    applyGraphics();
+  }
+}
+
 // ---------------- App lifecycle ----------------
 onBackButton(() => UI.backPressed());
 onAppState(() => { pauseGame(); suspendAudio(); }, () => resumeAudio());
@@ -907,7 +980,7 @@ function animate() {
   renderer.render(scene, camera);
   if (previewOn && thumb) { thumb.spin += dt; thumb.b.rotation.set(0.25, thumb.spin * 1.2, 0); thumb.r.render(thumb.sc, thumb.cam); }
   fpsFrames++; fpsT += dt;
-  if (fpsT >= 0.5) { UI.fps(Math.round(fpsFrames / fpsT)); fpsFrames = 0; fpsT = 0; }
+  if (fpsT >= 0.5) { const f = fpsFrames / fpsT; UI.fps(Math.round(f)); autoTune(f); fpsFrames = 0; fpsT = 0; }
 }
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); setParticleScale(); });
 
@@ -920,7 +993,7 @@ const API = {
 // ?bg = website background: just the animated menu scene, cycling through worlds
 const BG_MODE = new URLSearchParams(location.search).has('bg');
 UI.init(API);
-if (!BG_MODE) { initAds(); countAppOpen(); }
+if (!BG_MODE) { initNet(); initAds(); countAppOpen(); }
 applyGraphics();
 applyLook();
 if (BG_MODE) {

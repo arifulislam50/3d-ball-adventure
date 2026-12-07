@@ -1,5 +1,7 @@
 // Everything that can be bought in the shop.
 import { save } from './storage.js';
+import { WORLDS } from './config.js';
+const WORLD_IDS = WORLDS.map((w) => w.id);
 
 // recipe ids are painted in skins.js. trail = colour for the "Classic" trail. legendary = glowing aura.
 export const BALLS = [
@@ -45,6 +47,22 @@ export const BALLS = [
   { id: 'cyber', name: 'Cyber', price: 1300, trail: 0x2fff9a },
   { id: 'robot', name: 'Robot', price: 1500, trail: 0x9ab0c8 },
   { id: 'plasma', name: 'Plasma', price: 2000, trail: 0xff4fd8 },
+  { id: 'mint', name: 'Mint', price: 150, trail: 0x6ad8b0 },
+  { id: 'orange', name: 'Orange', price: 170, trail: 0xff9a1a },
+  { id: 'grape', name: 'Grape', price: 230, trail: 0x9a5ad8 },
+  { id: 'strawberry', name: 'Strawberry', price: 260, trail: 0xff3a4a },
+  { id: 'peach', name: 'Peach', price: 290, trail: 0xff9a7a },
+  { id: 'sky', name: 'Cloudy Sky', price: 320, trail: 0x6ac8ff },
+  { id: 'leaf', name: 'Leafy', price: 340, trail: 0x6bdc5a },
+  { id: 'coral', name: 'Coral', price: 360, trail: 0xff7a6a },
+  { id: 'sand', name: 'Sand', price: 380, trail: 0xe8c88a },
+  { id: 'tiger', name: 'Tiger', price: 520, trail: 0xff9a1a },
+  { id: 'panda', name: 'Panda', price: 540, trail: 0xffffff },
+  { id: 'steel', name: 'Steel', price: 900, trail: 0xb8c4d4 },
+  { id: 'rose', name: 'Rose Gold', price: 1150, trail: 0xff8ab0 },
+  { id: 'emerald', name: 'Emerald', price: 1400, trail: 0x1ad87a },
+  { id: 'ruby', name: 'Ruby', price: 1600, trail: 0xe8142a },
+  { id: 'sapphire', name: 'Sapphire', price: 1800, trail: 0x2a5aff },
   // Legendary: expensive, glowing aura
   { id: 'dragonscale', name: 'Dragon Scale', price: 3000, trail: 0x3aff8a, legendary: true },
   { id: 'aurora', name: 'Aurora', price: 3500, trail: 0x5affc8, legendary: true },
@@ -56,6 +74,15 @@ export const BALLS = [
   { id: 'goldcrown', name: 'Golden Crown', price: 8000, trail: 0xffd23a, legendary: true },
   { id: 'nebula', name: 'Nebula', price: 9000, trail: 0xff7ad8, legendary: true },
   { id: 'rainbowstar', name: 'Rainbow Star', price: 10000, trail: 0xffffff, legendary: true },
+  { id: 'lavaking', name: 'Lava King', price: 6500, trail: 0xff5a00, legendary: true },
+  { id: 'frostqueen', name: 'Frost Queen', price: 7200, trail: 0xbff4ff, legendary: true },
+  { id: 'candyking', name: 'Candy King', price: 8200, trail: 0xff3a8a, legendary: true },
+  { id: 'oceanlord', name: 'Ocean Lord', price: 8800, trail: 0x3ad1ff, legendary: true },
+  { id: 'starlord', name: 'Star Lord', price: 9500, trail: 0xffe14a, legendary: true },
+  // Master: the most expensive in the game, a long-term goal
+  { id: 'cosmic', name: 'Cosmic', master: 400000, trail: 0xb07aff, legendary: true },
+  { id: 'infinity', name: 'Infinity', master: 550000, trail: 0xffffff, legendary: true },
+  { id: 'godball', name: 'Golden God', master: 750000, trail: 0xffd23a, legendary: true },
   // Rare: earned, not bought
   { id: 'champion', name: 'Champion', price: 0, rare: 'boss1', trail: 0xffd23a },
   { id: 'phoenix', name: 'Phoenix', price: 0, rare: 'boss5', trail: 0xff3a1a },
@@ -65,6 +92,9 @@ export const BALLS = [
   { id: 'treasure', name: 'Treasure', price: 0, rare: 'chests', trail: 0xffd23a },
   { id: 'veteran', name: 'Veteran', price: 0, rare: 'level20', trail: 0x5ad1ff },
   { id: 'combo', name: 'Combo Master', price: 0, rare: 'combo', trail: 0xff8a1a },
+  { id: 'halfway', name: 'Halfway Hero', price: 0, rare: 'level75', trail: 0xb05aff },
+  { id: 'allstar', name: 'All-Star', price: 0, rare: 'stars100', trail: 0xffe14a },
+  { id: 'legend150', name: 'Legend 150', price: 0, rare: 'level150', trail: 0xffd23a },
 ];
 
 export const TRAILS = [
@@ -93,6 +123,16 @@ export const TRAILS = [
   { id: 'money', name: 'Money Rain', price: 3000, mode: 'emoji', emoji: '💸' },
   { id: 'cometTrail', name: 'Comet', price: 4000, mode: 'emoji', emoji: '🌠', spark: 0x8ad8ff },
   { id: 'dragonfire', name: 'Dragon Fire', price: 5000, mode: 'emoji', emoji: '🔥', spark: 0xff5a1a },
+  { id: 'clover', name: 'Lucky Clover', price: 330, mode: 'emoji', emoji: '🍀' },
+  { id: 'balloons', name: 'Balloons', price: 380, mode: 'emoji', emoji: '🎈' },
+  { id: 'sweets', name: 'Sweets', price: 420, mode: 'emoji', emoji: '🍬' },
+  { id: 'moons', name: 'Moons', price: 500, mode: 'emoji', emoji: '🌙' },
+  { id: 'ghosts', name: 'Ghosts', price: 650, mode: 'emoji', emoji: '👻' },
+  { id: 'fireworks', name: 'Fireworks', price: 1200, mode: 'emoji', emoji: '🎆', spark: 0xffd23a },
+  { id: 'crowns', name: 'Crowns', price: 2500, mode: 'emoji', emoji: '👑', spark: 0xffd23a },
+  { id: 'rockets', name: 'Rockets', price: 3500, mode: 'emoji', emoji: '🚀', spark: 0xff8a1a },
+  { id: 'planets', name: 'Planets', price: 4500, mode: 'emoji', emoji: '🪐', spark: 0xb07aff },
+  { id: 'unicorns', name: 'Unicorn Magic', master: 400000, mode: 'emoji', emoji: '🦄', spark: 0xff7ad8 },
 ];
 
 // emojiHat = drawn with the emoji; others are drawn by code in main.js
@@ -127,6 +167,20 @@ export const STYLE = [
   { id: 'back_jet', slot: 'back', name: 'Jetpack', price: 2500, icon: '🚀' },
   { id: 'back_wings', slot: 'back', name: 'Angel wings', price: 3500, icon: '🪽' },
   { id: 'eyes_laser', slot: 'eyes', name: 'Laser eyes', price: 900, icon: '🔴' },
+  { id: 'hat_party', slot: 'hat', name: 'Party', price: 260, icon: '🎉', emojiHat: true },
+  { id: 'hat_sunflower', slot: 'hat', name: 'Sunflower', price: 280, icon: '🌻', emojiHat: true },
+  { id: 'hat_cherry', slot: 'hat', name: 'Cherries', price: 300, icon: '🍒', emojiHat: true },
+  { id: 'hat_cupcake', slot: 'hat', name: 'Cupcake', price: 340, icon: '🧁', emojiHat: true },
+  { id: 'hat_rescue', slot: 'hat', name: 'Rescue helmet', price: 380, icon: '⛑️', emojiHat: true },
+  { id: 'hat_star', slot: 'hat', name: 'Star', price: 450, icon: '⭐', emojiHat: true },
+  { id: 'hat_rainbow', slot: 'hat', name: 'Rainbow', price: 700, icon: '🌈', emojiHat: true },
+  { id: 'hat_fire', slot: 'hat', name: 'Flame', price: 1100, icon: '🔥', emojiHat: true },
+  { id: 'hat_planet', slot: 'hat', name: 'Planet', price: 1800, icon: '🪐', emojiHat: true },
+  { id: 'hat_trophy', slot: 'hat', name: 'Trophy', price: 3000, icon: '🏆', emojiHat: true },
+  { id: 'back_balloon', slot: 'back', name: 'Balloon', price: 900, icon: '🎈', emojiHat: true },
+  { id: 'back_kite', slot: 'back', name: 'Kite', price: 1300, icon: '🪁', emojiHat: true },
+  { id: 'back_rainbow', slot: 'back', name: 'Rainbow arc', price: 4500, icon: '🌈', emojiHat: true },
+  { id: 'hat_gem', slot: 'hat', name: 'Gem crown', master: 500000, icon: '💠', emojiHat: true },
 ];
 
 export const PETS = [
@@ -142,43 +196,73 @@ export const PETS = [
   { id: 'pet_robot', name: 'Robo Buddy', price: 3500, icon: '🤖' },
   { id: 'pet_owl', name: 'Magic Owl', price: 4000, icon: '🦉' },
   { id: 'pet_golddragon', name: 'Golden Dragon', price: 6000, icon: '🐉' },
+  { id: 'pet_bunny', name: 'Bunny', price: 900, icon: '🐰' },
+  { id: 'pet_frog', name: 'Frog', price: 950, icon: '🐸' },
+  { id: 'pet_koala', name: 'Koala', price: 1400, icon: '🐨' },
+  { id: 'pet_turtle', name: 'Turtle', price: 1600, icon: '🐢' },
+  { id: 'pet_lion', name: 'Lion', price: 2500, icon: '🦁' },
+  { id: 'pet_tiger', name: 'Tiger', price: 2800, icon: '🐯' },
+  { id: 'pet_whale', name: 'Whale', price: 3800, icon: '🐳' },
+  { id: 'pet_phoenix', name: 'Phoenix', master: 600000, icon: '🐦‍🔥' },
 ];
 
 export const UPGRADES = [
-  { id: 'shield', costs: [100, 250, 500, 1000, 2000] },
-  { id: 'magnet', costs: [100, 250, 500, 1000, 2000] },
-  { id: 'speed', costs: [100, 250, 500, 1000, 2000] },
-  { id: 'double', costs: [150, 400, 900] },
-  { id: 'combo', costs: [300, 800, 2000] },
-  { id: 'lives', costs: [800, 2000, 5000] },
-  { id: 'coinValue', costs: [1000, 2500, 8000] },
-  { id: 'freeShield', costs: [6000] },
+  { id: 'shield', costs: [800, 2500, 6000, 15000, 35000] },
+  { id: 'magnet', costs: [800, 2500, 6000, 15000, 35000] },
+  { id: 'speed', costs: [800, 2500, 6000, 15000, 35000] },
+  { id: 'double', costs: [1500, 5000, 14000] },
+  { id: 'combo', costs: [3000, 9000, 25000] },
+  { id: 'lives', costs: [8000, 25000, 70000] },
+  { id: 'coinValue', costs: [12000, 40000, 120000] },
+  { id: 'freeShield', costs: [80000] },
 ];
+// ---- Prices: set by how long you need to play (about 4,000-6,000 coins per hour of play) ----
+//   common 1,000-5,000 · good 7,500-20,000 · rare 20,000-60,000 · legendary 100,000-200,000 · master 400,000+
+const round = (n) => (n >= 20000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100);
+export function reprice(p, legendary = false) {
+  if (!p) return 0;
+  if (legendary) return round(100000 + Math.max(0, p - 3000) / 7000 * 100000);
+  if (p <= 600) return round(1000 + Math.max(0, p - 60) / 540 * 4000);
+  if (p <= 2000) return round(7500 + (p - 600) / 1400 * 12500);
+  return round(20000 + Math.min(4000, p - 2000) / 4000 * 40000);
+}
+for (const list of [BALLS, TRAILS, STYLE, PETS]) for (const it of list) it.price = it.master || reprice(it.price, !!it.legendary);
+// highest level number finished (1-150), used for rewards
+export function maxGlobalLevel() {
+  let best = 0;
+  for (const [w, p] of Object.entries(save.progress || {})) {
+    const wi = WORLD_IDS.indexOf(w); if (wi < 0) continue;
+    const done = Object.keys(p.stars || {}).map(Number).filter((k) => p.stars[k] > 0);
+    if (done.length) best = Math.max(best, wi * 6 + Math.max(...done));
+  }
+  return best;
+}
 export const upgradeLevel = (id) => save.upgrades[id] || 0;
 
 // Values used by the game
 export const powerTime = (kind) => {
   const u = save.upgrades;
-  return { speed: 4 + u.speed, shield: 10 + 3 * u.shield, magnet: 8 + 2 * u.magnet, double: 8 + 3 * (u.double || 0), slow: 5, ghost: 5, x2: 10, star: 6, fly: 4, coinrain: 0 }[kind];
+  return { speed: 4 + u.speed, shield: 10 + 3 * u.shield, magnet: 8 + 2 * u.magnet, double: 8 + 3 * (u.double || 0), slow: 5, ghost: 5, x2: 10, star: 6, fly: 4, coinrain: 0, giant: 5 }[kind];
 };
 export const magnetRadius = () => 6 + 0.6 * save.upgrades.magnet;
-export const coinMult = () => [1, 1.5, 2, 3][save.upgrades.coinValue || 0];
+export const coinMult = () => [1, 1.2, 1.4, 1.7][save.upgrades.coinValue || 0];
 export const comboWindow = () => 1.0 + 0.3 * (save.upgrades.combo || 0);
 
-export const SPECIAL = { tickets: 120, startShield: 150, skip: 200, mystery: 300, spin: 50, legendPack: 15000 };
+export const SPECIAL = { tickets: 900, startShield: 1000, skip: 2500, mystery: 3000, spin: 400, legendPack: 150000 };
 export const LEGEND_PACK = { ball: 'aurora', trail: 'cometTrail', pet: 'pet_golddragon' };
-export const DAILY_REWARDS = [50, 75, 100, 150, 200, 300, 500];
+export const DAILY_REWARDS = [150, 200, 300, 400, 500, 700, 1200];
 export const SPIN_PRIZES = [
-  { type: 'coins', n: 20, w: 22, label: '20' }, { type: 'coins', n: 50, w: 20, label: '50' },
-  { type: 'coins', n: 100, w: 14, label: '100' }, { type: 'ticket', n: 1, w: 12, label: '🎟️' },
-  { type: 'coins', n: 200, w: 8, label: '200' }, { type: 'box', n: 1, w: 8, label: '📦' },
-  { type: 'shield', n: 1, w: 12, label: '🛡️' }, { type: 'coins', n: 500, w: 4, label: '500' },
+  { type: 'coins', n: 100, w: 22, label: '100' }, { type: 'coins', n: 200, w: 20, label: '200' },
+  { type: 'coins', n: 400, w: 14, label: '400' }, { type: 'shield', n: 1, w: 12, label: '🛡️' },
+  { type: 'coins', n: 800, w: 8, label: '800' }, { type: 'box', n: 1, w: 8, label: '📦' },
+  { type: 'shield', n: 1, w: 12, label: '🛡️' }, { type: 'coins', n: 2000, w: 4, label: '2000' },
 ];
 
 export const rareUnlocked = (cond) => {
   const s = save.stats;
   return { boss1: s.bosses >= 1, boss5: s.bosses >= 5, streak7: save.daily.best >= 7, star: s.threeStars >= 30, endless: s.endlessBest >= 2000,
-    chests: (s.chests || 0) >= 20, level20: (save.profile?.level || 1) >= 20, combo: (s.bestCombo || 0) >= 30 }[cond];
+    chests: (s.chests || 0) >= 20, level20: (save.profile?.level || 1) >= 20, combo: (s.bestCombo || 0) >= 30,
+    level75: maxGlobalLevel() >= 75, level150: maxGlobalLevel() >= 150, stars100: (s.threeStars || 0) >= 100 }[cond];
 };
 
 export function grantRares() {
