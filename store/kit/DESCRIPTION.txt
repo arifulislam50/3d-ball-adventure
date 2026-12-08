@@ -58,10 +58,10 @@ mmdarifulislam781@gmail.com
 (leave empty)
 
 === PRIVACY POLICY URL ===
-https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html
+https://arifulislam50.github.io/marblo-privacy/privacy-policy.html
 
 === ACCOUNT DELETION URL ===
-https://arifulislam50.github.io/3d-ball-adventure/delete-account.html
+https://arifulislam50.github.io/marblo-privacy/delete-account.html
 
 === CONTAINS ADS ===
 Yes (Google AdMob)

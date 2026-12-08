@@ -49,7 +49,7 @@ Arcade, Casual, Offline, Single player, Stylized
 - Phone screenshots 1080×1920: `store/screenshots/1-menu.png` … `6-shop.png`
 
 ## Privacy policy URL
-https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html
+https://arifulislam50.github.io/marblo-privacy/privacy-policy.html
 (Turn on GitHub Pages: repo **Settings → Pages → Branch: main, folder: /docs → Save**.)
 
 ## App content answers (Play Console → Policy → App content)

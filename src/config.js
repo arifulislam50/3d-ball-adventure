@@ -4,7 +4,7 @@ export const GAME = {
   subtitle: 'Island Roll',
   version: '3.6.1',
   appId: 'com.smartplaystudio.marblo',
-  privacyUrl: 'https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html',
+  privacyUrl: 'https://arifulislam50.github.io/marblo-privacy/privacy-policy.html',
   storeUrl: '',  // Play Store link goes here once the game is published (empty = no link in shares)
   // where the ⭐ rating button goes: change to the Play Store page once the game is published there
   rateUrl: 'https://play.google.com/store/apps/details?id=com.smartplaystudio.marblo',
