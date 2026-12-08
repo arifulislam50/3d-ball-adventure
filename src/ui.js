@@ -381,7 +381,7 @@ function buildSettings() {
   sec('s_language');
   { const box = document.createElement('div'); box.className = 'opts'; body.appendChild(box);
     LANGS.forEach(([code, name]) => { const b = document.createElement('button'); b.className = `opt${lang() === code ? ' on' : ''}`; b.textContent = name; click(b, () => { s.lang = code; after('lang'); buildSettings(); }); box.appendChild(b); }); }
-  sec('s_sound'); toggle('music', t('music')); slider('musicVol', t('musicVol'), 0, 1, 0.05); toggle('sfx', t('sfx')); slider('sfxVol', t('sfxVol'), 0, 1, 0.05); toggle('vibe', t('vibe')); toggle('voice', t('voice'));
+  sec('s_sound'); toggle('music', t('music')); slider('musicVol', t('musicVol'), 0, 1, 0.05); toggle('sfx', t('sfx')); slider('sfxVol', t('sfxVol'), 0, 1, 0.05); toggle('vibe', t('vibe'));
   sec('s_controls'); choice('control', t('controls'), ['drag', 'joystick']); slider('sens', t('sens'), 5, 14, 0.5); choice('jump', t('jumpBy'), ['tap', 'swipe', 'button']); choice('difficulty', t('difficultyLbl'), ['easy', 'normal', 'hard']); choice('ballSpeed', t('ballSpeed'), ['slow', 'normal', 'fast']); toggle('ghost', t('ghost')); toggle('reminders', t('reminders'));
   sec('s_graphics'); choice('quality', t('quality'), ['auto', 'low', 'medium', 'high']); toggle('battery', t('battery'));
   const more = link(showMore ? t('s_less') : t('s_more'), () => { showMore = !showMore; buildSettings(); }); more.style.textAlign = 'center';

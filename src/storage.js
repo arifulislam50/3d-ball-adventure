@@ -33,7 +33,7 @@ export const defaults = () => ({
     music: true, sfx: true, musicVol: 0.7, sfxVol: 0.8, vibe: true, vibeStrength: 'normal',
     control: 'drag', sens: 9, jump: 'tap', difficulty: 'normal', ballSpeed: 'normal',
     quality: 'auto', fps: 60, shadows: true, trailFx: true, particles: true, camera: 'normal', shake: true,
-    showFps: false, battery: false, bigText: false, lang: defaultLang(), reminders: true, ghost: true, voice: true,
+    showFps: false, battery: false, bigText: false, lang: defaultLang(), reminders: true, ghost: true,
   },
 });
 

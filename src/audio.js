@@ -189,25 +189,3 @@ function scheduler() {
   }
 }
 
-// ---- Voice cheers (short recorded words in public/voice) ----
-const VOICES = ['awesome', 'great', 'amazing', 'perfect', 'wow'];
-const voiceBufs = {};
-let voiceLoading = false, lastVoice = 0;
-function loadVoices() {
-  if (voiceLoading || !ctx) return; voiceLoading = true;
-  const base = (import.meta.env.BASE_URL || './').replace(/\/?$/, '/');
-  VOICES.forEach((v) => fetch(`${base}voice/${v}.mp3`).then((r) => r.arrayBuffer()).then((a) => ctx.decodeAudioData(a)).then((b) => { voiceBufs[v] = b; }).catch(() => {}));
-}
-// which: index into VOICES or a name; returns the index used (so the UI can show matching text)
-export function cheerVoice(which) {
-  if (!ctx || !save.settings.voice || !save.settings.sfx) return -1;
-  loadVoices();
-  if (ctx.currentTime - lastVoice < 1.2) return -1;
-  const i = typeof which === 'number' ? which % VOICES.length : Math.max(0, VOICES.indexOf(which));
-  const b = voiceBufs[VOICES[i]]; if (!b) return -1;
-  lastVoice = ctx.currentTime;
-  const s = ctx.createBufferSource(), g = ctx.createGain();
-  s.buffer = b; g.gain.value = 1.1; s.connect(g); g.connect(sfxGain); s.start();
-  return i;
-}
-export function preloadVoices() { if (save.settings.voice) loadVoices(); }

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import './style.css';
 import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex, globalLevel } from './config.js';
 import { save, persist, prog } from './storage.js';
-import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio, cheerVoice, preloadVoices } from './audio.js';
+import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio } from './audio.js';
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
 import { initAds } from './ads.js';
 import { countAppOpen } from './stats.js';
@@ -214,7 +214,7 @@ function resetRunState() {
 }
 
 export function startLevel(worldId, lvl, opts = {}) {
-  initAudio(); preloadVoices();
+  initAudio();
   lvl = Math.max(1, Math.min(LEVELS_PER_WORLD, lvl));
   S.challenge = !!opts.challenge; S.tour = false;
   if (!S.challenge) { save.lastWorld = worldId; save.worldPlays[worldId] = (save.worldPlays[worldId] || 0) + 1; persist(); }
@@ -284,7 +284,7 @@ export function skipIntro() { if (S.mode === 'intro') S.introT = 0; }
 export function tutorialDone() { save.tutorialDone = true; persist(); UI.showTutorial(false); beginIntro(); }
 
 export function startEndless(worldId, opts = {}) {
-  initAudio(); preloadVoices();
+  initAudio();
   clearWorld(); ghostStart(null);
   S.challenge = false; S.tour = !!opts.tour;
   S.worldId = worldId; S.endless = true; S.level = { speed: 7.5, icy: worldId === 'ice', boss: false, theme: worldId };
@@ -398,7 +398,6 @@ function runOver() {
       if (dist > save.tour.best) { save.tour.best = dist; submitTour(dist).catch(() => {}); }
       tourBest = save.tour.best; persist();
     }
-    if (isBest) cheerVoice('wow');
     UI.showGameOver({ endless: true, dist, best: save.stats.endlessBest, isBest, coins: coinsEarned(), continues: S.continues, rares, tour: S.tour, tourBest });
   } else {
     const key = `${S.worldId}:${S.lvl}`; FAILS[key] = (FAILS[key] || 0) + 1;
@@ -469,7 +468,6 @@ function completeLevel() {
   persist();
   for (let i = 0; i < 4; i++) sparks.emit(new THREE.Vector3(ball.position.x + (i - 1.5), ball.position.y + 2, ball.position.z - 2), [0xffd23a, 0xff5a8a, 0x5ad1ff, 0x7ee37a][i], 25, 6, 1.2, 5, 1, 0.45);
   S.lastReward = earned + bonus;
-  setTimeout(() => cheerVoice(stars === 3 ? 'perfect' : record && oldBest ? 'amazing' : 'great'), 900);
   UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares, newWorld });
 }
 
@@ -479,7 +477,6 @@ function completeChallenge() {
   save.challenge = { day: todayStr(), wins: (save.challenge?.wins || 0) + (first ? 1 : 0) };
   save.coins += earned + bonus; save.stats.levels++; track('levels'); xpGain(40);
   const rares = grantRares(); persist();
-  setTimeout(() => cheerVoice('awesome'), 900);
   UI.showComplete({ stars: S.lostLives === 0 ? 3 : 2, earned, bonus, gateMult: 1, combo: S.bestCombo, collected: S.coinTotal, boss: false, time: Math.round(S.time * 10) / 10, best: 0, record: false, worldId: S.worldId, lvl: S.lvl, rares, challenge: true, challengeFirst: first });
 }
 
@@ -644,7 +641,7 @@ function comboMult() { return S.combo >= 20 ? 2 : S.combo >= 10 ? 1.5 : S.combo 
 function collectCoin(c) {
   c.taken = true; c.pop = 0.35;
   S.combo = S.time - S.lastCoinT < comboWindow() ? S.combo + 1 : 1; S.lastCoinT = S.time; S.bestCombo = Math.max(S.bestCombo, S.combo);
-  if (S.combo === 5 || S.combo === 10 || S.combo === 20) { const vi = cheerVoice(S.combo === 5 ? 1 : S.combo === 10 ? 0 : 2); UI.message(vi >= 0 ? `${t('cheers')[vi] || ''} ${t('combo', { n: comboMult() })}` : t('combo', { n: comboMult() }), 1000); sfx.cheer(); }
+  if (S.combo === 5 || S.combo === 10 || S.combo === 20) { UI.message(t('combo', { n: comboMult() }), 900); sfx.cheer(); }
   if (S.combo % 10 === 0) xpGain(1);
   const v = coinMult() * (S.power.x2 > 0 ? 2 : 1) * diffMods().coins * comboMult();
   S.coinsF += v; save.stats.coins += 1; track('coins'); if (S.combo >= 3) sfx.combo(S.combo); else sfx.coin();

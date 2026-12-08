@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#2a7fe0" />
   <title>Marblo: Island Roll</title>
-  <script type="module" crossorigin src="./assets/index-Bcu5MpqH.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-B-6rB81-.css">
+  <script type="module" crossorigin src="./assets/index-DzWaNmvC.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-V_PfYBhH.css">
 </head>
 <body>
   <div id="app">
@@ -85,6 +85,7 @@
       <p class="small" data-i18n="chooseWorld">Choose a world</p>
       <div id="endlessWorlds" class="chips"></div>
       <button id="endlessStart" class="main-btn" data-i18n="start">START</button>
+      <div id="tourBox" class="tour-box"></div>
       <button class="secondary-btn back-btn" data-back data-i18n="back">◀ BACK</button>
     </div>
 
@@ -101,14 +102,16 @@
     <div id="profilePanel" class="panel hidden top">
       <h1 data-i18n="profile">PROFILE</h1>
       <div class="prof-card">
-        <div id="profAvatar" class="avatar"></div>
+        <div id="profAvatarWrap" class="avatar-wrap"><div id="profAvatar" class="avatar"></div><span class="cam">📷</span></div>
         <div class="prof-info">
-          <input id="profName" maxlength="16" autocomplete="off" />
+          <div class="name-row"><input id="profName" maxlength="16" autocomplete="off" /><button id="profNameEdit" class="name-edit" aria-label="Edit name">✏️</button></div>
           <div id="profTitle" class="prof-title"></div>
           <div class="prof-lv"><b id="profLv">LV 1</b> <span id="profXpTxt" class="small"></span></div>
           <div class="bar"><i id="profXp"></i></div>
         </div>
       </div>
+      <div id="profAccount" class="prof-account"></div>
+      <input id="photoInput" type="file" accept="image/*" class="hidden" />
       <div id="profBody" class="list"></div>
       <button id="profShare" class="secondary-btn" data-i18n="shareProfile">SHARE PROFILE</button>
       <button class="secondary-btn back-btn" data-back data-i18n="back">◀ BACK</button>
@@ -161,6 +164,7 @@
       <button id="contAd" class="main-btn ad-btn"></button>
       <button id="skipBtn" class="secondary-btn"></button>
       <button id="retryBtn" class="secondary-btn" data-i18n="tryAgain">TRY AGAIN</button>
+      <button id="goShare" class="secondary-btn hidden" data-i18n="share">SHARE</button>
       <button id="goMenuBtn" class="secondary-btn" data-i18n="mainMenu">MAIN MENU</button>
       <p id="goTip" class="small tip"></p>
     </div>
@@ -170,8 +174,9 @@
       <div class="popup-card">
         <div id="popupIcon" class="big-emoji"></div>
         <h2 id="popupTitle"></h2>
-        <p id="popupText"></p>
+        <div id="popupText" class="ptext"></div>
         <button id="popupOk" class="main-btn small-btn" data-i18n="ok">OK</button>
+        <button id="popupAlt" class="secondary-btn small-btn hidden"></button>
       </div>
     </div>
 

@@ -5,7 +5,7 @@ import { MORE } from './i18n-more.js';
 const S = {
   en: {
     play: 'PLAY', levels: 'LEVELS', shop: 'SHOP', settings: 'SETTINGS', endless: 'ENDLESS', missions: 'MISSIONS',
-    back: '◀ BACK', offline: '3D OFFLINE GAME', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART LEVEL', mainMenu: 'MAIN MENU',
+    back: '◀ BACK', offline: 'ROLL · JUMP · EXPLORE', paused: 'PAUSED', resume: 'RESUME', restart: 'RESTART LEVEL', mainMenu: 'MAIN MENU',
     levelComplete: 'LEVEL COMPLETE!', bossDefeated: 'BOSS DEFEATED!', nextLevel: 'NEXT LEVEL', playAgain: 'PLAY AGAIN', share: '📤 SHARE',
     outOfLives: 'OUT OF LIVES', tryAgain: 'TRY AGAIN', dontGiveUp: "Don't give up!", keepCoins: 'You keep {n} coins.',
     continueTicket: '🎟️ CONTINUE ({n} left)', continueCoins: 'CONTINUE · {n}', skipLevel: '⏭️ SKIP LEVEL ({n})',
@@ -74,7 +74,7 @@ const S = {
   },
   bn: {
     play: 'খেলুন', levels: 'লেভেল', shop: 'দোকান', settings: 'সেটিংস', endless: 'অসীম দৌড়', missions: 'মিশন',
-    back: '◀ ফিরে যান', offline: '৩ডি অফলাইন গেম', paused: 'থামানো আছে', resume: 'চালিয়ে যান', restart: 'আবার শুরু', mainMenu: 'মূল মেনু',
+    back: '◀ ফিরে যান', offline: 'গড়াও · লাফাও · ঘুরে দেখো', paused: 'থামানো আছে', resume: 'চালিয়ে যান', restart: 'আবার শুরু', mainMenu: 'মূল মেনু',
     levelComplete: 'লেভেল শেষ!', bossDefeated: 'বস হেরে গেছে!', nextLevel: 'পরের লেভেল', playAgain: 'আবার খেলুন', share: '📤 শেয়ার',
     outOfLives: 'জীবন শেষ', tryAgain: 'আবার চেষ্টা', dontGiveUp: 'হাল ছাড়বেন না!', keepCoins: '{n}টা কয়েন আপনার থাকছে।',
     continueTicket: '🎟️ চালিয়ে যান ({n}টা আছে)', continueCoins: 'চালিয়ে যান · {n}', skipLevel: '⏭️ লেভেল বাদ দিন ({n})',
