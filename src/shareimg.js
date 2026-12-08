@@ -27,7 +27,7 @@ export async function makeScoreImage({ big, sub, ballSrc, name }) {
   g.font = '800 46px system-ui, sans-serif'; g.fillStyle = '#e8f1ff'; g.fillText(sub, W / 2, 875);
   if (name) { g.font = '700 38px system-ui, sans-serif'; g.fillStyle = '#ffd23a'; g.fillText('— ' + name + ' —', W / 2, 940); }
   g.shadowOffsetY = 0; g.font = '700 30px system-ui, sans-serif'; g.fillStyle = 'rgba(255,255,255,.8)';
-  g.fillText(GAME.storeUrl.replace(/^https?:\/\//, ''), W / 2, 1030);
+  if (GAME.storeUrl) g.fillText(GAME.storeUrl.replace(/^https?:\/\//, ''), W / 2, 1030);
   return c.toDataURL('image/png');
 }
 
@@ -37,13 +37,13 @@ export async function shareImage(dataUrl, text) {
     if (native) {
       const path = `marblo-score-${Date.now()}.png`;
       const r = await Filesystem.writeFile({ path, data: dataUrl.split(',')[1], directory: Directory.Cache });
-      await Share.share({ title: GAME.name, text: `${text} ${GAME.storeUrl}`, files: [r.uri], dialogTitle: GAME.name });
+      await Share.share({ title: GAME.name, text: `${text} ${GAME.storeUrl}`.trim(), files: [r.uri], dialogTitle: GAME.name });
       return true;
     }
     const blob = await (await fetch(dataUrl)).blob();
     const file = new File([blob], 'marblo-score.png', { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${GAME.storeUrl}` }); return true; }
-    await navigator.clipboard?.writeText(`${text} ${GAME.storeUrl}`);
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `${text} ${GAME.storeUrl}`.trim() }); return true; }
+    await navigator.clipboard?.writeText(`${text} ${GAME.storeUrl}`.trim());
     return 'copied';
   } catch (e) { return false; }
 }

@@ -30,9 +30,9 @@ export function exitApp() { if (native) App.exitApp(); }
 
 export async function shareText(title, text, url) {
   try {
-    if (native) { await Share.share({ title, text, url, dialogTitle: title }); return true; }
-    if (navigator.share) { await navigator.share({ title, text, url }); return true; }
-    await navigator.clipboard?.writeText(`${text} ${url}`);
+    if (native) { await Share.share(url ? { title, text, url, dialogTitle: title } : { title, text, dialogTitle: title }); return true; }
+    if (navigator.share) { await navigator.share(url ? { title, text, url } : { title, text }); return true; }
+    await navigator.clipboard?.writeText(url ? `${text} ${url}` : text);
     return 'copied';
   } catch (e) { return false; }
 }
