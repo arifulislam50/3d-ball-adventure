@@ -232,7 +232,7 @@ export function startLevel(worldId, lvl, opts = {}) {
 }
 
 // ---- Daily challenge: one special level per day (same for everyone), not part of normal progress ----
-export const CHALLENGE_COINS = 600;
+export const CHALLENGE_COINS = 100;
 export function challengeLevel(day = todayStr()) {
   const seed = dateSeed(day), owned = WORLDS.filter((w) => save.worlds.includes(w.id));
   const w = owned[seed % owned.length] || WORLDS[0];

@@ -2,7 +2,7 @@
 export const GAME = {
   name: 'Marblo',
   subtitle: 'Island Roll',
-  version: '3.5.0',
+  version: '3.6.0',
   appId: 'com.arifulislam50.marblo',
   privacyUrl: 'https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html',
   storeUrl: 'https://arifulislam50.github.io/3d-ball-adventure/',
@@ -70,6 +70,6 @@ export const ADS = {
   everyLevels: 3,       // one full-screen ad after every 3 finished levels
   everyRuns: 3,         // ...and after every 3 endless runs
   maxContinues: 3,      // out of lives: up to 3 continues, each by watching a video
-  freeCoins: 200,       // shop: watch a video for coins
+  freeCoins: 50,        // shop: watch a video for coins (50, growing to at most 100)
   freeCoinsPerDay: 5,
 };

@@ -4,16 +4,16 @@ import { todayStr, dateSeed, WORLDS } from './config.js';
 import { BALLS, TRAILS, STYLE, PETS, DAILY_REWARDS, SPIN_PRIZES, grantRares } from './catalog.js';
 
 const MISSION_POOL = [
-  { id: 'coins', targets: [100, 200, 350], reward: [180, 300, 450] },
-  { id: 'levels', targets: [2, 3, 5], reward: [180, 300, 450] },
-  { id: 'jumps', targets: [30, 60, 100], reward: [150, 240, 360] },
-  { id: 'power', targets: [3, 5, 8], reward: [180, 270, 390] },
-  { id: 'nodeath', targets: [1, 2, 3], reward: [240, 390, 540] },
-  { id: 'endless', targets: [400, 800, 1500], reward: [210, 330, 480] },
-  { id: 'stars3', targets: [1, 2, 3], reward: [240, 360, 510] },
-  { id: 'combo', targets: [10, 20, 30], reward: [210, 330, 480] },
-  { id: 'chest', targets: [1, 2, 3], reward: [240, 390, 600] },
-  { id: 'boss', targets: [1, 1, 2], reward: [360, 360, 750] },
+  { id: 'coins', targets: [100, 200, 350], reward: [30, 50, 70] },
+  { id: 'levels', targets: [2, 3, 5], reward: [30, 50, 70] },
+  { id: 'jumps', targets: [30, 60, 100], reward: [30, 50, 70] },
+  { id: 'power', targets: [3, 5, 8], reward: [30, 50, 70] },
+  { id: 'nodeath', targets: [1, 2, 3], reward: [40, 60, 100] },
+  { id: 'endless', targets: [400, 800, 1500], reward: [30, 50, 70] },
+  { id: 'stars3', targets: [1, 2, 3], reward: [30, 50, 70] },
+  { id: 'combo', targets: [10, 20, 30], reward: [30, 50, 70] },
+  { id: 'chest', targets: [1, 2, 3], reward: [40, 60, 100] },
+  { id: 'boss', targets: [1, 1, 2], reward: [40, 60, 100] },
 ];
 
 export function ensureMissions() {
@@ -40,7 +40,7 @@ export function track(event, amount = 1) {
 }
 
 // 60 achievements built from tiers
-const tiers = (id, key, stat, ns, rewards) => ns.map((n, i) => ({ id: `${id}${i}`, key, n, stat, reward: rewards[i] * 2 }));
+const tiers = (id, key, stat, ns, rewards) => ns.map((n, i) => ({ id: `${id}${i}`, key, n, stat, reward: [30, 45, 60, 75, 90, 100][i] }));  // achievements pay 30-100
 const S = () => save.stats;
 export const ACHIEVEMENTS = [
   ...tiers('coins', 'a_coins', () => S().coins, [500, 2500, 10000, 25000, 60000, 150000], [100, 250, 500, 900, 1500, 3000]),
@@ -66,7 +66,7 @@ export const xpNeeded = (lvl) => 100 + 40 * lvl;
 export function addXP(n) {
   const p = save.profile, ups = [];
   p.xp += n;
-  while (p.xp >= xpNeeded(p.level)) { p.xp -= xpNeeded(p.level); p.level++; ups.push(p.level); save.coins += 60 * p.level; }
+  while (p.xp >= xpNeeded(p.level)) { p.xp -= xpNeeded(p.level); p.level++; ups.push(p.level); save.coins += Math.min(100, 30 + 5 * p.level); }
   if (ups.length) { grantRares(); persist(); }
   return ups;
 }
@@ -142,7 +142,7 @@ export function openMysteryBox(free = false) {
     ...STYLE.filter((b) => !save.owned.style.includes(b.id)).map((b) => ({ cat: 'style', item: b })),
     ...PETS.filter((b) => b.price <= 1300 && !save.owned.pet.includes(b.id)).map((b) => ({ cat: 'pet', item: b })),
   ];
-  if (!pool.length) { save.coins += 300; persist(); return { cat: 'coins', n: 300 }; }
+  if (!pool.length) { save.coins += 100; persist(); return { cat: 'coins', n: 100 }; }
   const got = pool[Math.floor(Math.random() * pool.length)];
   save.owned[got.cat].push(got.item.id);
   persist();

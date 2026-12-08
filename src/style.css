@@ -221,3 +221,4 @@ body.offline .ad-btn { display: none !important; }
 body.rtl .panel p, body.rtl .row .rt, body.rtl .setting span, body.rtl .popup-card p, body.rtl #message, body.rtl .howto { direction: rtl; unicode-bidi: plaintext; }
 body.offline .gbtn small { display: none; }
 .popup-card .ptext { margin: 0; font-weight: 700; width: 100%; }
+button.adWait { opacity: .55; filter: grayscale(.6); }

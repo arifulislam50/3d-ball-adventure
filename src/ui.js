@@ -78,11 +78,18 @@ function rarePopups(rares) { if (rares?.length) setTimeout(() => popup(`<img src
 
 // ---------------- Menu ----------------
 function updateWallets() { document.querySelectorAll('.walletAmt').forEach((e) => (e.textContent = save.coins)); }
+// Red dots only for something new inside (gift, free spin, newly affordable item / claimable mission).
+// Once the player opens that panel the dot stays off until something new appears. Hidden while offline.
+const shopSig = () => { const n = affordableNew(); return (giftAvailable() || freeSpin() || n) ? `${todayStr()}|${giftAvailable() ? 'g' : ''}${freeSpin() ? 's' : ''}|${n ? 'n' : ''}` : ''; };
+const missionSig = () => { const c = claimableCount(); return c > 0 ? `${todayStr()}|${c}` : ''; };
+function seenDots() { save.dots = save.dots || {}; return save.dots; }
 function updateDots() {
-  $('shopDot').classList.toggle('hidden', !(giftAvailable() || freeSpin()));
-  $('missionDot').classList.toggle('hidden', claimableCount() === 0);
-  $('shopNew').classList.toggle('hidden', !affordableNew() || !$('shopDot').classList.contains('hidden'));
+  const on = isOnline(), d = seenDots(), ss = shopSig(), ms = missionSig();
+  $('shopDot').classList.toggle('hidden', !on || !ss || d.shop === ss);
+  $('missionDot').classList.toggle('hidden', !on || !ms || d.mission === ms);
+  $('shopNew').classList.add('hidden');
 }
+function markDot(k) { seenDots()[k] = k === 'shop' ? shopSig() : missionSig(); persist(); }
 export function goMenu() {
   hudHide(); showTutorial(false); updateWallets(); updateDots(); showPanel('menu'); api.showMenuScene();
 }
@@ -126,6 +133,7 @@ function buildLevels() {
 let shopTab = 'balls';
 // Shop, gifts and the lucky spin need the internet
 // Offline: online-only features show a "No internet connection" popup
+function adFail() { message(isOnline() ? t('adNotReady') : t('noNetTitle'), 2500); }
 function needNet() { if (isOnline()) return false; api.sfx.error(); popup('📶', t('noNetTitle'), esc(t('noNetText'))); return true; }
 export function worldOpened(id) { const nw = worldById(id); if (nw) { api.sfx.gift(); popup(nw.icon, t('worldOpened'), tName(nw.name)); } }
 function buy(price, give, after) {
@@ -172,7 +180,7 @@ async function shopAdCoins() {
   if (Ads.freeCoinsLeft() <= 0) return;
   const b = $('shopAdCoins'); b.disabled = true;
   if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += Ads.adCoinAmount(); persist(); api.sfx.gift(); updateWallets(); message(`+${Ads.adCoinAmount()} 🪙`); buildShop(); }
-  else { message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
+  else { adFail(); }
   updateShopAd();
 }
 function buildShop() {
@@ -249,12 +257,12 @@ function buildShop() {
       () => { if (needNet()) return; const r = claimGift(); if (r) { api.sfx.gift(); popup('🎁', t('dailyGift'), `${t('dayN', { n: r.day })}: ${coinSpan(r.coins)}`, () => r.box && rewardPopup(r.box)); buildShop(); updateDots(); } }, giftAvailable() ? 'green' : 'done', !giftAvailable());
     const left = Ads.freeCoinsLeft();
     if (isOnline()) addRow('📺', t('adCoins'), t('adCoinsSub', { n: left }), left > 0 ? `${t('adWatch')} +${Ads.adCoinAmount()}` : '✔',
-      async () => { if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += Ads.adCoinAmount(); persist(); api.sfx.gift(); updateWallets(); message(`+${Ads.adCoinAmount()} 🪙`); buildShop(); } else message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); },
+      async () => { if (await Ads.rewarded()) { Ads.useFreeCoins(); save.coins += Ads.adCoinAmount(); persist(); api.sfx.gift(); updateWallets(); message(`+${Ads.adCoinAmount()} 🪙`); buildShop(); } else adFail(); },
       left > 0 ? 'green' : 'done', left <= 0);
     if (isOnline() && !giftAvailable() && save.ads.giftDay !== todayStr()) {
       const g = DAILY_REWARDS[(((save.daily.streak || 1) - 1) % 7)];
       addRow('🎁', t('adGift'), t('adGiftSub', { n: g }), t('adWatch'),
-        async () => { if (await Ads.rewarded()) { save.ads.giftDay = todayStr(); save.coins += g; persist(); api.sfx.gift(); updateWallets(); message(`+${g} 🪙`); buildShop(); } else message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }, 'green');
+        async () => { if (await Ads.rewarded()) { save.ads.giftDay = todayStr(); save.coins += g; persist(); api.sfx.gift(); updateWallets(); message(`+${g} 🪙`); buildShop(); } else adFail(); }, 'green');
     }
     addRow('🎡', t('spin'), '', freeSpin() ? t('spinFree') : t('spinCost', { n: SPECIAL.spin }), openSpin, freeSpin() ? 'green' : '');
     addRow('🏆', t('legendPack'), `${t('legendPackSub')}`, legendPackOwned() ? '✔' : coinSpan(SPECIAL.legendPack),
@@ -598,7 +606,7 @@ export function showComplete(o) {
   ad.onclick = async () => {
     ad.disabled = true;
     if (await Ads.rewarded()) { const n = o.earned + o.bonus; save.coins += n; persist(); updateWallets(); api.sfx.gift(); message(`+${n} 🪙 ${t('adThanks')}`, 1800); ad.classList.add('hidden'); skipInterstitial = true; }
-    else { ad.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
+    else { ad.disabled = false; adFail(); }
   };
   skipInterstitial = false; levelAdPending = true;
   if (o.offlineNoCoins) $('completeText').innerHTML += `<br>📶 ${esc(t('offlineCoinsDone'))}`;
@@ -683,7 +691,7 @@ export function init(a) {
 
   click('playBtn', () => { const w = ownsWorld(save.lastWorld) ? save.lastWorld : 'meadow'; api.startLevel(w, prog(w).unlocked); });
   click('levelsBtn', () => { selWorld = ownsWorld(save.lastWorld) ? save.lastWorld : 'meadow'; buildLevels(); showPanel('levelsPanel'); });
-  click('shopBtn', () => { if (needNet()) return; buildShop(); showPanel('shopPanel'); api.previewActive(true); markSeen(); });
+  click('shopBtn', () => { buildShop(); showPanel('shopPanel'); api.previewActive(true); markDot('shop'); markSeen(); });
   click('profileBtn', () => { buildProfile(); showPanel('profilePanel'); });
   click('profShare', () => { const p = save.profile; doShareText(t('profileShare', { name: p.name || 'Player', lvl: p.level, title: t(TITLES.find((x) => x.id === p.title)?.key || 'ti_rookie'), lv: save.stats.levels, coins: save.stats.coins, run: save.stats.endlessBest })); });
   $('profName').addEventListener('change', () => { save.profile.name = $('profName').value.trim().slice(0, 16); persist(); if (Cloud.cloud.user && isOnline()) Cloud.push().catch(() => {}); });
@@ -692,7 +700,7 @@ export function init(a) {
   $('photoInput').addEventListener('change', (e) => { usePhoto(e.target.files?.[0]); e.target.value = ''; });
   $('profName').addEventListener('pointerdown', (e) => e.stopPropagation());
   click('endlessBtn', () => { buildEndless(); showPanel('endlessPanel'); });
-  click('missionsBtn', () => { buildMissions(); showPanel('missionsPanel'); });
+  click('missionsBtn', () => { buildMissions(); showPanel('missionsPanel'); markDot('mission'); });
   click('settingsBtn', () => { settingsReturn = 'menu'; buildSettings(); showPanel('settingsPanel'); });
   click('pauseSettings', () => { settingsReturn = 'pausePanel'; buildSettings(); showPanel('settingsPanel'); });
   document.querySelectorAll('[data-back]').forEach((b) => b.addEventListener('click', () => {
@@ -711,6 +719,19 @@ export function init(a) {
   click('retryBtn', () => leaveGameOver(() => (api.state.tour ? api.startTour() : api.state.endless ? api.startEndless(api.state.worldId) : api.state.challenge ? api.startChallenge() : api.startLevel(api.state.worldId, api.state.lvl))));
   click('goMenuBtn', () => leaveGameOver(goMenu));
   click('shopAdCoins', shopAdCoins);
+  const dimAds = () => ['adDoubleBtn', 'contAd', 'spinAd', 'shopAdCoins'].forEach((id) => { const e = $(id); if (e) e.classList.toggle('adWait', !Ads.videoReady()); });
+  Ads.onAdReady(dimAds); setInterval(dimAds, 1500); dimAds();
+  // One tap is enough: when a finger lifts on a button without moving, but the browser swallowed the click
+  // (it started a tiny scroll), fire the click ourselves.
+  let tStart = null, clicked = false;
+  document.addEventListener('click', () => { clicked = true; }, true);
+  document.addEventListener('touchstart', (e) => { const p = e.touches[0]; tStart = e.touches.length === 1 ? { x: p.clientX, y: p.clientY, el: e.target.closest?.('button, .item, #profAvatarWrap') } : null; }, { passive: true, capture: true });
+  document.addEventListener('touchend', (e) => {
+    const s = tStart; tStart = null; if (!s || !s.el) return;
+    const p = e.changedTouches[0]; if (Math.hypot(p.clientX - s.x, p.clientY - s.y) > 14) return;
+    clicked = false;
+    setTimeout(() => { if (!clicked && !s.el.disabled && s.el.isConnected && s.el.offsetParent !== null) s.el.click(); }, 320);
+  }, { passive: true, capture: true });
   Cloud.onCloudChange(() => {
     if (!$('settingsPanel').classList.contains('hidden')) buildSettings();
     if (!$('profilePanel').classList.contains('hidden')) buildProfile();
@@ -726,12 +747,12 @@ export function init(a) {
   click('contAd', async () => {
     const b = $('contAd'); b.disabled = true;
     if (await Ads.rewarded('continue')) { runAdPending = false; api.state.adConts = (api.state.adConts || 0) + 1; api.continueRun('ad'); }
-    else { b.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
+    else { b.disabled = false; adFail(); }
   });
   click('spinAd', async () => {
     if (spinning) return; const b = $('spinAd'); b.disabled = true;
     if (await Ads.rewarded()) { save.ads.spinDay = todayStr(); persist(); doSpin(true); }
-    else message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000);
+    else adFail();
     b.disabled = false; updateSpinBtn();
   });
   click('contTicket', () => { if (!api.continueRun(true)) message(t('notEnough')); });

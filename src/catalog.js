@@ -217,16 +217,18 @@ export const UPGRADES = [
   { id: 'freeShield', costs: [80000] },
 ];
 // ---- Prices: set by how long you need to play (about 4,000-6,000 coins per hour of play) ----
-//   common 1,000-5,000 · good 7,500-20,000 · rare 20,000-60,000 · legendary 100,000-200,000 · master 400,000+
+//   a level pays about 150-250, so the cheapest ball takes 2-3 levels
+//   common 500-2,000 · good 2,500-6,000 · rare 7,000-15,000 · legendary 20,000-40,000 · master 60,000-100,000
 const round = (n) => (n >= 20000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100);
 export function reprice(p, legendary = false) {
   if (!p) return 0;
-  if (legendary) return round(100000 + Math.max(0, p - 3000) / 7000 * 100000);
-  if (p <= 600) return round(1000 + Math.max(0, p - 60) / 540 * 4000);
-  if (p <= 2000) return round(7500 + (p - 600) / 1400 * 12500);
-  return round(20000 + Math.min(4000, p - 2000) / 4000 * 40000);
+  if (legendary) return round(20000 + Math.min(7000, Math.max(0, p - 3000)) / 7000 * 20000);
+  if (p <= 600) return round(500 + Math.max(0, p - 60) / 540 * 1500);
+  if (p <= 2000) return round(2500 + (p - 600) / 1400 * 3500);
+  return round(7000 + Math.min(4000, p - 2000) / 4000 * 8000);
 }
-for (const list of [BALLS, TRAILS, STYLE, PETS]) for (const it of list) it.price = it.master || reprice(it.price, !!it.legendary);
+const masterPrice = (m) => round(60000 + Math.min(350000, m - 400000) / 350000 * 40000);
+for (const list of [BALLS, TRAILS, STYLE, PETS]) for (const it of list) it.price = it.master ? masterPrice(it.master) : reprice(it.price, !!it.legendary);
 // highest level number finished (1-150), used for rewards
 export function maxGlobalLevel() {
   let best = 0;
@@ -248,14 +250,14 @@ export const magnetRadius = () => 6 + 0.6 * save.upgrades.magnet;
 export const coinMult = () => [1, 1.2, 1.4, 1.7][save.upgrades.coinValue || 0];
 export const comboWindow = () => 1.0 + 0.3 * (save.upgrades.combo || 0);
 
-export const SPECIAL = { tickets: 900, startShield: 1000, skip: 2500, mystery: 3000, spin: 400, legendPack: 150000 };
+export const SPECIAL = { tickets: 900, startShield: 1000, skip: 2500, mystery: 3000, spin: 50, legendPack: 45000 };
 export const LEGEND_PACK = { ball: 'aurora', trail: 'cometTrail', pet: 'pet_golddragon' };
-export const DAILY_REWARDS = [150, 200, 300, 400, 500, 700, 1200];
+export const DAILY_REWARDS = [30, 40, 50, 60, 70, 80, 100];
 export const SPIN_PRIZES = [
-  { type: 'coins', n: 100, w: 22, label: '100' }, { type: 'coins', n: 200, w: 20, label: '200' },
-  { type: 'coins', n: 400, w: 14, label: '400' }, { type: 'shield', n: 1, w: 12, label: '🛡️' },
-  { type: 'coins', n: 800, w: 8, label: '800' }, { type: 'box', n: 1, w: 8, label: '📦' },
-  { type: 'shield', n: 1, w: 12, label: '🛡️' }, { type: 'coins', n: 2000, w: 4, label: '2000' },
+  { type: 'coins', n: 20, w: 22, label: '20' }, { type: 'coins', n: 30, w: 20, label: '30' },
+  { type: 'coins', n: 50, w: 14, label: '50' }, { type: 'shield', n: 1, w: 12, label: '🛡️' },
+  { type: 'coins', n: 70, w: 8, label: '70' }, { type: 'box', n: 1, w: 8, label: '📦' },
+  { type: 'shield', n: 1, w: 12, label: '🛡️' }, { type: 'coins', n: 100, w: 4, label: '100' },
 ];
 
 export const rareUnlocked = (cond) => {

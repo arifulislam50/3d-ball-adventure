@@ -10,7 +10,7 @@ import { GAME } from './config.js';
 
 export const cloudAvailable = Capacitor.isNativePlatform();
 export const cloud = { user: null, busy: false, lastSync: 0, lastHash: '' };
-const LOGIN_GIFT = 500;
+const LOGIN_GIFT = 300;
 const ref = (uid) => `marblo_players/${uid}`;
 const listeners = new Set();
 export const onCloudChange = (fn) => listeners.add(fn);
@@ -129,7 +129,7 @@ export async function getTour(id = weekId()) {
   return docs(r);
 }
 // Last week's prize (top 3). Returns { rank, coins } once per week, or null.
-export const TOUR_PRIZES = [5000, 3000, 2000];
+export const TOUR_PRIZES = [500, 300, 200];
 export async function checkTourPrize() {
   if (!cloud.user || !isOnline()) return null;
   const last = weekId() - 1;
@@ -144,7 +144,7 @@ export async function checkTourPrize() {
 }
 
 // Invite codes: every signed-in player gets a short code made from their account id
-export const INVITE_COINS = 1000;
+export const INVITE_COINS = 300;
 export function myCode() {
   if (!cloud.user) return '';
   let h = 2166136261; for (const c of cloud.user.uid) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; }

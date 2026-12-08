@@ -11,6 +11,15 @@ const native = Capacitor.isNativePlatform();
 
 const status = { admob: native ? 'starting…' : 'demo (browser)', last: '' };
 const gm = { ready: false, inter: false, rewardFor: '', rewardLoading: '', interLoading: false, privacy: false };
+// After a failed load, wait before asking again (30s, 1m, 2m … up to 5m). Asking too often makes Google refuse
+// requests for a while ("Too many recently failed requests"), which is what broke the ×2 video before.
+const wait = { video: 0, videoFails: 0, full: 0, fullFails: 0 };
+const backoff = (n) => Math.min(300000, 30000 * 2 ** Math.max(0, n - 1));
+const readyListeners = new Set();
+export function onAdReady(fn) { readyListeners.add(fn); }
+const readyChanged = () => readyListeners.forEach((f) => { try { f(); } catch (e) {} });
+// true when a video is loaded and can play right now (buttons look active only then)
+export const videoReady = () => !native || (gm.ready && !!gm.rewardFor);
 let dismissWaiter = null;
 
 export function initAds() {
@@ -30,12 +39,12 @@ async function startAdMob() {
     gm.privacy = again.privacyOptionsRequirementStatus === 'REQUIRED';
   } catch (e) { /* consent not available: continue */ }
   const done = () => { if (dismissWaiter) { const f = dismissWaiter; dismissWaiter = null; f(); } };
-  AdMob.addListener(InterstitialAdPluginEvents.Loaded, () => { gm.inter = true; gm.interLoading = false; });
-  AdMob.addListener(InterstitialAdPluginEvents.FailedToLoad, (e) => { gm.inter = false; gm.interLoading = false; status.last = 'full: ' + (e?.message || e?.code || 'no fill'); });
+  AdMob.addListener(InterstitialAdPluginEvents.Loaded, () => { gm.inter = true; gm.interLoading = false; wait.fullFails = 0; });
+  AdMob.addListener(InterstitialAdPluginEvents.FailedToLoad, (e) => { gm.inter = false; gm.interLoading = false; wait.fullFails++; wait.full = Date.now() + backoff(wait.fullFails); status.last = 'full: ' + (e?.message || e?.code || 'no fill'); });
   AdMob.addListener(InterstitialAdPluginEvents.Dismissed, done);
   AdMob.addListener(InterstitialAdPluginEvents.FailedToShow, done);
-  AdMob.addListener(RewardAdPluginEvents.Loaded, () => { gm.rewardFor = gm.rewardLoading; gm.rewardLoading = ''; });
-  AdMob.addListener(RewardAdPluginEvents.FailedToLoad, (e) => { gm.rewardLoading = ''; status.last = 'video: ' + (e?.message || e?.code || 'no fill'); });
+  AdMob.addListener(RewardAdPluginEvents.Loaded, () => { gm.rewardFor = gm.rewardLoading || ADMOB.coins; gm.rewardLoading = ''; wait.videoFails = 0; readyChanged(); });
+  AdMob.addListener(RewardAdPluginEvents.FailedToLoad, (e) => { gm.rewardLoading = ''; wait.videoFails++; wait.video = Date.now() + backoff(wait.videoFails); status.last = 'video: ' + (e?.message || e?.code || 'no fill'); readyChanged(); setTimeout(() => preload('coins'), backoff(wait.videoFails) + 500); });
   AdMob.addListener(RewardAdPluginEvents.Dismissed, done);
   AdMob.addListener(RewardAdPluginEvents.FailedToShow, done);
   gm.ready = true; status.admob = 'OK';
@@ -57,8 +66,9 @@ export function preload(kind = 'coins') {
   if (!native) return;
   const unit = ADMOB[kind] || ADMOB.coins;
   if (gm.ready) {
-    if (!gm.inter && !gm.interLoading) { gm.interLoading = true; AdMob.prepareInterstitial({ adId: ADMOB.interstitial }).catch(() => { gm.interLoading = false; }); }
-    if (!gm.rewardFor && !gm.rewardLoading) { gm.rewardLoading = unit; AdMob.prepareRewardVideoAd({ adId: unit }).catch(() => { gm.rewardLoading = ''; }); }
+    const now = Date.now();
+    if (!gm.inter && !gm.interLoading && now >= wait.full) { gm.interLoading = true; AdMob.prepareInterstitial({ adId: ADMOB.interstitial }).catch(() => { gm.interLoading = false; }); }
+    if (!gm.rewardFor && !gm.rewardLoading && now >= wait.video) { gm.rewardLoading = unit; AdMob.prepareRewardVideoAd({ adId: unit }).catch(() => { gm.rewardLoading = ''; }); }
   }
 }
 
@@ -69,15 +79,16 @@ async function showFull() {
   if (gm.ready && gm.inter) {
     gm.inter = false;
     const closed = waitDismiss();
-    try { await AdMob.showInterstitial(); await closed; return true; } catch (e) { dismissWaiter = null; }
+    try { await AdMob.showInterstitial(); await closed; preload(); return true; } catch (e) { dismissWaiter = null; }
   }
+  preload();
   return false;
 }
 async function showVideo(kind) {
   const unit = ADMOB[kind] || ADMOB.coins;
   // AdMob: use a loaded video (the one for this place, or any loaded one)
   if (gm.ready && gm.rewardFor) {
-    gm.rewardFor = '';
+    gm.rewardFor = ''; readyChanged();
     const closed = waitDismiss();
     let earned = false;
     try { await AdMob.showRewardVideoAd(); earned = true; } catch (e) { earned = false; }
@@ -85,7 +96,7 @@ async function showVideo(kind) {
     preload(kind);
     return earned;
   }
-  if (gm.ready && !gm.rewardLoading) { gm.rewardLoading = unit; AdMob.prepareRewardVideoAd({ adId: unit }).catch(() => { gm.rewardLoading = ''; }); }
+  preload(kind);
   return false;
 }
 async function guarded(fn) {
@@ -119,7 +130,7 @@ export function freeCoinsLeft() {
   return ADS.freeCoinsPerDay - save.ads.coinsCount;
 }
 // coins for one shop video: grows with how far the player got (200 at the start, up to 600)
-export function adCoinAmount() { return Math.min(600, ADS.freeCoins + 3 * maxGlobalLevel()); }
+export function adCoinAmount() { return Math.min(100, ADS.freeCoins + Math.floor(maxGlobalLevel() / 3)); }
 export function useFreeCoins() { freeCoinsLeft(); save.ads.coinsCount++; persist(); }
 
 // Browser-only stand-in so every ad button can be tried on a computer.
