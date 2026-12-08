@@ -6,7 +6,7 @@ import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudi
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
 import { initAds } from './ads.js';
 import { countAppOpen } from './stats.js';
-import { initNet } from './net.js';
+import { initNet, isOnline, onNetChange } from './net.js';
 import { initCloud, syncNow, submitTour, weekId } from './cloud.js';
 import { initNotify } from './notify.js';
 import { dateSeed, todayStr } from './config.js';
@@ -389,8 +389,10 @@ function runOver() {
   if (S.endless) {
     const dist = Math.floor(S.distance), best = save.stats.endlessBest, isBest = dist > best;
     save.stats.bestCombo = Math.max(save.stats.bestCombo || 0, S.bestCombo); track('combo', S.bestCombo);
-    save.stats.endlessBest = Math.max(best, dist); track('endless', dist); xpGain(Math.floor(dist / 10));
-    save.coins += coinsEarned(); S.coinsF = 0; const rares = grantRares(); persist();
+    save.stats.endlessBest = Math.max(best, dist); track('endless', dist); if (isOnline()) xpGain(Math.floor(dist / 10));
+    if (!isOnline()) S.coinsF = 0; // offline: coins only for the first finish of a level
+    const runCoins = coinsEarned();
+    save.coins += runCoins; S.coinsF = 0; const rares = grantRares(); persist();
     let tourBest = null;
     if (S.tour) {
       if (!save.tour) save.tour = { week: 0, best: 0, claimed: 0 };
@@ -398,9 +400,10 @@ function runOver() {
       if (dist > save.tour.best) { save.tour.best = dist; submitTour(dist).catch(() => {}); }
       tourBest = save.tour.best; persist();
     }
-    UI.showGameOver({ endless: true, dist, best: save.stats.endlessBest, isBest, coins: coinsEarned(), continues: S.continues, rares, tour: S.tour, tourBest });
+    UI.showGameOver({ endless: true, dist, best: save.stats.endlessBest, isBest, coins: runCoins, offline: !isOnline(), continues: S.continues, rares, tour: S.tour, tourBest });
   } else {
     const key = `${S.worldId}:${S.lvl}`; FAILS[key] = (FAILS[key] || 0) + 1;
+    if (!isOnline()) S.coinsF = 0;
     save.coins += coinsEarned(); const c = coinsEarned(); S.coinsF = 0; persist();
     UI.showGameOver({ endless: false, coins: c, continues: S.continues });
   }
@@ -439,12 +442,19 @@ function completeLevel() {
   const replay = (prog(S.worldId).stars[S.lvl] || 0) > 0;
   const rawEarned = coinsEarned();
   if (replay) S.coinsF *= 0.5;
-  const earned = coinsEarned();
+  let earned = coinsEarned();
   const ratio = S.coinTotal ? rawEarned / (S.coinTotal * coinMult() * diffMods().coins) : 1;
   const stars = 1 + (ratio >= 0.5 ? 1 : 0) + (ratio >= 0.8 && S.lostLives === 0 ? 1 : 0);
   const fin = S.contents[0].finish, dx = fin ? ball.position.x - fin.position.x : 0;
   const lane = dx < -1.15 ? 0 : dx > 1.15 ? 2 : 1, gateMult = S.contents[0].gates[lane] || 1;
-  const bonus = Math.round((L.boss ? 120 : 20) * gateMult * (replay ? 0.5 : 1));
+  let bonus = Math.round((L.boss ? 120 : 20) * gateMult * (replay ? 0.5 : 1));
+  // Offline: each level pays coins only once (the first offline finish). Online play is not limited.
+  let offlineNoCoins = false;
+  if (!isOnline()) {
+    const k = `${S.worldId}:${S.lvl}`; save.offlinePaid = save.offlinePaid || {};
+    if (save.offlinePaid[k]) { S.coinsF = 0; bonus = 0; offlineNoCoins = true; } else save.offlinePaid[k] = 1;
+  }
+  earned = coinsEarned();
   const p = prog(S.worldId), prev = p.stars[S.lvl] || 0;
   p.stars[S.lvl] = Math.max(prev, stars);
   const time = Math.round(S.time * 10) / 10, oldBest = p.best[S.lvl], record = !oldBest || time < oldBest;
@@ -457,18 +467,21 @@ function completeLevel() {
   if (L.boss) { save.stats.bosses++; track('boss'); }
   track('combo', S.bestCombo);
   save.stats.bestCombo = Math.max(save.stats.bestCombo || 0, S.bestCombo);
-  xpGain(L.boss ? 80 : 25);
+  if (!offlineNoCoins) xpGain(L.boss ? 80 : 25); // (profile level-ups give coins)
   const rares = grantRares();
   // Finishing the last level of a world opens the next world for free
   let newWorld = null;
   if (S.lvl >= LEVELS_PER_WORLD) {
     const nw = WORLDS[worldIndex(S.worldId) + 1];
-    if (nw && !save.worlds.includes(nw.id)) { save.worlds.push(nw.id); newWorld = nw.id; }
+    if (nw && !save.worlds.includes(nw.id)) {
+      if (isOnline()) { save.worlds.push(nw.id); newWorld = nw.id; }
+      else save.pendingWorld = nw.id; // opens as soon as the phone is online again
+    }
   }
   persist();
   for (let i = 0; i < 4; i++) sparks.emit(new THREE.Vector3(ball.position.x + (i - 1.5), ball.position.y + 2, ball.position.z - 2), [0xffd23a, 0xff5a8a, 0x5ad1ff, 0x7ee37a][i], 25, 6, 1.2, 5, 1, 0.45);
   S.lastReward = earned + bonus;
-  UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares, newWorld });
+  UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares, newWorld, offlineNoCoins, worldWaiting: !newWorld && !!save.pendingWorld && S.lvl >= LEVELS_PER_WORLD });
 }
 
 function completeChallenge() {
@@ -1065,7 +1078,17 @@ const API = {
 // ?bg = website background: just the animated menu scene, cycling through worlds
 const BG_MODE = new URLSearchParams(location.search).has('bg');
 UI.init(API);
-if (!BG_MODE) { initNet(); initAds(); countAppOpen(); initCloud(); initNotify(); }
+if (!BG_MODE) {
+  initNet(); initAds(); countAppOpen(); initCloud(); initNotify();
+  // a world finished while offline opens when the internet comes back
+  const openPending = () => {
+    const id = save.pendingWorld; if (!id || !isOnline()) return;
+    save.pendingWorld = null;
+    if (!save.worlds.includes(id)) { save.worlds.push(id); persist(); UI.worldOpened && UI.worldOpened(id); }
+  };
+  onNetChange((on) => { if (on) openPending(); });
+  setTimeout(openPending, 3000);
+}
 applyGraphics();
 applyLook();
 if (BG_MODE) {

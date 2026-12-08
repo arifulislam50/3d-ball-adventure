@@ -310,7 +310,12 @@ export const MORE = {
 "कमाल!",
 "परफ़ेक्ट!",
 "वाह!"
-]
+],
+"noNetTitle": "इंटरनेट कनेक्शन नहीं है",
+"noNetText": "इसे इस्तेमाल करने के लिए इंटरनेट चालू करें।",
+"offlineCoinsDone": "इस लेवल के सिक्के आपको ऑफ़लाइन पहले ही मिल चुके हैं। फिर से सिक्के पाने के लिए ऑनलाइन खेलें।",
+"worldWaiting": "अगली दुनिया खोलने के लिए इंटरनेट चालू करें।",
+"offlineEndless": "ऑफ़लाइन अंतहीन में सिक्के नहीं। सिक्के पाने के लिए ऑनलाइन खेलें।"
 },
 "es": {
 "play": "JUGAR",
@@ -622,7 +627,12 @@ export const MORE = {
 "¡Increíble!",
 "¡Perfecto!",
 "¡Guau!"
-]
+],
+"noNetTitle": "Sin conexión a internet",
+"noNetText": "Conéctate a internet para usar esto.",
+"offlineCoinsDone": "Ya recibiste las monedas de este nivel sin conexión. Juega en línea para ganar monedas otra vez.",
+"worldWaiting": "Conéctate a internet para abrir el siguiente mundo.",
+"offlineEndless": "Sin conexión: no hay monedas en Infinito. Juega en línea para ganar monedas."
 },
 "pt": {
 "play": "JOGAR",
@@ -934,7 +944,12 @@ export const MORE = {
 "Demais!",
 "Perfeito!",
 "Uau!"
-]
+],
+"noNetTitle": "Sem conexão com a internet",
+"noNetText": "Conecte-se à internet para usar isto.",
+"offlineCoinsDone": "Você já ganhou as moedas desta fase offline. Jogue online para ganhar moedas de novo.",
+"worldWaiting": "Conecte-se à internet para abrir o próximo mundo.",
+"offlineEndless": "Offline: sem moedas no Infinito. Jogue online para ganhar moedas."
 },
 "id": {
 "play": "MAIN",
@@ -1246,7 +1261,12 @@ export const MORE = {
 "Luar biasa!",
 "Sempurna!",
 "Wow!"
-]
+],
+"noNetTitle": "Tidak ada koneksi internet",
+"noNetText": "Sambungkan ke internet untuk memakai ini.",
+"offlineCoinsDone": "Kamu sudah mendapat koin level ini secara offline. Main online untuk dapat koin lagi.",
+"worldWaiting": "Sambungkan ke internet untuk membuka dunia berikutnya.",
+"offlineEndless": "Offline: tidak ada koin di Tanpa Akhir. Main online untuk dapat koin."
 },
 "ar": {
 "play": "العب",
@@ -1558,7 +1578,12 @@ export const MORE = {
 "مذهل!",
 "مثالي!",
 "واو!"
-]
+],
+"noNetTitle": "لا يوجد اتصال بالإنترنت",
+"noNetText": "اتصل بالإنترنت لاستخدام هذا.",
+"offlineCoinsDone": "حصلت على عملات هذه المرحلة دون اتصال من قبل. العب متصلًا لتكسب العملات مجددًا.",
+"worldWaiting": "اتصل بالإنترنت لفتح العالم التالي.",
+"offlineEndless": "دون اتصال: لا عملات في وضع بلا نهاية. العب متصلًا لتكسب العملات."
 },
 "fr": {
 "play": "JOUER",
@@ -1870,7 +1895,12 @@ export const MORE = {
 "Incroyable !",
 "Parfait !",
 "Waouh !"
-]
+],
+"noNetTitle": "Pas de connexion internet",
+"noNetText": "Connecte-toi à internet pour utiliser ceci.",
+"offlineCoinsDone": "Tu as déjà reçu les pièces de ce niveau hors ligne. Joue en ligne pour gagner à nouveau des pièces.",
+"worldWaiting": "Connecte-toi à internet pour ouvrir le monde suivant.",
+"offlineEndless": "Hors ligne : pas de pièces en Infini. Joue en ligne pour gagner des pièces."
 },
 "tr": {
 "play": "OYNA",
@@ -2182,7 +2212,12 @@ export const MORE = {
 "Muhteşem!",
 "Mükemmel!",
 "Vay!"
-]
+],
+"noNetTitle": "İnternet bağlantısı yok",
+"noNetText": "Bunu kullanmak için internete bağlan.",
+"offlineCoinsDone": "Bu bölümün altınlarını çevrimdışı zaten aldın. Tekrar altın kazanmak için çevrimiçi oyna.",
+"worldWaiting": "Sonraki dünyayı açmak için internete bağlan.",
+"offlineEndless": "Çevrimdışı: Sonsuz modda altın yok. Altın kazanmak için çevrimiçi oyna."
 },
 "ru": {
 "play": "ИГРАТЬ",
@@ -2494,6 +2529,11 @@ export const MORE = {
 "Потрясающе!",
 "Идеально!",
 "Ух ты!"
-]
+],
+"noNetTitle": "Нет подключения к интернету",
+"noNetText": "Подключись к интернету, чтобы использовать это.",
+"offlineCoinsDone": "Ты уже получил монеты за этот уровень без интернета. Играй онлайн, чтобы снова получать монеты.",
+"worldWaiting": "Подключись к интернету, чтобы открыть следующий мир.",
+"offlineEndless": "Без интернета в Бесконечном нет монет. Играй онлайн, чтобы получать монеты."
 }
 };

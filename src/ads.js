@@ -1,6 +1,6 @@
-// Ads: Google AdMob first, Unity Ads as a backup when AdMob has no ad.
+// Ads: Google AdMob only.
 // On the phone both use native SDKs. In a desktop browser (development) a short demo overlay is shown instead.
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
 import { AdMob, AdmobConsentStatus, InterstitialAdPluginEvents, RewardAdPluginEvents } from '@capacitor-community/admob';
 import { ADS, ADMOB, todayStr } from './config.js';
 import { save, persist } from './storage.js';
@@ -8,9 +8,8 @@ import { maxGlobalLevel } from './catalog.js';
 import { suspendAudio, resumeAudio } from './audio.js';
 
 const native = Capacitor.isNativePlatform();
-const Unity = native ? registerPlugin('UnityAdsBridge') : null;
 
-const status = { admob: native ? 'starting…' : 'demo (browser)', unity: native ? 'starting…' : '-', last: '' };
+const status = { admob: native ? 'starting…' : 'demo (browser)', last: '' };
 const gm = { ready: false, inter: false, rewardFor: '', rewardLoading: '', interLoading: false, privacy: false };
 let dismissWaiter = null;
 
@@ -18,12 +17,6 @@ export function initAds() {
   if (!save.ads) save.ads = { levels: 0, runs: 0, coinsDay: '', coinsCount: 0 };
   if (!save.ads.spinDay) save.ads.spinDay = ''; if (!save.ads.giftDay) save.ads.giftDay = '';
   if (!native) return;
-  // Unity (backup)
-  if (ADS.gameId) {
-    Unity.addListener('adsReady', (r) => { status.unity = r.ok ? 'OK' : 'FAIL'; });
-    Unity.init({ gameId: ADS.gameId, testMode: ADS.testMode, placements: [ADS.interstitial, ADS.rewarded] }).catch(() => {});
-  }
-  // AdMob (first choice)
   startAdMob().catch((e) => { status.admob = 'FAIL ' + (e?.message || ''); });
 }
 
@@ -55,12 +48,11 @@ export function showPrivacyOptions() { if (native && gm.ready) AdMob.showPrivacy
 
 // Short text for the Settings screen, so we can see why a video is not showing
 export function adStatus() {
-  return `AdMob: ${status.admob}${gm.inter ? ' · full ✔' : ''}${gm.rewardFor ? ' · video ✔' : ''} · Unity: ${status.unity}${status.last ? ' · ' + status.last.slice(0, 60) : ''}`;
+  return `AdMob: ${status.admob}${gm.inter ? ' · full ✔' : ''}${gm.rewardFor ? ' · video ✔' : ''}${status.last ? ' · ' + status.last.slice(0, 60) : ''}`;
 }
 
 // Load ads only while on menus / result screens, never during a run, so the game stays smooth.
 // kind = which video will probably be needed next: 'continue' (game over) or 'coins' (shop & other coin rewards)
-let lastPreload = 0;
 export function preload(kind = 'coins') {
   if (!native) return;
   const unit = ADMOB[kind] || ADMOB.coins;
@@ -68,7 +60,6 @@ export function preload(kind = 'coins') {
     if (!gm.inter && !gm.interLoading) { gm.interLoading = true; AdMob.prepareInterstitial({ adId: ADMOB.interstitial }).catch(() => { gm.interLoading = false; }); }
     if (!gm.rewardFor && !gm.rewardLoading) { gm.rewardLoading = unit; AdMob.prepareRewardVideoAd({ adId: unit }).catch(() => { gm.rewardLoading = ''; }); }
   }
-  if (ADS.gameId && Date.now() - lastPreload > 5000) { lastPreload = Date.now(); Unity.preload({ placements: [ADS.interstitial, ADS.rewarded] }).catch(() => {}); }
 }
 
 const waitDismiss = () => new Promise((res) => { dismissWaiter = res; setTimeout(() => { if (dismissWaiter === res) { dismissWaiter = null; res(); } }, 120000); });
@@ -80,7 +71,6 @@ async function showFull() {
     const closed = waitDismiss();
     try { await AdMob.showInterstitial(); await closed; return true; } catch (e) { dismissWaiter = null; }
   }
-  if (ADS.gameId) { const r = await Unity.show({ placement: ADS.interstitial }).catch(() => null); return !!(r && r.shown); }
   return false;
 }
 async function showVideo(kind) {
@@ -96,8 +86,6 @@ async function showVideo(kind) {
     return earned;
   }
   if (gm.ready && !gm.rewardLoading) { gm.rewardLoading = unit; AdMob.prepareRewardVideoAd({ adId: unit }).catch(() => { gm.rewardLoading = ''; }); }
-  // Unity backup
-  if (ADS.gameId) { const r = await Unity.show({ placement: ADS.rewarded }).catch(() => null); return !!(r && r.completed); }
   return false;
 }
 async function guarded(fn) {

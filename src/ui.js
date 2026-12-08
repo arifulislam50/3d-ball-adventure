@@ -125,7 +125,9 @@ function buildLevels() {
 // ---------------- Shop ----------------
 let shopTab = 'balls';
 // Shop, gifts and the lucky spin need the internet
-function needNet() { if (isOnline()) return false; api.sfx.error(); message(t('needNet'), 2200); return true; }
+// Offline: online-only features show a "No internet connection" popup
+function needNet() { if (isOnline()) return false; api.sfx.error(); popup('📶', t('noNetTitle'), esc(t('noNetText'))); return true; }
+export function worldOpened(id) { const nw = worldById(id); if (nw) { api.sfx.gift(); popup(nw.icon, t('worldOpened'), tName(nw.name)); } }
 function buy(price, give, after) {
   if (needNet()) return false;
   if (save.coins < price) { api.sfx.error(); message(t('notEnough')); return false; }
@@ -340,7 +342,7 @@ function buildMissions() {
     r.innerHTML = `<div class="rt">${text}<small>${Math.min(prog, target)} / ${target}</small><div class="bar"><i style="width:${f * 100}%"></i></div></div>`;
     const b = document.createElement('button');
     if (claimed) { b.textContent = '✔'; b.className = 'done'; }
-    else if (prog >= target) { b.innerHTML = `${t('claim')} ${coinSpan(reward)}`; b.className = 'green'; click(b, onClaim); }
+    else if (prog >= target) { b.innerHTML = `${t('claim')} ${coinSpan(reward)}`; b.className = 'green'; click(b, () => { if (!needNet()) onClaim(); }); }
     else { b.innerHTML = coinSpan(reward); b.className = 'done'; }
     r.appendChild(b); list.appendChild(r);
   };
@@ -350,7 +352,7 @@ function buildMissions() {
     const r = document.createElement('div'); r.className = 'row';
     r.innerHTML = `<div class="ri">🎯</div><div class="rt">${esc(t('challenge'))}<small>${w.icon} ${esc(tName(w.name))} · ${esc(done ? t('challengeDone') : t('challengeSub', { n: api.CHALLENGE_COINS }))}</small></div>`;
     const b = document.createElement('button'); b.className = done ? 'done' : 'green'; b.textContent = done ? '✔ ▶' : '▶';
-    click(b, () => api.startChallenge()); r.appendChild(b); list.appendChild(r);
+    click(b, () => { if (!needNet()) api.startChallenge(); }); r.appendChild(b); list.appendChild(r);
   }
   if (mTab === 'daily') save.missions.list.forEach((m) => row(t('m_' + m.id, { n: m.target }), m.progress, m.target, m.reward, m.claimed, () => { m.claimed = true; rewardCoins(m.reward); }));
   else ACHIEVEMENTS.forEach((a) => row(t(a.key, { n: a.n }), a.stat(), a.n, a.reward, !!save.achievements[a.id], () => { save.achievements[a.id] = true; rewardCoins(a.reward); }));
@@ -599,6 +601,8 @@ export function showComplete(o) {
     else { ad.disabled = false; message(t('adNotReady') + ' — ' + Ads.adStatus(), 6000); }
   };
   skipInterstitial = false; levelAdPending = true;
+  if (o.offlineNoCoins) $('completeText').innerHTML += `<br>📶 ${esc(t('offlineCoinsDone'))}`;
+  if (o.worldWaiting) setTimeout(() => popup('📶', t('noNetTitle'), esc(t('worldWaiting'))), 1500);
   if (o.newWorld) { const nw = worldById(o.newWorld); setTimeout(() => popup(nw.icon, t('worldOpened'), tName(nw.name)), 1500); }
   $('nextBtn').classList.toggle('hidden', !!o.challenge);
   const gl = globalLevel(wi, o.lvl);
@@ -632,7 +636,7 @@ export function showGameOver(o) {
   $('goIcon').textContent = o.endless ? (o.isBest ? '🏅' : '♾️') : '💥';
   $('goTitle').textContent = o.endless ? t('runOver') : t('outOfLives');
   $('gameoverText').innerHTML = o.endless
-    ? `${t('distance', { n: o.dist })} ${o.isBest ? '· ' + t('newBest') : ''}<br>${t('bestDist', { n: o.best })} · +${o.coins} 🪙` + (o.tour ? `<br>📅 ${t('tourBest', { n: o.tourBest })}` : '')
+    ? `${t('distance', { n: o.dist })} ${o.isBest ? '· ' + t('newBest') : ''}<br>${t('bestDist', { n: o.best })} · +${o.coins} 🪙` + (o.offline ? `<br>📶 ${esc(t('offlineEndless'))}` : '') + (o.tour ? `<br>📅 ${t('tourBest', { n: o.tourBest })}` : '')
     : (o.coins ? t('keepCoins', { n: o.coins }) : t('dontGiveUp'));
   const tk = $('contTicket'), cc = $('contCoins'), sk = $('skipBtn');
   tk.classList.add('hidden'); cc.classList.add('hidden'); // continue is only by watching a video now
@@ -679,7 +683,7 @@ export function init(a) {
 
   click('playBtn', () => { const w = ownsWorld(save.lastWorld) ? save.lastWorld : 'meadow'; api.startLevel(w, prog(w).unlocked); });
   click('levelsBtn', () => { selWorld = ownsWorld(save.lastWorld) ? save.lastWorld : 'meadow'; buildLevels(); showPanel('levelsPanel'); });
-  click('shopBtn', () => { buildShop(); showPanel('shopPanel'); api.previewActive(true); markSeen(); });
+  click('shopBtn', () => { if (needNet()) return; buildShop(); showPanel('shopPanel'); api.previewActive(true); markSeen(); });
   click('profileBtn', () => { buildProfile(); showPanel('profilePanel'); });
   click('profShare', () => { const p = save.profile; doShareText(t('profileShare', { name: p.name || 'Player', lvl: p.level, title: t(TITLES.find((x) => x.id === p.title)?.key || 'ti_rookie'), lv: save.stats.levels, coins: save.stats.coins, run: save.stats.endlessBest })); });
   $('profName').addEventListener('change', () => { save.profile.name = $('profName').value.trim().slice(0, 16); persist(); if (Cloud.cloud.user && isOnline()) Cloud.push().catch(() => {}); });
