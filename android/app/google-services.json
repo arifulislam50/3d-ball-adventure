@@ -48,6 +48,42 @@
           ]
         }
       }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:158204349438:android:a38c3e90ba8f2232c58eaf",
+        "android_client_info": {
+          "package_name": "com.smartplaystudio.marblo"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "158204349438-e5pe83bvlone2kuk7tgl4q52bl15d0le.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBOqlW8W8D64F095ouZcypFW9NwtI3YZ8A"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "158204349438-e5pe83bvlone2kuk7tgl4q52bl15d0le.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "158204349438-o2srvcrlj32m591hch5u37mqu8moduob.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.studentTaskManager"
+              }
+            }
+          ]
+        }
+      }
     }
   ],
   "configuration_version": "1"

@@ -8,7 +8,7 @@ android {
     namespace = "com.arifulislam50.marblo"
     compileSdk = rootProject.ext.compileSdkVersion
     defaultConfig {
-        applicationId "com.arifulislam50.marblo"
+        applicationId "com.smartplaystudio.marblo"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNum

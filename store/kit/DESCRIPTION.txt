@@ -2,7 +2,7 @@
 Marblo: Island Roll 3D
 
 === PACKAGE NAME (some stores ask) ===
-com.arifulislam50.marblo
+com.smartplaystudio.marblo
 
 === SHORT DESCRIPTION (max 80 characters) ===
 Roll, jump & dodge across 25 colorful worlds. 150 levels + Endless mode!
