@@ -26,7 +26,7 @@ export async function initNotify(ask = false) {
     const now = new Date();
     const list = IDS.map((id, i) => {
       const at = new Date(now); at.setDate(now.getDate() + i + 1); at.setHours(19, 0, 0, 0);
-      return { id, title: GAME.name, body: t(texts[i]), schedule: { at, allowWhileIdle: true } };
+      return { id, title: GAME.name, body: t(texts[i]), schedule: { at, allowWhileIdle: true }, isExactNotification: false };  // no "Alarms & reminders" screen
     });
     await LocalNotifications.schedule({ notifications: list });
   } catch (e) { /* notifications not available */ }
