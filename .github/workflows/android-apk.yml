@@ -67,8 +67,9 @@ jobs:
             export CM_KEYSTORE_PASSWORD="$KEYSTORE_PASSWORD"
             export CM_KEY_ALIAS="${KEY_ALIAS:-marblo}"
             export CM_KEY_PASSWORD="$KEYSTORE_PASSWORD"
-            ./gradlew assembleRelease --no-daemon
+            ./gradlew assembleRelease bundleRelease --no-daemon
             cp app/build/outputs/apk/release/app-release.apk ../out/marblo.apk
+            cp app/build/outputs/bundle/release/app-release.aab ../out/marblo.aab
             echo "APK_KIND=release" >> "$GITHUB_ENV"
           else
             ./gradlew assembleDebug --no-daemon
@@ -80,7 +81,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: marblo-apk
-          path: out/marblo.apk
+          path: |
+            out/marblo.apk
+            out/marblo.aab
           if-no-files-found: error
           retention-days: 14
 
@@ -91,7 +94,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v1.0.${{ github.run_number }}"
-          gh release create "$TAG" out/marblo.apk \
+          FILES="out/marblo.apk"; [ -f out/marblo.aab ] && FILES="$FILES out/marblo.aab"
+          gh release create "$TAG" $FILES \
             --title "Marblo $TAG" \
-            --notes "Marblo: Island Roll — Android APK ($APK_KIND build). Download marblo.apk below and install it." \
+            --notes "Marblo: Island Roll — Android APK ($APK_KIND build). marblo.apk = install on a phone · marblo.aab = upload to Google Play Console." \
             --latest

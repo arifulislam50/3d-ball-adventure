@@ -6,8 +6,7 @@
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
-    "preview": "vite preview --host 0.0.0.0",
-    "site": "vite build && rm -rf docs/bg && cp -r dist docs/bg"
+    "preview": "vite preview --host 0.0.0.0"
   },
   "dependencies": {
     "@capacitor-community/admob": "^8.5.1",
