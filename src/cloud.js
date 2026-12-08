@@ -97,7 +97,8 @@ export const LOGIN_GIFT_COINS = LOGIN_GIFT;
 
 // ---------------- Online extras: leaderboard, weekly tournament, invite codes ----------------
 const playerName = () => (save.profile.name || cloud.user?.displayName || 'Player').slice(0, 16);
-const playerPhoto = () => save.profile.photo || cloud.user?.photoUrl || '';
+// Only the Google account photo is shown to other players. A photo picked from the gallery stays on this phone (own profile only).
+const playerPhoto = () => cloud.user?.photoUrl || '';
 const docs = (r) => (r?.snapshots || []).map((s) => ({ id: s.id, ...(s.data || {}) }));
 
 // World leaderboard: best endless run
@@ -114,6 +115,15 @@ export async function getBoard() {
   await publishBoard().catch(() => {});
   const r = await FirebaseFirestore.getCollection({ reference: 'marblo_board', queryConstraints: [{ type: 'orderBy', fieldPath: 'endless', directionStr: 'desc' }, { type: 'limit', limit: 50 }] });
   return docs(r);
+}
+
+// Report a player from the leaderboard / tournament (name or photo). Stored for the developer to review.
+export async function reportPlayer(p) {
+  if (!cloud.user || !isOnline()) return false;
+  try {
+    await FirebaseFirestore.setDocument({ reference: `marblo_reports/${cloud.user.uid}_${p.id}`, data: { target: p.id, name: String(p.name || '').slice(0, 40), photo: String(p.photo || '').slice(0, 300), by: cloud.user.uid, time: Date.now() } });
+    return true;
+  } catch (e) { return false; }
 }
 
 // Weekly tournament: one collection per week, best distance in that week's world

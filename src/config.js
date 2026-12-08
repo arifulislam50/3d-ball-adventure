@@ -2,13 +2,14 @@
 export const GAME = {
   name: 'Marblo',
   subtitle: 'Island Roll',
-  version: '3.6.0',
+  version: '3.6.1',
   appId: 'com.smartplaystudio.marblo',
   privacyUrl: 'https://arifulislam50.github.io/3d-ball-adventure/privacy-policy.html',
   storeUrl: '',  // Play Store link goes here once the game is published (empty = no link in shares)
   // where the ⭐ rating button goes: change to the Play Store page once the game is published there
   rateUrl: 'https://play.google.com/store/apps/details?id=com.smartplaystudio.marblo',
-  contactUrl: 'https://github.com/arifulislam50/3d-ball-adventure/issues',
+  supportEmail: 'mmdarifulislam781@gmail.com',
+  contactUrl: 'mailto:mmdarifulislam781@gmail.com?subject=Marblo',
 };
 
 export const LEVELS_PER_WORLD = 6; // level 6 of every world is a BOSS level

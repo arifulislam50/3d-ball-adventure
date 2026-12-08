@@ -479,10 +479,30 @@ function usePhoto(file) {
   img.onerror = () => { URL.revokeObjectURL(url); message(t('photoFail')); };
   img.src = url;
 }
+// Leaderboard rows. Other players: only Google profile photos (https) are shown, and each row has a report button.
+// Reported players are hidden on this phone at once.
+const blocked = () => (save.blocked = save.blocked || {});
 function lbRows(list, val) {
   const me = Cloud.cloud.user?.uid;
+  list = list.filter((d) => d.id === me || !blocked()[d.id]);
   if (!list.length) return `<p>${esc(t('lbEmpty'))}</p>`;
-  return `<div class="lb-list">${list.map((d, i) => `<div class="lb-row${d.id === me ? ' me' : ''}"><i>${['🥇', '🥈', '🥉'][i] || i + 1}</i>${d.photo ? `<img src="${esc(d.photo)}" referrerpolicy="no-referrer">` : '<div class="ph">🟠</div>'}<span>${esc(d.name || 'Player')}${d.id === me ? ` (${esc(t('lbYou'))})` : ''}</span><b>${val(d)}</b></div>`).join('')}</div>`;
+  const pic = (d) => {
+    const ok = d.id === me ? (save.profile.photo || d.photo) : (/^https:\/\//.test(d.photo || '') ? d.photo : '');
+    return ok ? `<img src="${esc(ok)}" referrerpolicy="no-referrer">` : '<div class="ph">🟠</div>';
+  };
+  return `<div class="lb-list">${list.map((d, i) => `<div class="lb-row${d.id === me ? ' me' : ''}"><i>${['🥇', '🥈', '🥉'][i] || i + 1}</i>${pic(d)}<span>${esc(d.name || 'Player')}${d.id === me ? ` (${esc(t('lbYou'))})` : ''}</span><b>${val(d)}</b>${d.id === me ? '' : `<button class="lb-rep" data-rep="${esc(d.id)}" aria-label="${esc(t('reportTitle'))}">⚠️</button>`}</div>`).join('')}</div>`;
+}
+function bindReports(list, reopen) {
+  $('popupText').querySelectorAll('[data-rep]').forEach((b) => b.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const p = list.find((d) => d.id === b.dataset.rep); if (!p) return;
+    popup('⚠️', t('reportTitle'), esc(t('reportText', { n: p.name || 'Player' })), async () => {
+      blocked()[p.id] = 1; persist();
+      const sent = await Cloud.reportPlayer(p);
+      if (!sent) openUrl(`mailto:${GAME.supportEmail}?subject=${encodeURIComponent('Marblo report')}&body=${encodeURIComponent(`Player: ${p.name || ''}\nID: ${p.id}`)}`);
+      message(t('reportDone'), 2500); reopen();
+    }, { ok: t('reportOk'), alt: t('back'), onAlt: reopen });
+  }));
 }
 async function openBoard(kind) {
   if (needNet()) return;
@@ -492,6 +512,7 @@ async function openBoard(kind) {
   try {
     const list = kind === 'tour' ? await Cloud.getTour() : await Cloud.getBoard();
     $('popupText').innerHTML = lbRows(list, (d) => `${kind === 'tour' ? d.best || 0 : d.endless || 0} m`);
+    bindReports(list, () => openBoard(kind));
   } catch (e) { $('popupText').textContent = t('lbFail'); }
 }
 // tournament prize + friend invite coins, checked when online and signed in
