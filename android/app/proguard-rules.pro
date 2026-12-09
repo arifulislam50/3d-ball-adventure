@@ -37,3 +37,12 @@
 -keep class com.google.android.libraries.identity.googleid.** { *; }
 # optional sign-in providers the game does not use
 -dontwarn com.facebook.**
+# Keep the full Google / Firebase sign-in stack (classes are created by name at runtime)
+-keep class androidx.credentials.** { *; }
+-keep class com.google.android.gms.auth.** { *; }
+-keep class com.google.android.gms.common.** { *; }
+-keep class com.google.firebase.auth.** { *; }
+-keep class com.google.firebase.firestore.** { *; }
+-keep class com.google.firebase.components.** { *; }
+-keep class * implements com.google.firebase.components.ComponentRegistrar { *; }
+-keep class com.google.android.libraries.identity.googleid.** { *; }

@@ -439,9 +439,9 @@ async function signInFlow(after) {
     if (r === 'restored') { popup('☁️', t('cloudRestored'), '', () => location.reload()); }
     else if (r === 'gift') { api.sfx.gift(); popup('🎁', t('loginGift', { n: Cloud.LOGIN_GIFT_COINS }), t('cloudOn')); updateWallets(); }
     else if (r) message('☁️ ' + t('cloudOn'), 2200);
-    else message(t('signInFail'), 2500);
+    else message(t('signInFail') + (Cloud.cloud.user ? '' : ' (no user)'), 6000);
     if (r) onlineRewards();
-  } catch (e) { message(t('signInFail'), 2500); }
+  } catch (e) { message(t('signInFail') + ' (' + String(e?.code || e?.message || e || '?').slice(0, 90) + ')', 8000); }
   after && after();
 }
 function buildAccount() {
