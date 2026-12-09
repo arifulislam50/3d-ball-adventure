@@ -63,7 +63,7 @@ export async function signIn() {
   if (!cloudAvailable || cloud.busy) return null;
   cloud.busy = true; changed();
   try {
-    const r = await FirebaseAuthentication.signInWithGoogle();
+    const r = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
     cloud.user = r.user || null; changed();
     if (cloud.user && !save.profile.name) { save.profile.name = (cloud.user.displayName || '').trim().slice(0, 16); persist(); }
     if (cloud.user) registerCode().catch(() => {});
@@ -86,7 +86,7 @@ export async function deleteAccount() {
   for (const r of [`marblo_board/${uid}`, `marblo_codes/${code}`, `marblo_week_${weekId()}/${uid}`]) await FirebaseFirestore.deleteDocument({ reference: r }).catch(() => {});
   try { await FirebaseAuthentication.deleteUser(); }
   catch (e) { // needs a fresh sign-in, then try again
-    await FirebaseAuthentication.signInWithGoogle();
+    await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
     await FirebaseAuthentication.deleteUser();
   }
   cloud.user = null; changed();
