@@ -32,6 +32,8 @@ body.big .secondary-btn, body.big .setting, body.big .hud-pill { font-size: 19px
 #powers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .power { color: #fff; font-weight: 800; font-size: 13px; padding: 5px 10px; border-radius: 99px; background: rgba(10, 25, 60, .6); }
 #message { position: absolute; top: 34%; left: 50%; transform: translateX(-50%); background: rgba(255, 255, 255, .94); color: #23315f; font-weight: 900; padding: 12px 22px; border-radius: 16px; font-size: 20px; z-index: 6; width: max-content; max-width: 88vw; white-space: normal; text-align: center; overflow-wrap: anywhere; animation: pop .25s ease-out; pointer-events: none; }
+#message.float { background: transparent; color: #fff; padding: 4px 10px; font-size: 24px; text-shadow: 0 2px 6px rgba(0, 0, 0, .45), 0 0 2px rgba(0, 0, 0, .5); animation-name: floatUp; animation-timing-function: ease-out; animation-fill-mode: forwards; }
+@keyframes floatUp { 0% { transform: translate(-50%, 16px) scale(.85); opacity: 0; } 15% { transform: translate(-50%, 0) scale(1); opacity: .85; } 70% { opacity: .8; } 100% { transform: translate(-50%, -42px) scale(1); opacity: 0; } }
 @keyframes pop { from { transform: translateX(-50%) scale(.6); opacity: 0; } to { transform: translateX(-50%) scale(1); opacity: 1; } }
 #fps { position: absolute; right: 8px; bottom: calc(var(--sb) + 4px); z-index: 60; color: #fff; font: 700 12px monospace; background: rgba(0, 0, 0, .45); padding: 2px 6px; border-radius: 6px; pointer-events: none; }
 

@@ -32,7 +32,10 @@ const click = (el, fn) => (typeof el === 'string' ? $(el) : el).addEventListener
 let msgTimer = null;
 export function message(text, ms = 1300) {
   const m = $('message'); m.textContent = text; m.classList.remove('hidden');
+  const inGame = !current && !$('hud').classList.contains('hidden'); // during play: floating text, no box
+  m.classList.toggle('float', inGame);
   m.style.animation = 'none'; void m.offsetWidth; m.style.animation = '';
+  m.style.animationDuration = inGame ? ms + 'ms' : '';
   clearTimeout(msgTimer); msgTimer = setTimeout(() => m.classList.add('hidden'), ms);
 }
 export function hudStart(o) {
