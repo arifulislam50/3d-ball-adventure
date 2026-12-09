@@ -58,6 +58,22 @@
       },
       "oauth_client": [
         {
+          "client_id": "158204349438-bn8oub6ejkl1me45agcsgo418h6l76eu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.smartplaystudio.marblo",
+            "certificate_hash": "8c0edd307e46563e1e2175b5edc354e0ca00c03d"
+          }
+        },
+        {
+          "client_id": "158204349438-v9f4h0v5546e9rjvkh3oujj0ep5du313.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.smartplaystudio.marblo",
+            "certificate_hash": "9f12040fa744f7a738377e46d4238164821c7afe"
+          }
+        },
+        {
           "client_id": "158204349438-e5pe83bvlone2kuk7tgl4q52bl15d0le.apps.googleusercontent.com",
           "client_type": 3
         }
