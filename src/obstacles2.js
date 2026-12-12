@@ -126,7 +126,7 @@ export function genPiece(g, id) {
     case 'lift': { for (let i = 0; i < 2; i++) { g.z -= 0.4; const p = g.add(5, { w: 3.8, type: 'lift', look: id }); p.phase = i * 0.8; p.amp = 0.3; coins(p, 2); } s = road(8); put(s, 'mark', id); break; }
     case 'steps': case 'pillars': { const dir = id === 'steps' ? 1 : -1; for (let i = 0; i < 4; i++) { const p = g.add(4, { w: 3.8, look: id }); coins(p, 1); g.y += dir * 0.4; } s = road(8); put(s, 'mark', id); break; }
     case 'waves': { for (let i = 0; i < 6; i++) { const p = g.add(4, { w: W, dy: (i % 2 ? -1 : 1) * 0.7, look: id }); coins(p, 1); } s = road(6); put(s, 'mark', id); break; }
-    case 'spiral': { for (let i = 0; i < 5; i++) { const p = g.add(5, { w: 4.2, dy: 0.5, dx: (i % 2 ? -1 : 1) * 1.6, look: id }); coins(p, 1); } s = road(8); put(s, 'mark', id); break; }
+    case 'spiral': { for (let i = 0; i < 4; i++) { const p = g.add(5, { w: 4.2, dy: 0.5, dx: (i % 2 ? -1 : 1) * 1.6, look: id }); coins(p, 1); } s = road(8); put(s, 'mark', id); break; }
     case 'downhill': { const a = g.add(12, { w: W, dy: -3, look: id }); coins(a, 3); const gp = 3 + d * 1.5; g.coinArc(gp); g.z -= gp; s = road(10); coins(s, 3); put(s, 'mark', id); break; }
     case 'stones': case 'floes': { for (let i = 0; i < 5; i++) { const p = g.add(2.6, { w: 1.9, type: id === 'floes' ? 'moving' : 'normal', amp: 0.6, freq: 1.2, look: id }); p.cx0 += lane(3.6) * 0.5; p.cx1 = p.cx0; p.phase = i; coins(p, 1); g.z -= 0.9; } s = road(8); put(s, 'mark', id); break; }
     case 'rope': s = road(16, { w: 2.2, type: 'moving', amp: 0.35, freq: 1.4, look: id }); coins(s, 5); put(s, 'mark', id); break;

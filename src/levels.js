@@ -183,8 +183,9 @@ export class TrackGen {
       const total = pool.reduce((a, id) => a + wsum(id), 0);
       let k = this.r() * total, id = pool[0];
       for (const p of pool) { k -= wsum(p); if (k <= 0) { id = p; break; } }
-      // a gentle bend now and then: more and sharper bends as the levels go up
-      if (this.r() < 0.08 + this.d * 0.45) { const w = this.width(), dx = (this.r() < 0.5 ? -1 : 1) * (0.8 + this.d * 2.6 + this.r()); this.coinLine(this.add(9 + this.r() * 5, { w, dx }), 3, 0); }
+      // an M-shaped wiggle now and then (out and straight back), more often as the levels go up.
+      // The road always comes back to the middle, so it never drifts to one side of the screen.
+      if (this.r() < 0.08 + this.d * 0.4) { const w = this.width(), dx = (this.r() < 0.5 ? -1 : 1) * Math.min(2.6, 0.9 + this.d * 1.4 + this.r() * 0.4), L = 9 + this.r() * 4; this.coinLine(this.add(L, { w, dx }), 3, 0); this.coinLine(this.add(L, { w, dx: -dx }), 3, 0); }
       // before a hard one, sometimes a helping power-up
       if (isHard(id) && this.r() < 0.3) { const s = this.add(8, { w: 4.5 }); this.power(s, lerp(s.z0, s.z1, 0.5)); this.sincePower = 0; }
       if (id.startsWith('o:')) all[OLD_IDS.indexOf(id)].fn(); else genPiece(this, id);
