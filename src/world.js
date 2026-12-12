@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { segAt } from './levels.js';
 import { SPRITE, roundSprite, emojiTexture } from './effects.js';
+import { buildObstacle, zoneLook, palette } from './obstacles2.js';
 
 export const THEMES = {
   meadow: { skyTop: 0x3fa9ff, skyBottom: 0xdaf2ff, fog: 0xc4e8ff, fogFar: 150, hemi: [0xeaf8ff, 0x4f7a45, 1.9], sun: 2.3,
@@ -109,7 +110,7 @@ export const THEMES = {
     top: 0x8ad86a, side: 0x8a4a3a, bridge: 0xff5a5a, water: 0x5ab0e8, island: 0x8ad86a, clouds: true, birds: true, below: 'water', kit: 'fair', edge: 0xffd23a },
 };
 
-// ---- Night versions (levels 301-600): same scenery under a dark sky with stars. Worlds that are already dark get new colours. ----
+// ---- Night versions (levels 301-600): same scenery under a dark sky with stars. Worlds that are already dark get new colors. ----
 const mixC = (a, b, t) => { const A = new THREE.Color(a), B = new THREE.Color(b); return A.lerp(B, t).getHex(); };
 const hueC = (a, dh) => { const c = new THREE.Color(a), h = {}; c.getHSL(h); return c.setHSL((h.h + dh + 1) % 1, h.s, h.l).getHex(); };
 for (const id of Object.keys(THEMES)) {
@@ -478,7 +479,7 @@ function kitItem(b, kit, x, ty, z, r, side) {
       if (r < 0.45) { tower(0x2a1a3a, 10 + r * 24); b.add(G.box, glowM([0xff3ad8, 0xffd23a, 0x3affe8][Math.floor(r * 30) % 3], 1.1), V(x + side * (5 + r * 8), -9 + 10 + r * 24 + 1.2, z), E(), V(3.4, 1.4, 0.4)); }
       else if (r < 0.7) { b.add(G.cyl, cm(0x3a3a4a), V(x, ty + 1, z), E(), V(0.06, 2, 0.06)); b.add(G.box, glowM([0xff3ad8, 0x3affe8, 0xffd23a, 0xff5a3a][Math.floor(r * 40) % 4], 1.2), V(x, ty + 2.1, z), E(0, r * 2, 0), V(1.1, 0.55, 0.1)); }
       else if (r < 0.85) palm(2.2);
-      else { b.add(G.box, cm(0xffffff, { roughness: 0.3 }), V(x, ty + 0.35, z), E(0, r * 4, 0), V(0.6, 0.6, 0.6)); for (let k = 0; k < 3; k++) b.add(G.sph, cm(0xd4142a), V(x - 0.15 + k * 0.15, ty + 0.66, z - 0.15 + k * 0.15), E(), V(0.06, 0.03, 0.06)); }
+      else { b.add(G.box, cm(0x3a5aff), V(x, ty + 0.9, z), E(0, side * 0.4, 0), V(0.9, 1.8, 0.7)); b.add(G.box, glowM(0x3affe8, 1.2), V(x, ty + 1.3, z + 0.36), E(0, side * 0.4, 0), V(0.6, 0.45, 0.05)); }
       break;
     case 'hawaii':
       if (r < 0.45) palm(2.4);
@@ -621,6 +622,55 @@ function kitItem(b, kit, x, ty, z, r, side) {
   }
 }
 
+// ---- American touches: small US props on some of the islands (barns, school buses, hydrants, flamingos ...) ----
+const US_PROPS = {
+  meadow: ['barn', 'fence', 'mailbox'], desert: ['redrock', 'redrock', 'mailbox'], village: ['haybale', 'pumpkin', 'barn'], ice: ['pine', 'skilift'],
+  beach: ['lifeguard', 'surfboard'], candy: ['donut', 'icecream'], sundarbans: ['flamingo', 'airboat'], ocean: ['dolphin', 'turtle'],
+  autumn: ['leafpile', 'pumpkin', 'mailbox'], pirate: ['chest'], cherry: ['bench', 'fountain'], jungle: ['jeep', 'tent'],
+  halloween: ['jack', 'jack'], festive: ['snowman', 'lights'], sky: ['balloon'], arctic: ['igloo', 'sled'], moon: ['flag', 'rover'],
+  suburb: ['hoop', 'mailbox'], downtown: ['hydrant', 'taxi'], bigcity: ['hydrant', 'taxi'], countryside: ['watertower', 'barn'], farm: ['watertower', 'haybale'],
+  route66: ['diner'], studio: ['bus'], boardwalk: ['lifeguard'], lakeside: ['bench'], fairground: ['balloon'], mountaintown: ['bus', 'hydrant'],
+};
+function usProp(b, kind, x, ty, z, r, side) {
+  const A = (g, c, px, py, pz, sx, sy, sz, ex = 0, ey = 0, ez = 0) => b.add(G[g], c, V(x + px, ty + py, z + pz), E(ex, ey, ez), V(sx, sy, sz));
+  const red = cm(0xc8302a), white = cm(0xf4f4f0), dark = cm(0x2a2a2a), yel = cm(0xffc21a), wood = cm(0x8a5a2a);
+  switch (kind) {
+    case 'barn': A('box', red, 0, 0.5, 0, 1.2, 1, 1); A('pyr', cm(0x4a2a1a), 0, 1.25, 0, 1.05, 0.55, 1.05, 0, Math.PI / 4); A('box', white, 0, 0.35, 0.51, 0.5, 0.6, 0.02); break;
+    case 'fence': for (let k = 0; k < 4; k++) A('box', white, (k - 1.5) * 0.4, 0.3, 0, 0.07, 0.6, 0.07); A('box', white, 0, 0.45, 0, 1.3, 0.06, 0.04); A('box', white, 0, 0.22, 0, 1.3, 0.06, 0.04); break;
+    case 'mailbox': A('box', wood, 0, 0.45, 0, 0.08, 0.9, 0.08); A('box', cm(0x2a4a9a), 0, 0.95, 0, 0.3, 0.25, 0.45); A('box', red, 0.17, 1.05, 0.05, 0.03, 0.2, 0.06); break;
+    case 'redrock': A('box', cm(0xb8562a, { roughness: 1 }), 0, 0.8, 0, 0.7, 1.6 + r, 0.6, 0, r * 3); A('box', cm(0xc8683a, { roughness: 1 }), 0, 1.7 + r, 0, 0.9, 0.3, 0.8, 0, r * 3); break;
+    case 'haybale': A('cyl', cm(0xe8c45a), 0, 0.3, 0, 0.35, 0.7, 0.35, 0, 0, Math.PI / 2); A('cyl', cm(0xe8c45a), 0.5, 0.3, 0.3, 0.3, 0.6, 0.3, 0, 0, Math.PI / 2); break;
+    case 'pumpkin': case 'jack': A('sph', cm(0xff7a1a), 0, 0.3, 0, 0.42, 0.32, 0.42); A('cyl', cm(0x3a7a2a), 0, 0.65, 0, 0.05, 0.15, 0.05); if (kind === 'jack') { A('sph', glowM(0xffd23a, 1.4), -0.13, 0.36, 0.38, 0.07, 0.07, 0.03); A('sph', glowM(0xffd23a, 1.4), 0.13, 0.36, 0.38, 0.07, 0.07, 0.03); } break;
+    case 'pine': A('cyl', wood, 0, 0.3, 0, 0.12, 0.6, 0.12); A('cone', cm(0x2a6a3a), 0, 1.3, 0, 0.7, 1.6, 0.7); A('cone', white, 0, 2.0, 0, 0.35, 0.4, 0.35); break;
+    case 'skilift': A('box', cm(0x5a5a6a), 0, 1.2, 0, 0.12, 2.4, 0.12); A('box', cm(0x5a5a6a), 0, 2.4, 0, 1.6, 0.06, 0.06); A('box', red, 0.5, 1.9, 0, 0.4, 0.3, 0.3); break;
+    case 'lifeguard': for (const dx of [-0.3, 0.3]) A('box', white, dx, 0.6, 0, 0.07, 1.2, 0.07); A('box', red, 0, 1.4, 0, 0.8, 0.5, 0.7); A('pyr', white, 0, 1.85, 0, 0.6, 0.3, 0.6, 0, Math.PI / 4); break;
+    case 'surfboard': A('sph', cm([0xff5a8a, 0x3ad8ff, 0xffd23a][Math.floor(r * 9) % 3]), 0, 0.8, 0, 0.2, 0.8, 0.06, 0, 0, 0.2); break;
+    case 'donut': A('torus', cm(0xff8fc8), 0, 0.45, 0, 0.45, 0.45, 0.45, Math.PI / 2.4); break;
+    case 'icecream': A('cone', cm(0xd8a060), 0, 0.35, 0, 0.22, 0.7, 0.22, Math.PI); A('sph', cm(0xffc8e0), 0, 0.85, 0, 0.3, 0.3, 0.3); break;
+    case 'flamingo': A('sph', cm(0xff7ab8), 0, 0.85, 0, 0.3, 0.22, 0.2); A('cyl', cm(0xff7ab8), 0.2, 1.15, 0, 0.04, 0.5, 0.04, 0, 0, -0.3); A('sph', cm(0xff7ab8), 0.3, 1.4, 0, 0.09, 0.08, 0.08); A('cyl', cm(0xff5a8a), 0, 0.35, 0, 0.025, 0.7, 0.025); break;
+    case 'airboat': A('box', cm(0x3a6a3a), 0, 0.15, 0, 0.7, 0.2, 1.3); A('torus', dark, 0, 0.6, -0.5, 0.35, 0.35, 0.35); break;
+    case 'dolphin': A('sph', cm(0x7a9ab8), 0, 0.7, 0, 0.25, 0.22, 0.7, 0.5); A('cone', cm(0x7a9ab8), 0, 0.95, 0, 0.08, 0.25, 0.12); break;
+    case 'turtle': A('half', cm(0x3a8a4a), 0, 0.1, 0, 0.4, 0.3, 0.5); A('sph', cm(0x8ab86a), 0, 0.15, 0.5, 0.12, 0.1, 0.14); break;
+    case 'chest': A('box', wood, 0, 0.25, 0, 0.7, 0.45, 0.45); A('box', yel, 0, 0.3, 0, 0.72, 0.08, 0.47); break;
+    case 'bench': A('box', wood, 0, 0.35, 0, 1.1, 0.06, 0.35); A('box', wood, 0, 0.6, -0.16, 1.1, 0.3, 0.05); for (const dx of [-0.45, 0.45]) A('box', dark, dx, 0.17, 0, 0.06, 0.35, 0.3); break;
+    case 'fountain': A('disc', cm(0xb8b8c0), 0, 0.15, 0, 0.7, 0.3, 0.7); A('disc', cm(0x5ab8ff), 0, 0.32, 0, 0.55, 0.05, 0.55); A('cyl', cm(0xb8b8c0), 0, 0.6, 0, 0.08, 0.8, 0.08); A('sph', cm(0x8ad8ff), 0, 1.05, 0, 0.18, 0.18, 0.18); break;
+    case 'jeep': A('box', cm(0x5a7a3a), 0, 0.35, 0, 0.7, 0.35, 1.1); A('box', dark, 0, 0.65, 0.15, 0.68, 0.06, 0.5); for (const dx of [-0.35, 0.35]) for (const dz of [-0.35, 0.35]) A('cyl', dark, dx, 0.18, dz, 0.18, 0.12, 0.18, 0, 0, Math.PI / 2); break;
+    case 'tent': A('pyr', cm(0xff8a2a), 0, 0.5, 0, 0.8, 1, 0.8, 0, Math.PI / 4); break;
+    case 'snowman': A('sph', white, 0, 0.35, 0, 0.38, 0.36, 0.38); A('sph', white, 0, 0.85, 0, 0.27, 0.26, 0.27); A('sph', white, 0, 1.2, 0, 0.18, 0.18, 0.18); A('cone', cm(0xff7a1a), 0, 1.2, 0.2, 0.04, 0.16, 0.04, Math.PI / 2); A('cyl', dark, 0, 1.42, 0, 0.16, 0.18, 0.16); break;
+    case 'lights': A('box', cm(0xe8d8c0), 0, 0.4, 0, 1.1, 0.8, 0.9); A('pyr', red, 0, 1.05, 0, 0.95, 0.6, 0.95, 0, Math.PI / 4); for (let k = 0; k < 5; k++) A('sph', glowM([0xff3a3a, 0x3aff6a, 0xffd23a, 0x3a8aff][k % 4], 1.4), -0.5 + k * 0.25, 0.82, 0.47, 0.05, 0.05, 0.05); break;
+    case 'balloon': A('sph', cm([0xff5a3a, 0x3a8aff, 0xffd23a][Math.floor(r * 9) % 3]), 0, 2.6 + r, 0, 0.8, 0.95, 0.8); A('box', wood, 0, 1.5 + r, 0, 0.3, 0.25, 0.3); break;
+    case 'igloo': A('half', white, 0, 0, 0, 0.8, 0.7, 0.8); A('box', cm(0x3a4a6a), 0, 0.2, 0.75, 0.3, 0.35, 0.1); break;
+    case 'sled': A('box', red, 0, 0.25, 0, 0.5, 0.15, 0.9); A('box', dark, 0, 0.12, 0, 0.55, 0.04, 1); break;
+    case 'flag': A('cyl', cm(0xd8d8d8), 0, 0.9, 0, 0.03, 1.8, 0.03); for (let k = 0; k < 5; k++) A('box', k % 2 ? white : red, 0.38, 1.62 - k * 0.07, 0, 0.7, 0.07, 0.02); A('box', cm(0x2a3a8a), 0.2, 1.55, 0.01, 0.32, 0.22, 0.02); break;
+    case 'rover': A('box', cm(0xd8d8d8), 0, 0.4, 0, 0.6, 0.15, 0.9); for (const dx of [-0.35, 0.35]) for (const dz of [-0.35, 0.35]) A('sph', dark, dx, 0.2, dz, 0.15, 0.15, 0.15); A('disc', cm(0xd8d8d8), 0, 0.85, -0.2, 0.25, 0.04, 0.25, 0.5); break;
+    case 'hoop': A('cyl', cm(0x5a5a6a), 0, 1.1, 0, 0.05, 2.2, 0.05); A('box', white, 0, 2.2, 0.08, 0.7, 0.45, 0.04); A('torus', cm(0xff7a1a), 0, 2.0, 0.28, 0.2, 0.2, 0.2, Math.PI / 2); break;
+    case 'hydrant': A('cyl', red, 0, 0.3, 0, 0.14, 0.6, 0.14); A('sph', red, 0, 0.62, 0, 0.14, 0.1, 0.14); A('cyl', red, 0, 0.4, 0, 0.06, 0.38, 0.06, 0, 0, Math.PI / 2); break;
+    case 'taxi': A('box', yel, 0, 0.3, 0, 0.55, 0.3, 1.1, 0, 0.3); A('box', yel, 0, 0.55, -0.05, 0.5, 0.25, 0.6, 0, 0.3); A('box', dark, 0, 0.75, -0.05, 0.2, 0.08, 0.1, 0, 0.3); break;
+    case 'bus': A('box', yel, 0, 0.45, 0, 0.6, 0.6, 1.6, 0, 0.2); A('box', dark, 0, 0.6, 0, 0.62, 0.15, 1.5, 0, 0.2); break;
+    case 'watertower': for (const dx of [-0.3, 0.3]) for (const dz of [-0.3, 0.3]) A('box', cm(0x8a8a90), dx, 0.8, dz, 0.06, 1.6, 0.06); A('cyl', cm(0xd8d8e0), 0, 1.9, 0, 0.55, 0.7, 0.55); A('cone', cm(0xb8b8c0), 0, 2.45, 0, 0.6, 0.4, 0.6); break;
+    case 'diner': A('box', cm(0xd8d8e0, { metalness: 0.6, roughness: 0.3 }), 0, 0.45, 0, 1.5, 0.9, 0.8); A('box', red, 0, 0.75, 0.41, 1.5, 0.1, 0.02); A('box', glowM(0xff3ad8, 1.3), 0, 1.15, 0, 0.8, 0.25, 0.05); break;
+  }
+}
 function decoItem(batch, M, themeId, p) {
   const { x, y, z, r } = p;
   themeId = baseOf(themeId);
@@ -628,7 +678,8 @@ function decoItem(batch, M, themeId, p) {
   if (kit) {
     if (kit !== 'moon' && kit !== 'sky') { batch.add(G.cyl, M.island, V(x, y, z), E(), V(1.6, 0.35, 1.6)); batch.add(G.cone, M.dirt, V(x, y - 1.1, z), E(Math.PI, 0, 0), V(1.55, 1.9, 1.55)); }
     else if (kit === 'moon') batch.add(G.dodec, M.island, V(x, y - 0.4, z), E(r, r * 2, 0), V(1.5, 0.7, 1.4));
-    kitItem(batch, kit, x, y + 0.17, z, r, p.side);
+    const up = US_PROPS[themeId], r2 = (r * 7.13) % 1;
+    if (up && r2 < 0.28) usProp(batch, up[Math.floor(r2 * 97) % up.length], x, y + 0.17, z, r, p.side); else kitItem(batch, kit, x, y + 0.17, z, r, p.side);
     return;
   }
   if (themeId === 'city') { const h = 6 + r * 22, w = 2.5 + r * 2.5; batch.add(G.box, M.building, V(x + p.side * (4 + r * 8), -9 + h / 2 + y, z), E(), V(w, h, w)); return; }
@@ -636,6 +687,7 @@ function decoItem(batch, M, themeId, p) {
   batch.add(G.cyl, M.island, V(x, y, z), E(), V(1.6, 0.35, 1.6));
   batch.add(G.cone, M.dirt, V(x, y - 1.1, z), E(Math.PI, 0, 0), V(1.55, 1.9, 1.55));
   const ty = y + 0.17;
+  { const up = US_PROPS[themeId], r2 = (r * 7.13) % 1; if (up && r2 < 0.28) { usProp(batch, up[Math.floor(r2 * 97) % up.length], x, ty, z, r, p.side); return; } }
   switch (themeId) {
     case 'meadow':
       if (r < 0.55) { batch.add(G.cyl, M.trunk, V(x, ty + 0.65, z), E(), V(0.18, 1.3, 0.18)); batch.add(G.ico, r < 0.3 ? M.leafA : M.leafB, V(x, ty + 1.75, z), E(), V(0.95, 0.95, 0.95)); }
@@ -687,6 +739,7 @@ export function buildTrack(parent, data, themeId, quality) {
   const shadows = quality === 'high';
   const root = new THREE.Group(); parent.add(root);
   const anim = [], disposables = [];
+  const omats = new Map(), omat = (hex, o = {}) => { const k = hex + JSON.stringify(o); let m = omats.get(k); if (!m) { m = mat(hex, o); omats.set(k, m); disposables.push(m); } return m; }; // shared materials for the new obstacles
 
   // ---- Platforms ----
   const TH = 1.2, segMeshes = [];
@@ -708,6 +761,9 @@ export function buildTrack(parent, data, themeId, quality) {
       eg.computeVertexNormals(); mesh.add(new THREE.Mesh(eg, M.edge)); disposables.push(eg);
     }
     s.mesh = mesh; segMeshes.push(s);
+    if (s.type === 'fake') { mesh.material = mesh.material.map((m) => { const c = m.clone(); c.transparent = true; c.opacity = 0.7; disposables.push(c); return c; }); s.solid = false; }
+    if (s.type === 'vanish') { mesh.material = mesh.material.map((m) => { const c = m.clone(); c.transparent = true; disposables.push(c); return c; }); }
+    if (s.look) zoneLook(s, { root, mat: omat, emoji: emojiTexture, sprite: SPRITE, disposables });
     // markers for the new zones: mirrored steering, conveyor belts, slippery ice
     const marker = (emoji, n, move, size = 0.8, y = 0.7) => { for (let k = 0; k < n; k++) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture(emoji, 64), transparent: true, opacity: 0.9, depthWrite: false }));
@@ -729,6 +785,9 @@ export function buildTrack(parent, data, themeId, quality) {
   anim.push((dt, t) => {
     for (const s of segMeshes) {
       if (s.type === 'moving') { const v = Math.sin(t * s.freq + s.phase) * s.amp; s.delta = v - (s.offset || 0); s.offset = v; s.mesh.position.x = v; }
+      else if (s.type === 'vanish') { const k = (((t + s.phase) % s.period) + s.period) % s.period / s.period; s.solid = k < 0.62; const op = k < 0.5 ? 1 : k < 0.62 ? 1 - (k - 0.5) / 0.12 * 0.85 : k > 0.9 ? 0.15 + (k - 0.9) * 8.5 : 0.15; s.mesh.material.forEach((m) => { m.opacity = op; }); }
+      else if (s.type === 'lift') { s.oy = Math.sin(t * 1.4 + s.phase) * s.amp; s.mesh.position.y = s.oy; }
+      else if (s.type === 'sink') { if (s.triggered) { s.oy = Math.max(-1.4, (s.oy || 0) - dt * 0.9); } else s.oy = 0; s.mesh.position.y = s.oy; s.solid = s.oy > -1.2; }
       else if (s.type === 'crumble') {
         if (s.fallen) { s.fallV = (s.fallV || 0) + 25 * dt; s.mesh.position.y -= s.fallV * dt; s.mesh.visible = s.mesh.position.y > -20; }
         else if (s.triggered) s.mesh.position.x = Math.sin(t * 60) * 0.05;
@@ -779,7 +838,12 @@ export function buildTrack(parent, data, themeId, quality) {
   // ---- Pads ----
   const pads = data.pads.map((p) => {
     let mesh;
-    if (p.type === 'jump') {
+    if (p.type === 'jump' && p.look) {
+      mesh = new THREE.Group();
+      if (p.look === 'mushroom') { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 0.5, 10), mat(0xf3e6c8)); st.position.y = 0.25; const cap = new THREE.Mesh(new THREE.SphereGeometry(0.85, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2), mat(0xe84a4a)); cap.position.y = 0.45; cap.scale.y = 0.6; mesh.add(st, cap); disposables.push(st.geometry, st.material, cap.geometry, cap.material); }
+      else if (p.look === 'trampoline') { const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.08, 20), mat(0x3a8aff)); tr.position.y = 0.3; const rim = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.07, 6, 20), mat(0xffd23a)); rim.rotation.x = Math.PI / 2; rim.position.y = 0.32; mesh.add(tr, rim); disposables.push(tr.geometry, tr.material, rim.geometry, rim.material); }
+      else { const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.4, 10, 1, true), mat(0x8a93a6, { metalness: 0.7, wireframe: true })); coil.position.y = 0.2; const top = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.1, 16), mat(0xff5a5a)); top.position.y = 0.45; mesh.add(coil, top); disposables.push(coil.geometry, coil.material, top.geometry, top.material); }
+    } else if (p.type === 'jump') {
       mesh = new THREE.Group();
       const base = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.85, 0.16, 20), mat(0x2a8a3a)); base.position.y = 0.08;
       const top = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 20), mat(0x7eff6a, { emissive: 0x3aff3a, emissiveIntensity: 0.7 })); top.position.y = 0.18;
@@ -800,7 +864,8 @@ export function buildTrack(parent, data, themeId, quality) {
   });
 
   // ---- Obstacles ----
-  const red = mat(0xff5a5a, { roughness: 0.5 }), white = mat(0xffffff), metal = mat(0x8a93a6, { metalness: 0.7, roughness: 0.35 }), dark = mat(0x3a3f4f), stone = mat(0x8c7b6b, { roughness: 1 });
+  const PL = palette(data.g || 1, 0), night = !!T.night, ne = (h) => (night ? { emissive: h, emissiveIntensity: 0.22 } : {});
+  const red = mat(PL[0], { roughness: 0.5, ...ne(PL[0]) }), white = mat(PL[1], ne(PL[1])), metal = mat(PL[2], { metalness: 0.7, roughness: 0.35 }), dark = mat(0x3a3f4f), stone = mat(0x8c7b6b, { roughness: 1 });
   const laserMat = new THREE.MeshBasicMaterial({ color: 0xff2a3a, transparent: true, opacity: 0.9 });
   disposables.push(red, white, metal, dark, stone, laserMat);
   const obstacles = data.obstacles.map((o) => {
@@ -852,7 +917,7 @@ export function buildTrack(parent, data, themeId, quality) {
     } else if (o.type === 'wall') {
       ob.mesh = new THREE.Group();
       const holeW = 1.6, left = o.hole - holeW / 2 + o.w / 2, right = o.w / 2 - (o.hole + holeW / 2);
-      const wm = mat(0xc8584a, { roughness: 0.9 }), cap = mat(0xffffff);
+      const wm = mat({ boxwall: 0xb5651d, cactus: 0x3a9a3a, maze: 0x4a8fd9 }[o.style] || PL[0], { roughness: 0.9 }), cap = mat(o.style === 'cactus' ? 0x2a7a2a : PL[1]);
       if (left > 0.05) { const l = new THREE.Mesh(new THREE.BoxGeometry(left, 1.4, 0.4), wm); l.position.set(-o.w / 2 + left / 2, 0.7, 0); ob.mesh.add(l); }
       if (right > 0.05) { const r2 = new THREE.Mesh(new THREE.BoxGeometry(right, 1.4, 0.4), wm); r2.position.set(o.w / 2 - right / 2, 0.7, 0); ob.mesh.add(r2); }
       const top = new THREE.Mesh(new THREE.BoxGeometry(o.w, 0.3, 0.44), cap); top.position.y = 2.1; ob.mesh.add(top);
@@ -893,6 +958,7 @@ export function buildTrack(parent, data, themeId, quality) {
       const sign = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture('🌀', 64), depthWrite: false })); sign.scale.set(0.7, 0.7, 1); sign.position.y = 1.6; ob.mesh.add(sign); disposables.push(sign.material);
       anim.push((dt, t) => { ob.mesh.children[0].rotation.z = t * 2; ob.exit.children[0].rotation.z = -t * 2; ob.mesh.children[1].material.opacity = 0.35 + Math.sin(t * 5) * 0.15; });
     }
+    else if (o.type === 'nx') buildObstacle(ob, { mat: omat, emoji: emojiTexture, night, g: data.g || 1, disposables, anim, shadows });
     ob.mesh.traverse((m) => { if (m.isMesh) m.castShadow = shadows; });
     root.add(ob.mesh);
     return ob;

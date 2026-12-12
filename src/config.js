@@ -16,35 +16,35 @@ export const LEVELS_PER_WORLD = 6; // a new world (scenery) every 6 levels; diff
 
 // 50 worlds by day (levels 1-300), then the same 50 worlds at night in a shuffled order (levels 301-600).
 const DAY = [
-  ['meadow', '🌿', 'Green Meadow', 'সবুজ মাঠ'], ['desert', '🏜️', 'Sunset Desert', 'মরুভূমি'], ['village', '🌾', 'Bangla Village', 'বাংলার গ্রাম'],
-  ['ice', '❄️', 'Frozen Peaks', 'বরফের পাহাড়'], ['beach', '🏖️', "Cox's Bazar Beach", 'কক্সবাজার সৈকত'], ['city', '🌃', 'Neon City', 'নিয়ন শহর'],
-  ['candy', '🍬', 'Candy Land', 'ক্যান্ডি ল্যান্ড'], ['sundarbans', '🐅', 'Sundarbans', 'সুন্দরবন'], ['ocean', '🌊', 'Under the Sea', 'সমুদ্রের নিচে'],
-  ['autumn', '🍁', 'Autumn Hills', 'শরতের পাহাড়'], ['volcano', '🌋', 'Volcano', 'আগ্নেয়গিরি'], ['pirate', '🏴‍☠️', 'Pirate Island', 'জলদস্যুর দ্বীপ'],
-  ['cherry', '🌸', 'Cherry Garden', 'চেরি বাগান'], ['jungle', '🌴', 'Deep Jungle', 'গভীর জঙ্গল'], ['forest', '🍄', 'Magic Forest', 'জাদুর বন'],
-  ['dino', '🦖', 'Dino Valley', 'ডাইনোসর উপত্যকা'], ['halloween', '🎃', 'Spooky Night', 'ভূতুড়ে রাত'], ['crystal', '💎', 'Crystal Caves', 'ক্রিস্টাল গুহা'],
-  ['festive', '🎄', 'Winter Festival', 'শীতের উৎসব'], ['sky', '☁️', 'Sky Kingdom', 'মেঘের রাজ্য'], ['factory', '🤖', 'Robot Factory', 'রোবট কারখানা'],
-  ['arctic', '🌌', 'Aurora Arctic', 'মেরুজ্যোতি'], ['rainbow', '🌈', 'Rainbow Land', 'রংধনুর দেশ'], ['moon', '🌕', 'Moon Base', 'চাঁদের ঘাঁটি'],
-  ['space', '🚀', 'Outer Space', 'মহাকাশ'],
-  ['canyon', '🏞️', 'Grand Canyon', 'গ্র্যান্ড ক্যানিয়ন'], ['wildwest', '🤠', 'Wild West', 'ওয়াইল্ড ওয়েস্ট'], ['bigcity', '🗽', 'Big City Lights', 'বড় শহরের আলো'],
-  ['vegas', '🎰', 'Casino Strip', 'ঝলমলে রাস্তা'], ['hawaii', '🌺', 'Hawaii', 'হাওয়াই'], ['route66', '🛣️', 'Route 66', 'রুট ৬৬'],
-  ['yellowstone', '🦬', 'Yellowstone', 'ইয়েলোস্টোন'], ['studio', '🎬', 'Movie Studio', 'সিনেমার স্টুডিও'], ['rocket', '🛰️', 'Rocket Launch', 'রকেট উৎক্ষেপণ'],
-  ['goldenbay', '🌉', 'Golden Bay', 'গোল্ডেন বে'], ['countryside', '🚜', 'Countryside', 'গ্রামের মাঠ'], ['suburb', '🏡', 'Sunny Suburb', 'রোদেলা পাড়া'],
-  ['farm', '🌽', 'Corn Farm', 'ভুট্টার খামার'], ['flowervalley', '🌷', 'Flower Valley', 'ফুলের উপত্যকা'], ['lakeside', '🛶', 'Lakeside', 'লেকের ধার'],
-  ['boardwalk', '🎡', 'Beach Boardwalk', 'সৈকতের বোর্ডওয়াক'], ['mountaintown', '🏔️', 'Mountain Town', 'পাহাড়ি শহর'], ['orchard', '🍎', 'Apple Orchard', 'আপেল বাগান'],
-  ['bayou', '🐊', 'Bayou Swamp', 'বেয়ু জলাভূমি'], ['redwood', '🌲', 'Redwood Forest', 'রেডউড বন'], ['snowcabin', '🛷', 'Snowy Cabins', 'বরফের কেবিন'],
-  ['downtown', '🏙️', 'Downtown', 'শহরের কেন্দ্র'], ['harbor', '⚓', 'Fishing Harbor', 'মাছ ধরার বন্দর'], ['prairie', '🐎', 'Prairie', 'তৃণভূমি'],
-  ['fairground', '🎠', 'County Fair', 'গ্রামের মেলা'],
+  ['meadow', '🌿', 'Green Meadow'], ['desert', '🏜️', 'Arizona Desert'], ['village', '🌾', 'Harvest Village'],
+  ['ice', '❄️', 'Rocky Mountains'], ['beach', '🏖️', 'Sunshine Beach'], ['city', '🌃', 'Neon Boulevard'],
+  ['candy', '🍬', 'Sweet Kingdom'], ['sundarbans', '🦩', 'Everglades'], ['ocean', '🌊', 'Coral Reef'],
+  ['autumn', '🍁', 'Fall Foliage'], ['volcano', '🌋', 'Volcano Island'], ['pirate', '🏴‍☠️', 'Pirate Cove'],
+  ['cherry', '🌸', 'Cherry Blossom Park'], ['jungle', '🌴', 'Jungle Safari'], ['forest', '🍄', 'Enchanted Forest'],
+  ['dino', '🦖', 'Dino Valley'], ['halloween', '🎃', 'Halloween Night'], ['crystal', '💎', 'Crystal Caverns'],
+  ['festive', '🎄', 'Holiday Village'], ['sky', '☁️', 'Cloud Kingdom'], ['factory', '🤖', 'Robot Lab'],
+  ['arctic', '🌌', 'Alaska Lights'], ['rainbow', '🌈', 'Rainbow Land'], ['moon', '🌕', 'Moon Base'],
+  ['space', '🚀', 'Outer Space'],
+  ['canyon', '🏞️', 'Grand Canyon'], ['wildwest', '🤠', 'Wild West'], ['bigcity', '🗽', 'Big City Lights'],
+  ['vegas', '🕹️', 'Neon Arcade'], ['hawaii', '🌺', 'Hawaii'], ['route66', '🛣️', 'Route 66'],
+  ['yellowstone', '🦬', 'Yellowstone'], ['studio', '🎬', 'Movie Studio'], ['rocket', '🛰️', 'Rocket Launch'],
+  ['goldenbay', '🌉', 'Golden Bay'], ['countryside', '🚜', 'Countryside'], ['suburb', '🏡', 'Sunny Suburb'],
+  ['farm', '🌽', 'Corn Farm'], ['flowervalley', '🌷', 'Flower Valley'], ['lakeside', '🛶', 'Lakeside'],
+  ['boardwalk', '🎡', 'Beach Boardwalk'], ['mountaintown', '🏔️', 'Mountain Town'], ['orchard', '🍎', 'Apple Orchard'],
+  ['bayou', '🐊', 'Bayou Swamp'], ['redwood', '🌲', 'Redwood Forest'], ['snowcabin', '🛷', 'Snowy Cabins'],
+  ['downtown', '🏙️', 'Downtown'], ['harbor', '⚓', 'Fishing Harbor'], ['prairie', '🐎', 'Prairie'],
+  ['fairground', '🎠', 'County Fair'],
 ];
 // Night order: shuffled, and every world's night version comes at least 150 levels after its day version.
 // Play order of all 100 worlds (50 by day, 50 at night), mixed so players can't see a pattern.
 // n >= 0: DAY[n] by day, n < 0: DAY[-n-1] at night. Day and night of the same world are always
 // at least 12 worlds (72 levels) apart; never more than 3 days or 2 nights in a row.
 // The first 25 worlds keep their old order among themselves (older saves stay in step).
-const ORDER = [0,1,-11,2,3,-19,-42,42,27,-20,4,5,-41,6,-2,7,8,-32,9,10,-36,11,12,13,-25,-31,14,-40,-9,15,16,37,-35,-18,45,-5,-47,41,-1,-26,48,35,-24,36,-34,-27,44,-12,17,-16,-7,18,19,-29,-39,47,29,20,-15,39,32,-6,21,22,23,-13,24,-28,25,-49,-45,49,-14,-46,26,-21,40,-30,-37,34,-17,-33,38,-4,43,28,-23,-50,33,-3,-22,31,-43,-38,30,-48,-44,46,-10,-8];
+const ORDER = [0,1,-11,2,3,25,-42,42,27,-20,4,5,-41,6,-2,7,8,-32,9,10,-36,11,12,13,-25,-31,14,-40,-9,15,16,37,-35,-18,45,-5,-47,41,-1,-26,48,35,-24,36,-34,-27,44,-12,17,-16,-7,18,19,-29,-39,47,29,20,-15,39,32,-6,21,22,23,-13,24,-28,-19,-49,-45,49,-14,-46,26,-21,40,-30,-37,34,-17,-33,38,-4,43,28,-23,-50,33,-3,-22,31,-43,-38,30,-48,-44,46,-10,-8];
 const worldPrice = (i) => (i < 2 ? 0 : i < 20 ? Math.round((3000 + Math.pow(i, 1.35) * 900) / 100) * 100 : Math.round((3000 + Math.pow(i, 1.35) * 900) / 1000) * 1000);
 export const WORLDS = ORDER.map((k) => {
-  const [id, icon, en, bn] = DAY[k >= 0 ? k : -k - 1];
-  return k >= 0 ? { id, base: id, icon, name: { en, bn } } : { id: id + '_n', base: id, night: true, icon, name: { en: en + ' · Night', bn: bn + ' · রাত' } };
+  const [id, icon, en] = DAY[k >= 0 ? k : -k - 1];
+  return k >= 0 ? { id, base: id, icon, name: { en } } : { id: id + '_n', base: id, night: true, icon, name: { en: en + ' · Night' } };
 }).map((w, i) => ({ ...w, price: worldPrice(i) }));
 export const baseWorld = (id) => (id && id.endsWith('_n') ? id.slice(0, -2) : id);
 export const worldIndex = (id) => Math.max(0, WORLDS.findIndex((w) => w.id === id));

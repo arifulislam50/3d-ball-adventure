@@ -40,24 +40,25 @@ export function track(event, amount = 1) {
 }
 
 // 60 achievements built from tiers
-const tiers = (id, key, stat, ns, rewards) => ns.map((n, i) => ({ id: `${id}${i}`, key, n, stat, reward: [30, 45, 60, 75, 90, 100][i] }));  // achievements pay 30-100
+// achievements pay 30-100; the big goals added for the 600-level game pay more (ids stay in order so old saves keep their claims)
+const tiers = (id, key, stat, ns, rewards, big = []) => [...ns, ...big].map((n, i) => ({ id: `${id}${i}`, key, n, stat, reward: i < ns.length ? [30, 45, 60, 75, 90, 100][i] : [250, 500, 1000][Math.min(2, i - ns.length + (big.length === 1 ? 1 : 0))] }));
 const S = () => save.stats;
 export const ACHIEVEMENTS = [
-  ...tiers('coins', 'a_coins', () => S().coins, [500, 2500, 10000, 25000, 60000, 150000], [100, 250, 500, 900, 1500, 3000]),
-  ...tiers('levels', 'a_levels', () => S().levels, [10, 30, 60, 100, 150], [100, 250, 500, 900, 2000]),
-  ...tiers('stars', 'a_stars', () => S().threeStars, [10, 30, 60, 100, 150], [150, 300, 600, 1000, 2500]),
-  ...tiers('boss', 'a_bosses', () => S().bosses, [1, 5, 10, 18, 25], [150, 400, 800, 1500, 3000]),
-  ...tiers('endless', 'a_endless', () => S().endlessBest, [500, 1500, 3000, 6000, 10000], [100, 300, 600, 1200, 2500]),
+  ...tiers('coins', 'a_coins', () => S().coins, [500, 2500, 10000, 25000, 60000, 150000], [100, 250, 500, 900, 1500, 3000], [400000, 1000000]),
+  ...tiers('levels', 'a_levels', () => S().levels, [10, 30, 60, 100, 150], [100, 250, 500, 900, 2000], [300, 450, 600]),
+  ...tiers('stars', 'a_stars', () => S().threeStars, [10, 30, 60, 100, 150], [150, 300, 600, 1000, 2500], [300, 500]),
+  ...tiers('boss', 'a_bosses', () => S().bosses, [1, 5, 10, 18, 25], [150, 400, 800, 1500, 3000], [50, 75, 100]),
+  ...tiers('endless', 'a_endless', () => S().endlessBest, [500, 1500, 3000, 6000, 10000], [100, 300, 600, 1200, 2500], [20000]),
   ...tiers('jumps', 'a_jumps', () => S().jumps, [300, 1500, 5000, 15000], [100, 300, 700, 1500]),
-  ...tiers('worlds', 'a_worlds', () => save.worlds.length, [4, 8, 14, 20, 25], [200, 500, 1000, 2000, 5000]),
-  ...tiers('balls', 'a_balls', () => save.owned.ball.length, [5, 15, 30, 45, 60], [100, 300, 700, 1500, 4000]),
-  ...tiers('trails', 'a_trails', () => save.owned.trail.length, [3, 10, 25], [100, 400, 1500]),
-  ...tiers('pets', 'a_pets', () => save.owned.pet.length, [1, 5, 12], [150, 500, 2000]),
+  ...tiers('worlds', 'a_worlds', () => save.worlds.length, [4, 8, 14, 20, 25], [200, 500, 1000, 2000, 5000], [50, 75, 100]),
+  ...tiers('balls', 'a_balls', () => save.owned.ball.length, [5, 15, 30, 45, 60], [100, 300, 700, 1500, 4000], [100, 150]),
+  ...tiers('trails', 'a_trails', () => save.owned.trail.length, [3, 10, 25], [100, 400, 1500], [50, 70]),
+  ...tiers('pets', 'a_pets', () => save.owned.pet.length, [1, 5, 12], [150, 500, 2000], [20, 30]),
   ...tiers('streak', 'a_streak', () => save.daily.best, [3, 7, 14, 30], [100, 250, 600, 1500]),
   ...tiers('perfect', 'a_nodeath', () => S().nodeath, [5, 20, 50, 100], [150, 400, 900, 2000]),
-  ...tiers('chests', 'a_chests', () => S().chests || 0, [1, 10, 40, 100], [100, 300, 800, 2000]),
+  ...tiers('chests', 'a_chests', () => S().chests || 0, [1, 10, 40, 100], [100, 300, 800, 2000], [250]),
   ...tiers('combo', 'a_combo', () => S().bestCombo || 0, [10, 25, 50], [100, 300, 800]),
-  ...tiers('plevel', 'a_plevel', () => save.profile.level, [5, 10, 20, 35, 50], [200, 400, 800, 1500, 3000]),
+  ...tiers('plevel', 'a_plevel', () => save.profile.level, [5, 10, 20, 35, 50], [200, 400, 800, 1500, 3000], [75, 100]),
   ...tiers('power', 'a_power', () => S().powerups, [25, 100, 300], [100, 300, 800]),
 ];
 

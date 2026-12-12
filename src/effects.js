@@ -103,7 +103,7 @@ export class Trail {
       case 'toxic': return c.setRGB(0.5 - f * 0.4, 1, 0.1);
       case 'sunset': return c.setRGB(1, 0.55 - f * 0.3, 0.3 + f * 0.4);
       case 'candy': return (Math.floor(i / 3) % 2) ? c.setRGB(1, 1, 1) : c.setRGB(1, 0.3, 0.6);
-      case 'bd': return (i % 6 < 2) ? c.setRGB(0.95, 0.15, 0.25) : c.setRGB(0, 0.65, 0.32);
+      case 'bd': { const k = i % 9; return k < 3 ? c.setRGB(0.9, 0.12, 0.2) : k < 6 ? c.setRGB(1, 1, 1) : c.setRGB(0.12, 0.3, 0.85); }
       case 'galaxy': return c.setHSL(0.72 + Math.sin(t * 2 + f * 5) * 0.08, 0.9, 0.55);
       case 'aurora': return c.setHSL(0.42 + Math.sin(t * 1.5 + f * 4) * 0.14, 1, 0.6);
       case 'lava': return c.setRGB(1, 0.85 - f * 0.6, 0.25 - f * 0.25);

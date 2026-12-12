@@ -5,42 +5,40 @@ Marblo: Island Roll 2027
 com.smartplaystudio.marblo
 
 === SHORT DESCRIPTION (max 80) ===
-2027 Edition! Roll, jump & dodge through 50 3D worlds. 600 levels + Endless!
+2027 Edition! Roll, jump & dodge 150 obstacles in 600 levels across 50 worlds!
 
 === FULL DESCRIPTION ===
-Welcome to the 2027 Edition! Roll into a bright 3D adventure! Guide your ball across floating islands, deserts, candy land, under the sea, volcanoes and outer space. The ball rolls on its own. Just drag to steer and tap to jump!
+Welcome to the 2027 Edition! Roll a shiny ball across floating islands, from the Grand Canyon and Route 66 to Big City Lights, Hawaii, Dino Valley and Outer Space. The ball rolls on its own. Just drag to steer and tap to jump!
 
-★ SIMPLE ONE-FINGER CONTROLS
-Drag left or right to steer, tap to jump. A classic joystick is also available in Settings.
+★ EASY ONE-FINGER CONTROLS
+Drag left or right to steer, tap to jump. Prefer a joystick? Turn it on in Settings.
 
 ★ 600 LEVELS IN 50 WORLDS, BY DAY AND BY NIGHT
-Grand Canyon, Wild West, Big City Lights, Casino Strip, Hawaii, Route 66, Yellowstone, Movie Studio, Rocket Launch, Golden Bay, Candy Land, Under the Sea, Volcano, Pirate Island, Moon Base, Outer Space and many more. A new world every 6 levels, and every level is a little harder than the last. Every world comes by day and at night!
+Grand Canyon, Wild West, Big City Lights, Neon Arcade, Hawaii, Route 66, Yellowstone, Movie Studio, Rocket Launch, Golden Bay, Sweet Kingdom, Coral Reef, Volcano Island, Pirate Cove, Halloween Night, Moon Base and many more. Every world comes by day and at night, and every level is a little faster, longer and trickier than the last.
+
+★ 150 KINDS OF OBSTACLES
+Swinging axes, wrecking balls, rolling barrels, falling crates, laser gates, crushers, slamming doors, spinning blades, crabs, robots, dragons and lots more. A brand-new obstacle shows up every few levels, and they keep coming back in new colors.
 
 ★ ENDLESS MODE
-How far can you roll? The track never ends and gets faster and harder.
+How far can you roll? The track never ends and keeps getting faster.
 
-★ OBSTACLES TO DODGE
-Saws, sweepers, crushers, cannons, walls, lasers, hammers, boulders, crumbling tiles, wind and more.
-
-★ 10 POWER-UPS
-Speed, Shield, Magnet, Double Jump, Slow-mo, Ghost, x2 Coins, Super Star, Fly and Coin Rain. Coin combos, hidden treasure chests and bonus gates!
+★ 11 POWER-UPS
+Speed, Shield, Magnet, Double Jump, Slow-mo, Ghost, 2x Coins, Super Star, Balloon, Coin Rain and Giant Ball. Plus coin combos, hidden treasure chests and bonus gates!
 
 ★ HUGE SHOP
 150 balls (23 legendary), 70 glowing trails, 80 style items (hats, glasses, wings, capes) and 30 cute pets.
 
 ★ DAILY FUN
-Daily gift, lucky spin, mystery boxes, daily missions, 69 achievements and your own player profile.
+Daily gift, lucky spin, mystery boxes, daily missions, a daily challenge, 92 achievements and your own player profile.
 
-★ COMPETE WITH FRIENDS
-World leaderboard, weekly tournament and daily challenge. Sign in with Google to save your progress in the cloud.
+★ PLAY WITH FRIENDS
+World leaderboard, weekly tournament and friend invites. Sign in with Google to save your progress online.
 
 ★ PLAY OFFLINE
-No internet? No problem. All levels can be played offline.
+No Wi-Fi? No problem. Replay the levels you've already unlocked anytime.
 
 ★ FREE TO PLAY
-Free game supported by ads. Watch optional videos for 100 extra coins or to continue a run.
-
-Made with ❤️ in Bangladesh 🇧🇩
+Free game supported by ads. Watch optional videos for bonus coins or to keep your run going.
 
 === CATEGORY ===
 Game → Arcade
@@ -72,4 +70,4 @@ No
 === GRAPHICS ===
 App icon: icon-512.png (512x512)
 Feature graphic: feature-graphic-1024x500.png (1024x500)
-Phone screenshots: screenshots-new/1-menu.png … 7-shop.png (1080x1920)
+Phone screenshots: screenshots/1-menu.png … 6-neon-arcade.png (1080x1920)

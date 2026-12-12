@@ -215,6 +215,12 @@ body.offline .ad-btn { display: none !important; }
 .gbtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b9c3d6; }
 .gbtn svg { width: 24px; height: 24px; flex: none; }
 .gbtn small { display: block; font-size: 11px; font-weight: 800; color: #1a8f3a; }
+.gbtn { position: relative; } .gbtn svg { width: 30px; height: 30px; }
+.gbadge { position: absolute; top: -12px; right: -8px; display: flex; align-items: center; gap: 4px; background: #fff7d6; color: #8a5a00; border: 2px solid #ffd23a; border-radius: 99px; padding: 2px 9px 2px 3px; font: 900 13px inherit; font-family: inherit; font-style: normal; animation: gbob 1.8s ease-in-out infinite; }
+.gbadge .coin-ico { width: 18px; height: 18px; }
+@keyframes gbob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+.gnote { font-size: 12px; font-weight: 700; opacity: .9; margin-top: 8px; text-align: center; }
+#shopGrid .item { cursor: pointer; }
 .acct-line { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 13px; background: rgba(255, 255, 255, .13); border-radius: 14px; padding: 8px 10px; width: 100%; }
 .acct-line svg { width: 18px; height: 18px; flex: none; background: #fff; border-radius: 50%; padding: 2px; }
 .acct-line span { flex: 1; text-align: left; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -1,6 +1,9 @@
 // Procedural but deterministic track generator. The same level always looks
 // the same; Endless mode keeps asking the generator for more track.
 import { WORLDS, LEVELS_PER_WORLD, difficulty, baseWorld } from './config.js';
+import { genPiece, levelMix, isHard } from './obstacles2.js';
+// ids of the original pieces, in the order pieces() lists them
+const OLD_IDS = ['o:basic', 'o:bridge', 'o:gap', 'o:zigzag', 'o:jumppad', 'o:ramp', 'o:laser', 'o:hammer', 'o:crumble', 'o:moving', 'o:boulder', 'o:saw', 'o:sweeper', 'o:wall', 'o:popspikes', 'o:crusher', 'o:cannon', 'o:ice', 'o:belt', 'o:reverse', 'o:portal', 'o:wind'];
 
 function rng(seed) {
   return () => {
@@ -22,7 +25,7 @@ const POWERS = (d) => ['speed', 'shield', 'magnet', 'x2', 'coinrain', ...(d >= 0
 export class TrackGen {
   constructor(seed, theme, d, boss = false) {
     this.r = rng(seed); theme = baseWorld(theme); this.theme = theme; this.d = d; this.boss = boss; this.cg = 0;
-    this.icy = theme === 'ice'; this.lg = { moon: 0.5, space: 0.62 }[theme] || 1; this.z = 10; this.x = 0; this.y = 0; this.sincePower = 0;
+    this.icy = theme === 'ice'; this.lg = { moon: 0.5, space: 0.62 }[theme] || 1; this.z = 10; this.x = 0; this.y = 0; this.sincePower = 0; this.g = 1;
     this.out = this.fresh();
   }
   fresh() { return { segs: [], coins: [], gems: [], powerups: [], obstacles: [], pads: [], deco: [], checkpoints: [], chests: [] }; }
@@ -31,7 +34,7 @@ export class TrackGen {
   add(len, o = {}) {
     const s = { z0: this.z, z1: this.z - len, cx0: this.x, cx1: this.x + (o.dx || 0), y0: this.y, y1: this.y + (o.dy || 0),
       w: o.w || 4.5, type: o.type || (this.icy ? 'ice' : 'normal'), amp: o.amp || 0, freq: o.freq || 0, phase: this.r() * 6.28, wind: o.wind || 0,
-      reverse: !!o.reverse, belt: o.belt || 0, slick: !!o.slick };
+      reverse: !!o.reverse, belt: o.belt || 0, slick: !!o.slick, look: o.look || '', lift: o.lift || 0, grav: o.grav || 0, windOsc: o.windOsc || 0 };
     this.out.segs.push(s); this.z -= len; this.x += o.dx || 0; this.y += o.dy || 0; return s;
   }
   coinLine(s, count, off = 0) {
@@ -173,12 +176,18 @@ export class TrackGen {
 
   run(len) {
     const target = this.z - len, all = this.pieces();
+    const { mix, fresh } = levelMix(this.g);
+    const pool = globalThis.__forceKind ? [globalThis.__forceKind] : [...new Set(['o:basic', ...mix])]; // __forceKind: test hook only
     while (this.z > target) {
-      const avail = all.filter((p) => this.d >= p.min);
-      const total = avail.reduce((a, p) => a + p.w, 0);
-      let k = this.r() * total, chosen = avail[0];
-      for (const p of avail) { k -= p.w; if (k <= 0) { chosen = p; break; } }
-      chosen.fn();
+      const wsum = (id) => (id === fresh ? 3 : id === 'o:basic' ? 1.2 : 1);
+      const total = pool.reduce((a, id) => a + wsum(id), 0);
+      let k = this.r() * total, id = pool[0];
+      for (const p of pool) { k -= wsum(p); if (k <= 0) { id = p; break; } }
+      // a gentle bend now and then: more and sharper bends as the levels go up
+      if (this.r() < 0.08 + this.d * 0.45) { const w = this.width(), dx = (this.r() < 0.5 ? -1 : 1) * (0.8 + this.d * 2.6 + this.r()); this.coinLine(this.add(9 + this.r() * 5, { w, dx }), 3, 0); }
+      // before a hard one, sometimes a helping power-up
+      if (isHard(id) && this.r() < 0.3) { const s = this.add(8, { w: 4.5 }); this.power(s, lerp(s.z0, s.z1, 0.5)); this.sincePower = 0; }
+      if (id.startsWith('o:')) all[OLD_IDS.indexOf(id)].fn(); else genPiece(this, id);
       this.sincePower++;
       if (this.sincePower >= 4 && this.r() < 0.5) {
         const s = this.add(8, { w: 4.5 }); this.power(s, lerp(s.z0, s.z1, 0.5)); this.sincePower = 0;
@@ -195,7 +204,7 @@ export class TrackGen {
   }
 }
 
-export const levelSpeed = (d) => 8.3 + d * 6;
+export const levelSpeed = (d) => 8.3 + d * 7.85; // about 8.3 at level 1 up to about 16 at level 600
 
 // Fewer coins on the track: keep whole coin groups (lines, arcs) until the level has about `target` coins.
 export function thinCoins(coins, target, r) {
@@ -209,12 +218,12 @@ export function thinCoins(coins, target, r) {
 }
 export const coinTarget = (d) => Math.round(42 + d * 18);
 
-function buildLevel(worldId, d, boss, seed) {
-  const gen = new TrackGen(seed, worldId, d, boss);
+function buildLevel(worldId, d, boss, seed, gl = 1) {
+  const gen = new TrackGen(seed, worldId, d, boss); gen.g = gl;
   gen.start();
   // roughly 40-58 seconds of rolling, longer as the level number rises. The level gets a bit harder towards its end:
   // the track is built in 4 parts, from slightly easier than the level's difficulty to slightly harder.
-  const total = levelSpeed(d) * (40 + 18 * d);
+  const total = levelSpeed(d) * (42 + 33 * d) * 0.92; // longer roads as levels go up; a calm straight pads it to the exact length
   for (let part = 0; part < 4; part++) {
     gen.d = Math.max(0, Math.min(1, d - 0.05 + part * (0.1 / 3)));
     gen.run(total / 4);
@@ -222,18 +231,18 @@ function buildLevel(worldId, d, boss, seed) {
   return gen;
 }
 // Obstacles a level of difficulty d should have: rises steadily, so every level has at least as many as the one before.
-export const obstacleTarget = (d) => Math.round(5 + d * 24);
+export const obstacleTarget = (d) => Math.round(5 + d * 41); // 5 at level 1 up to about 45 at level 600
 
 export function generateLevel(worldId, lvl, seed) {
   const wi = WORLDS.findIndex((w) => w.id === worldId), boss = false; // no boss levels: every level is a normal level, one after another
-  const d = difficulty(wi, lvl);
+  const d = difficulty(wi, lvl), gl = wi * LEVELS_PER_WORLD + lvl;
   const base = seed ?? (wi + 1) * 7919 + lvl * 131;
   // Try a few layouts and keep the one whose obstacle count is closest to the target for this level number,
   // so difficulty never dips from one level to the next.
-  const want = obstacleTarget(d), wantLen = levelSpeed(d) * (40 + 18 * d) + 75;
+  const want = obstacleTarget(d), wantLen = levelSpeed(d) * (42 + 33 * d) + 75;
   let gen = null, best = 1e9;
   for (let k = 0; k < 48; k++) {
-    const g = buildLevel(worldId, d, boss, base + k * 104729), n = g.out.obstacles.length, len = 10 - g.z;
+    const g = buildLevel(worldId, d, boss, base + k * 104729, gl), n = g.out.obstacles.length, len = 10 - g.z;
     const score = Math.abs(n - want) * 1000 + (len > wantLen ? (len - wantLen) * 3 : wantLen - len);
     if (score < best) { best = score; gen = g; }
     if (n === want && len <= wantLen && wantLen - len < 8) break;
@@ -243,13 +252,21 @@ export function generateLevel(worldId, lvl, seed) {
   if (pad > 1) { const ps = gen.add(pad, { w: 4.8, type: 'normal' }); ps.pad = true; }
   // exact obstacle count: drop extras, or add bumpers on plain straight parts
   const O = gen.out.obstacles;
-  while (O.length > want) O.pop();
+  // drop extras from the end, but never a portal (it is the only way over its gap)
+  for (let i = O.length - 1; O.length > want && i >= 0; i--) if (O[i].type !== 'portal') O.splice(i, 1);
   if (O.length < want) {
     const busy = (s) => O.some((o) => o.seg === s || (o.z <= s.z0 && o.z >= s.z1));
     for (const s of gen.out.segs) {
       if (O.length >= want) break;
-      if (s.type === 'normal' && s.w >= 4 && s.z0 - s.z1 >= (s.pad ? 6 : 10) && s.z0 < -20 && !s.wind && !s.belt && !s.reverse && !busy(s))
+      if ((s.type === 'normal' || s.type === 'ice') && s.w >= 3.6 && s.z0 - s.z1 >= (s.pad ? 6 : 8) && s.z0 < -20 && !s.wind && !s.windOsc && !s.belt && !s.reverse && !s.look && !busy(s))
         O.push({ type: 'bumper', seg: s, z: lerp(s.z0, s.z1, 0.5), range: s.w / 2 - 0.7, speed: 1.2 + d * 1.6, phase: gen.r() * 6 });
+    }
+    // still short: use any plain stretch that is at least 6 units away from other hazards
+    for (const s of gen.out.segs) {
+      if (O.length >= want) break;
+      const zz = lerp(s.z0, s.z1, 0.5);
+      if ((s.type === 'normal' || s.type === 'ice') && s.w >= 3.4 && s.z0 - s.z1 >= 5 && s.z0 < -20 && !s.wind && !s.windOsc && !s.belt && !s.reverse && !s.look && !O.some((o) => Math.abs(o.z - zz) < 6))
+        O.push({ type: 'bumper', seg: s, z: zz, range: s.w / 2 - 0.7, speed: 1.2 + d * 1.6, phase: gen.r() * 6 });
     }
   }
   gen.d = d;
@@ -274,7 +291,7 @@ export function generateLevel(worldId, lvl, seed) {
   const gates = [2, 3, 5]; for (let i = 2; i > 0; i--) { const j = Math.floor(gen.r() * (i + 1)); [gates[i], gates[j]] = [gates[j], gates[i]]; }
   gen.out.gates = gates;
   const data = gen.take();
-  return { ...data, gates, worldId, lvl, boss, d, theme: worldId, speed: levelSpeed(d), finishZ, icy: baseWorld(worldId) === 'ice' || baseWorld(worldId) === 'arctic', length: 10 - finishZ };
+  return { ...data, gates, worldId, lvl, boss, d, g: gl, theme: worldId, speed: levelSpeed(d), finishZ, icy: baseWorld(worldId) === 'ice' || baseWorld(worldId) === 'arctic', length: 10 - finishZ };
 }
 
 // Endless: one generator that keeps producing chunks, harder the further you go.
@@ -284,9 +301,9 @@ export function endlessGen(worldId, seed) {
   return gen;
 }
 export function nextChunk(gen, distance) {
-  gen.d = Math.min(1, 0.08 + distance / 3000);
+  gen.d = Math.min(1, 0.08 + distance / 3000); gen.g = Math.min(600, 1 + Math.floor(distance / 6));
   gen.run(70);
-  const out = gen.take();
+  const out = gen.take(); out.g = gen.g;
   out.coins = thinCoins(out.coins, Math.round(out.coins.length * 0.45), gen.r); // endless pays fewer coins too
   return out;
 }

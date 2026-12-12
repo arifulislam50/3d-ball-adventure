@@ -3,12 +3,12 @@ import { save } from './storage.js';
 import { WORLDS } from './config.js';
 const WORLD_IDS = WORLDS.map((w) => w.id);
 
-// recipe ids are painted in skins.js. trail = colour for the "Classic" trail. legendary = glowing aura.
+// recipe ids are painted in skins.js. trail = color for the "Classic" trail. legendary = glowing aura.
 export const BALLS = [
   { id: 'classic', name: 'Classic', price: 0, trail: 0xffb52e },
   { id: 'ocean', name: 'Ocean', price: 60, trail: 0x3fb7ff },
   { id: 'tennis', name: 'Tennis', price: 90, trail: 0xd8ff4a },
-  { id: 'cricket', name: 'Cricket', price: 100, trail: 0xff4a4a },
+  { id: 'cricket', name: 'Dodgeball', price: 100, trail: 0xff4a4a },
   { id: 'melon', name: 'Melon', price: 120, trail: 0x6bdc5a },
   { id: 'beachball', name: 'Beach Ball', price: 140, trail: 0xff8a3a },
   { id: 'soccer', name: 'Soccer', price: 180, trail: 0xffffff },
@@ -37,7 +37,7 @@ export const BALLS = [
   { id: 'gold', name: 'Gold', price: 450, trail: 0xffe066 },
   { id: 'disco', name: 'Disco', price: 450, trail: 0xff4fd8 },
   { id: 'copper', name: 'Copper', price: 480, trail: 0xff9a5a },
-  { id: 'bd', name: 'Bangladesh', price: 500, trail: 0x00a651 },
+  { id: 'bd', name: 'Lucky Clover', price: 500, trail: 0x2fbf4a },
   { id: 'rainbow', name: 'Rainbow', price: 500, trail: 0xff4f4f },
   { id: 'sunball', name: 'Sun', price: 550, trail: 0xffc83a },
   { id: 'neon', name: 'Neon', price: 600, trail: 0x2ff7ff },
@@ -154,7 +154,7 @@ export const BALLS = [
   { id: 'b_jade', name: 'Jade', price: 1400, trail: 0x5ad1ff },
   { id: 'b_onyx', name: 'Onyx', price: 1500, trail: 0xffb52e },
   { id: 'b_pearl', name: 'Pearl', price: 1800, trail: 0x3fb7ff },
-  { id: 'b_jackpot', name: 'Jackpot', price: 5000, trail: 0xffd23a, legendary: true },
+  { id: 'b_jackpot', name: 'Gold Rush', price: 5000, trail: 0xffd23a, legendary: true },
   { id: 'b_hollywood', name: 'Walk of Fame', price: 6000, trail: 0xffd23a, legendary: true },
   { id: 'b_rocket', name: 'Liftoff', price: 7000, trail: 0xff8a1a, legendary: true },
   { id: 'b_liberty', name: 'Liberty', price: 8000, trail: 0x7affd8, legendary: true },
@@ -171,7 +171,7 @@ export const TRAILS = [
   { id: 'goldtrail', name: 'Gold', price: 250, mode: 'ribbon', look: 'gold', spark: 0xffd23a },
   { id: 'sunset', name: 'Sunset', price: 260, mode: 'ribbon', look: 'sunset' },
   { id: 'candytrail', name: 'Candy', price: 280, mode: 'ribbon', look: 'candy' },
-  { id: 'bdtrail', name: 'Bangladesh', price: 300, mode: 'ribbon', look: 'bd' },
+  { id: 'bdtrail', name: 'Red, White & Blue', price: 300, mode: 'ribbon', look: 'bd' },
   { id: 'neontrail', name: 'Neon', price: 300, mode: 'ribbon', look: 'neon' },
   { id: 'galaxytrail', name: 'Galaxy', price: 320, mode: 'ribbon', look: 'galaxy', spark: 0xb07aff },
   { id: 'stars', name: 'Stars', price: 300, mode: 'emoji', emoji: '⭐' },

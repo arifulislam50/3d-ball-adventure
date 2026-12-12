@@ -13,7 +13,7 @@ import { ADS } from './config.js';
 import { makeScoreImage, shareImage } from './shareimg.js';
 import { initNotify } from './notify.js';
 
-const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+const G_LOGO = '<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/></svg>';
 const esc = (x) => String(x ?? '').replace(/[<>&"]/g, (c) => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c]));
 
 const $ = (id) => document.getElementById(id);
@@ -40,7 +40,7 @@ export function message(text, ms = 1300) {
 }
 export function hudStart(o) {
   showPanel(null); $('hud').classList.remove('hidden');
-  $('hudLevel').textContent = o.endless ? '♾️' : `${o.boss ? '👑 ' : ''}${t('lv')} ${o.lvl}`;
+  $('hudLevel').textContent = o.endless ? '♾️' : o.challenge ? '🎯 DAILY' : `${t('lv')} ${o.lvl}`;
   $('progress').classList.toggle('hidden', !!o.endless); $('hudDist').classList.toggle('hidden', !o.endless);
   if (!o.keep) { $('score').textContent = 0; $('progressFill').style.width = '0%'; $('hudDist').textContent = t('distance', { n: 0 }); }
   hudLives(o.lives, o.max); $('powers').innerHTML = '';
@@ -148,11 +148,13 @@ function buy(price, give, after) {
 function preview(cfg = {}) { api.previewSet({ ball: save.equip.ball, eyes: save.equip.eyes, hat: save.equip.hat, face: save.equip.face, back: save.equip.back, ...cfg }); }
 function trailSwatch(tr) {
   if (tr.emoji) return `<div class="ico" style="background:rgba(255,255,255,.15)">${tr.emoji}</div>`;
-  const g = { ball: '#ffb52e,#ffe28a', rainbow: '#ff4f4f,#ffe14a,#5ad65a,#3fb7ff,#b05aff', fire: '#fff27a,#ff7a1a,#c81a00', ice: '#ffffff,#8ad8ff', gold: '#fff6c0,#ffd23a,#c89400', neon: '#2ff7ff,#ff4fd8', ocean: '#1a99ff,#1acfb3,#1ab8e0', toxic: '#80ff1a,#33ff1a,#1aff1a', sunset: '#ff8c4d,#ff6a80,#ff4db3', candy: '#ff4d99 0 25%,#ffffff 25% 50%,#ff4d99 50% 75%,#ffffff 75%', bd: '#00a651 0 60%,#f2263f 60%', galaxy: '#7a3aff,#b05aff,#3a1a8a', aurora: '#3affb0,#5ad1ff,#b07aff', lava: '#ffe14a,#ff5a1f,#8a0a00', mint: '#b8ffe0,#3ad8a0', sakura: '#ffd6e8,#ff8fbf', ocean2: '#003a8a,#1ab8ff', royal: '#2a1a8a,#ffd23a' }[tr.look] || (tr.color ? `#${tr.color.toString(16).padStart(6, '0')},#ffffff` : '#7ad8ff,#ffffff');
+  const g = { ball: '#ffb52e,#ffe28a', rainbow: '#ff4f4f,#ffe14a,#5ad65a,#3fb7ff,#b05aff', fire: '#fff27a,#ff7a1a,#c81a00', ice: '#ffffff,#8ad8ff', gold: '#fff6c0,#ffd23a,#c89400', neon: '#2ff7ff,#ff4fd8', ocean: '#1a99ff,#1acfb3,#1ab8e0', toxic: '#80ff1a,#33ff1a,#1aff1a', sunset: '#ff8c4d,#ff6a80,#ff4db3', candy: '#ff4d99 0 25%,#ffffff 25% 50%,#ff4d99 50% 75%,#ffffff 75%', bd: '#e01e34 0 33%,#ffffff 33% 66%,#1e4fd8 66%', galaxy: '#7a3aff,#b05aff,#3a1a8a', aurora: '#3affb0,#5ad1ff,#b07aff', lava: '#ffe14a,#ff5a1f,#8a0a00', mint: '#b8ffe0,#3ad8a0', sakura: '#ffd6e8,#ff8fbf', ocean2: '#003a8a,#1ab8ff', royal: '#2a1a8a,#ffd23a' }[tr.look] || (tr.color ? `#${tr.color.toString(16).padStart(6, '0')},#ffffff` : '#7ad8ff,#ffffff');
   return `<div class="ico" style="background:linear-gradient(135deg,${g})">${tr.mode === 'spark' ? '⚡' : ''}</div>`;
 }
 function itemCard({ thumb, name, owned, equipped, price, rare, rareHow, onBuy, onEquip, onPreview, removable, legend }) {
   const d = document.createElement('div'); d.className = `item${equipped ? ' equipped' : ''}${legend ? ' legend' : ''}`;
+  // owned items: tap anywhere on the card to equip (or take off a removable one). Buying stays on the coin button.
+  if (owned && onEquip && (!equipped || removable)) d.addEventListener('click', (e) => { if (e.target.closest('button')) return; api.initAudio(); api.sfx.click(); onEquip(); });
   d.innerHTML = `${rare ? `<span class="rare">${t('rare')}</span>` : ''}${legend ? `<span class="leg">${t('legendary')}</span>` : ''}${thumb}<b>${name}</b>`;
   const b = document.createElement('button');
   if (equipped) { b.textContent = removable ? t('remove') : t('equipped'); b.className = removable ? 'equip' : 'on'; if (removable) click(b, onEquip); }
@@ -458,8 +460,9 @@ function buildAccount() {
   const u = Cloud.cloud.user;
   if (!u) {
     const b = document.createElement('button'); b.className = 'gbtn';
-    b.innerHTML = `${G_LOGO}<span>${Cloud.cloud.busy ? '…' : esc(t('signInGoogle'))}<small>${esc(t('loginGift', { n: Cloud.LOGIN_GIFT_COINS }))}</small></span>`;
+    b.innerHTML = `${G_LOGO}<span>${Cloud.cloud.busy ? '…' : esc(t('signInGoogle'))}</span><em class="gbadge"><i class="coin-ico"></i>+${Cloud.LOGIN_GIFT_COINS}</em>`;
     click(b, () => signInFlow(buildProfile)); box.appendChild(b);
+    const note = document.createElement('div'); note.className = 'gnote'; note.textContent = t('saveOnline'); box.appendChild(note);
     return;
   }
   const line = document.createElement('div'); line.className = 'acct-line';
@@ -710,7 +713,7 @@ export function backPressed() {
 
 function goMenuTexts() {
   $('gameName').textContent = GAME.name.toUpperCase(); $('gameSub').textContent = GAME.subtitle.toUpperCase();
-  $('menuFoot').textContent = `${t('offline')} · v${GAME.version}`;
+  $('menuFoot').textContent = '600 LEVELS · 50 WORLDS · ENDLESS FUN';
 }
 
 // ---------------- Init ----------------

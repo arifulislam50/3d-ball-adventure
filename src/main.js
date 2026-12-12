@@ -15,6 +15,7 @@ import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
 import { makeSkinMaterial, hasRing } from './skins.js';
 import { BALLS, ballById, trailById, styleById, petById, powerTime, magnetRadius, coinMult, grantRares, comboWindow } from './catalog.js';
+import { updateObstacle } from './obstacles2.js';
 import { track, addXP } from './progress.js';
 import * as UI from './ui.js';
 import { t } from './i18n.js';
@@ -224,7 +225,7 @@ export function startLevel(worldId, lvl, opts = {}) {
   S.coinTotal = S.level.coins.length + 5 * S.level.gems.length;
   const key = `${worldId}:${lvl}`;
   if (save.chests[key] && !S.challenge) S.contents[0].chests.forEach((c) => { c.taken = true; c.mesh.visible = false; });
-  UI.hudStart({ endless: false, lvl: globalLevel(worldIndex(worldId), lvl), boss: S.level.boss, lives: S.lives, max: S.maxLives });
+  UI.hudStart({ endless: false, challenge: S.challenge, lvl: globalLevel(worldIndex(worldId), lvl), lives: S.lives, max: S.maxLives });
   playMusic(worldId, S.level.boss);
   if ((FAILS[key] || 0) >= 3) { S.power.shield = Math.max(S.power.shield, powerTime('shield')); FAILS[key] = 0; setTimeout(() => UI.message(t('helpShield'), 2000), 1900); }
   if (!save.tutorialDone && save.settings.control === 'drag') { S.mode = 'tutorial'; UI.showTutorial(true); }
@@ -279,7 +280,7 @@ function ghostSave() {
 function beginIntro() {
   S.mode = 'intro'; S.introT = S.endless ? 0.9 : 1.7;
   if (S.level.boss && !S.endless) setTimeout(() => { sfx.roar(); }, 600);
-  UI.message(S.endless ? t('endlessTitle') : (S.level.boss ? t('bossLevel') : t('level', { n: globalLevel(worldIndex(S.worldId), S.lvl) })), 1500);
+  UI.message(S.endless ? t('endlessTitle') : S.challenge ? t('challenge') : t('level', { n: globalLevel(worldIndex(S.worldId), S.lvl) }), 1500);
 }
 export function skipIntro() { if (S.mode === 'intro') S.introT = 0; }
 export function tutorialDone() { save.tutorialDone = true; persist(); UI.showTutorial(false); beginIntro(); }
@@ -322,11 +323,11 @@ function* allSegs() { for (const c of S.contents) yield* c.segs; }
 function groundAt(x, z, bottom) {
   let best = null;
   for (const s of allSegs()) {
-    if (z > s.z0 || z < s.z1 || s.fallen) continue;
-    const p = segAt(s, z), cx = p.x + (s.offset || 0);
+    if (z > s.z0 || z < s.z1 || s.fallen || s.solid === false) continue;
+    const p = segAt(s, z), cx = p.x + (s.offset || 0), py = p.y + (s.oy || 0);
     if (Math.abs(x - cx) > s.w / 2 + R * 0.25) continue;
-    if (p.y > bottom + 0.45) continue;
-    if (!best || p.y > best.y) best = { y: p.y, seg: s, cx };
+    if (py > bottom + 0.45) continue;
+    if (!best || py > best.y) best = { y: py, seg: s, cx };
   }
   return best;
 }
@@ -364,8 +365,8 @@ function loseLife(reason) {
 }
 
 function resetHazards() {
-  for (const s of allSegs()) if (s.type === 'crumble') { s.triggered = 0; s.fallen = false; }
-  for (const c of S.contents) for (const o of c.obstacles) if (o.type === 'boulder') { o.active = false; o.cur = o.home; }
+  for (const s of allSegs()) if (s.type === 'crumble' || s.type === 'sink') { s.triggered = 0; s.fallen = false; s.oy = 0; s.solid = true; }
+  for (const c of S.contents) for (const o of c.obstacles) if (o.type === 'boulder' || o.fam === 'roll') { o.active = false; o.cur = o.home; }
   meteors.forEach((m) => { m.active = false; m.g.visible = false; });
 }
 
@@ -417,7 +418,7 @@ export function continueRun(useTicket) {
   else if (useTicket) { if (save.items.tickets <= 0) return false; save.items.tickets--; }
   else { if (save.coins < cost) return false; save.coins -= cost; }
   S.continues++; persist();
-  S.lives = 1; UI.hudStart({ endless: S.endless, lvl: globalLevel(worldIndex(S.worldId), S.lvl), boss: S.level.boss, lives: 1, max: S.maxLives, keep: true });
+  S.lives = 1; UI.hudStart({ endless: S.endless, challenge: S.challenge, lvl: globalLevel(worldIndex(S.worldId), S.lvl), lives: 1, max: S.maxLives, keep: true });
   UI.hudLives(1, S.maxLives);
   resetHazards();
   const p = S.endless ? S.lastSafe : S.checkpoint;
@@ -701,19 +702,25 @@ function updatePlay(dt, slow) {
   if (joystick) S.desiredX = bp.x;
 
   // Wind & moving platforms
-  for (const s of allSegs()) if (s.wind && bp.z <= s.z0 && bp.z >= s.z1) { bp.x += s.wind * dt; S.desiredX += s.wind * dt; }
+  let gMul = 1;
+  for (const s of allSegs()) if (bp.z <= s.z0 && bp.z >= s.z1) {
+    if (s.wind) { bp.x += s.wind * dt; S.desiredX += s.wind * dt; }
+    if (s.windOsc) { const w = s.windOsc * Math.sin(S.wt * 1.3 + (s.phase || 0)); bp.x += w * dt; S.desiredX += w * dt; }
+    if (s.grav) gMul = s.grav;
+    if (s.lift && S.onGround) { S.vy = s.lift; S.onGround = false; S.coyote = 0; sfx.pad(); }
+  }
   if (S.onGround && S.seg && S.seg.type === 'moving') { bp.x += S.seg.delta || 0; S.desiredX += S.seg.delta || 0; }
 
   // Vertical (the fly power-up lets the ball glide over gaps)
   const wasGround = S.onGround;
   if (S.power.fly > 0) { const hover = S.lastGroundY + R + 1.4; if (bp.y < hover || S.vy < 0) { S.vy = Math.max(S.vy, 0); bp.y = THREE.MathUtils.damp(bp.y, hover, 4, dt); } }
-  S.vy -= S.gravity * dt * (S.power.fly > 0 ? 0.25 : 1); bp.y += S.vy * dt;
+  S.vy -= S.gravity * dt * (S.power.fly > 0 ? 0.25 : 1) * gMul; bp.y += S.vy * dt;
   const g = groundAt(bp.x, bp.z, bp.y - R), bottom = bp.y - R;
   if (g && S.vy <= 0 && (bottom <= g.y || (wasGround && bottom - g.y < 0.3))) {
     if (!wasGround && S.vy < -5) { sfx.land(); sparks.emit(new THREE.Vector3(bp.x, g.y, bp.z), S.env.theme.top, 8, 2, 0.4, 3, 0.5, 0.35); }
     bp.y = g.y + R; S.vy = 0; S.onGround = true; S.coyote = 0.12; S.seg = g.seg; S.lastGroundY = g.y; S.usedDouble = false;
     const s = g.seg;
-    if (s.type === 'crumble' && !s.triggered) s.triggered = S.wt;
+    if ((s.type === 'crumble' || s.type === 'sink') && !s.triggered) s.triggered = S.wt;
     if ((s.type === 'normal' || s.type === 'ice' || s.type === 'bridge') && !s.wind && s.w >= 3) S.lastSafe.set(g.cx, g.y + R, Math.min(s.z0 - 0.5, bp.z + 1));
   } else { S.onGround = false; S.coyote -= dt; }
   if (bp.y < S.lastGroundY - 6 && S.power.fly <= 0) { loseLife('fall'); return; }
@@ -788,10 +795,15 @@ function updatePlay(dt, slow) {
 
   // Obstacles
   const ot = S.wt;
+  const nxc = { bp, R, t: ot, dt, slow, segAt, sfx,
+    launch: (v) => { if (S.vy < v * 0.8) { S.vy = v; S.onGround = false; S.coyote = 0; sfx.pad(); } },
+    teleport: (x, y, z) => { sfx.portal(); bp.set(x, y + R, z); S.desiredX = x; S.vx = 0; S.vy = 0; S.onGround = true; S.lastGroundY = y; } };
   for (const W of S.contents) for (const o of W.obstacles) {
-    if (Math.abs(o.z - bp.z) > 40 && o.type !== 'boulder') continue;
+    if (o.type === 'nx') o.mesh.visible = o.z < bp.z + 8 && bp.z - o.z < 60; // only draw what is near (smooth on weaker phones)
+    if (Math.abs(o.z - bp.z) > 40 && o.type !== 'boulder' && o.fam !== 'roll') continue;
     let hit = false;
-    if (o.type === 'bumper') {
+    if (o.type === 'nx') hit = updateObstacle(o, nxc);
+    else if (o.type === 'bumper') {
       const p = segAt(o.seg, o.z);
       o.mesh.position.set(p.x + Math.sin(ot * o.speed + o.phase) * o.range, p.y + 0.4, o.z);
       hit = Math.abs(o.mesh.position.x - bp.x) < 0.6 + R * 0.85 && Math.abs(o.z - bp.z) < 0.45 + R * 0.85 && bp.y - R < p.y + 0.8;
@@ -1115,4 +1127,4 @@ if (BG_MODE) {
 UI.bootDone();
 setTimeout(warmThumbs, 300);
 animate();
-window.__game = { S, API, save, update, loseLife, jump, groundAt, ball, ballZ: () => ball.position.z, THEMES, WORLDS, worldIndex, GAME };
+window.__game = { renderer, S, API, save, update, loseLife, jump, groundAt, ball, ballZ: () => ball.position.z, THEMES, WORLDS, worldIndex, GAME };
