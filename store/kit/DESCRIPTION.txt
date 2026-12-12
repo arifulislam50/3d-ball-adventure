@@ -70,4 +70,4 @@ No
 === GRAPHICS ===
 App icon: icon-512.png (512x512)
 Feature graphic: feature-graphic-1024x500.png (1024x500)
-Phone screenshots: screenshots/1-levels.png … 8-shop.png (1080x1920, in this order)
+Phone screenshots: screenshots/1-menu.png … 8-shop.png (1080x1920, in this order)
