@@ -94,10 +94,10 @@ export function replaceSave(data) {
 }
 
 export function resetSave() {
-  const keepSettings = { ...save.settings };
+  const keepSettings = { ...save.settings }, keepAds = { ...save.ads }; // today's ad limit stays on this phone
   const fresh = defaults();
   for (const k of Object.keys(save)) delete save[k];
-  Object.assign(save, fresh, { settings: keepSettings });
+  Object.assign(save, fresh, { settings: keepSettings, ads: keepAds });
   persist();
 }
 

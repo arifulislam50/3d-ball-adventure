@@ -4,7 +4,7 @@
 import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import { FirebaseFirestore } from '@capacitor-firebase/firestore';
-import { save, persist, replaceSave } from './storage.js';
+import { save, persist, replaceSave, resetSave } from './storage.js';
 import { isOnline } from './net.js';
 import { GAME } from './config.js';
 
@@ -17,7 +17,8 @@ export const onCloudChange = (fn) => listeners.add(fn);
 const changed = () => listeners.forEach((fn) => { try { fn(); } catch (e) {} });
 
 // how far a save got: used to pick the better one when both phone and cloud have progress
-const progressOf = (s) => (s?.stats?.levels || 0) * 1000 + Math.floor((s?.stats?.time || 0) / 60) + Object.keys(s?.progress || {}).length;
+const progressOf = (s) => (s?.stats?.levels || 0) * 1000 + Math.floor((s?.stats?.time || 0) / 60) + Object.keys(s?.progress || {}).length
+  + (s?.coins || 0) / 100000 + Object.values(s?.owned || {}).reduce((n, a) => n + (a?.length || 0), 0) / 1000;
 const snapshot = () => JSON.stringify({ ...save, settings: undefined });
 
 export async function initCloud() {
@@ -48,13 +49,21 @@ export async function push() {
 // After sign-in (or app start): take the cloud save if it is further along, otherwise upload this phone's save.
 // Returns 'restored' | 'uploaded'
 async function pull() {
-  const doc = await readDoc(cloud.user.uid);
+  const uid = cloud.user.uid;
+  const doc = await readDoc(uid);
   let result = 'uploaded';
-  if (doc?.save) {
-    let remote = null; try { remote = JSON.parse(doc.save); } catch (e) {}
-    if (remote && progressOf(remote) > progressOf(save)) { replaceSave(remote); result = 'restored'; }
-  }
-  if (!doc?.giftGiven) { save.coins += LOGIN_GIFT; persist(); result = result === 'restored' ? 'restored' : 'gift'; }
+  // A save that belongs to another Google account never goes into this one.
+  const foreign = !!save.owner && save.owner !== uid;
+  let remote = null;
+  if (doc?.save) { try { remote = JSON.parse(doc.save); } catch (e) {} }
+  if (remote && (foreign || progressOf(remote) >= progressOf(save))) { replaceSave(remote); result = 'restored'; }
+  else if (foreign) { resetSave(); result = 'restored'; }
+  save.owner = uid;
+  // New account: starts with the Google name. Existing accounts keep their own name.
+  const gName = (cloud.user.displayName || '').trim().slice(0, 16);
+  if (!doc || !save.profile.name) { if (gName) save.profile.name = gName; }
+  if (!doc?.giftGiven) { save.coins += LOGIN_GIFT; result = result === 'restored' ? 'restored' : 'gift'; }
+  persist();
   await push();
   return result;
 }
@@ -65,17 +74,22 @@ export async function signIn() {
   try {
     const r = await FirebaseAuthentication.signInWithGoogle({ useCredentialManager: false });
     cloud.user = r.user || null; changed();
-    if (cloud.user && !save.profile.name) { save.profile.name = (cloud.user.displayName || '').trim().slice(0, 16); persist(); }
     if (cloud.user) registerCode().catch(() => {});
     return cloud.user ? await pull() : null;
   } finally { cloud.busy = false; changed(); }
 }
 
+// Sign out: save everything online first, then clear this phone (coins, items, levels, name, photo).
+// Settings stay. Signing in again with the same Google account brings everything back.
+// Returns false (and stays signed in) if the online save failed, so nothing is lost.
 export async function signOut() {
-  if (!cloudAvailable) return;
-  try { if (cloud.user && isOnline()) await push(); } catch (e) {}
+  if (!cloudAvailable || !cloud.user) return false;
+  try { await push(); } catch (e) { return false; }
   await FirebaseAuthentication.signOut();
-  cloud.user = null; changed();
+  cloud.user = null; cloud.lastHash = ''; cloud.lastSync = 0;
+  resetSave();
+  changed();
+  return true;
 }
 
 // Deletes the online save and the account (Google Play requires this option).

@@ -459,7 +459,7 @@ function buildAccount() {
   const sync = document.createElement('button'); sync.textContent = '☁️';
   click(sync, async () => { if (needNet()) return; try { await Cloud.syncNow(); message('☁️ ' + t('cloudSaved')); } catch (e) { message(t('signInFail')); } buildAccount(); });
   const out = document.createElement('button'); out.textContent = t('signOut');
-  click(out, async () => { await Cloud.signOut(); buildProfile(); });
+  click(out, async () => { if (needNet()) return; if (await Cloud.signOut()) location.reload(); else message(t('needNet')); });
   line.append(sync, out); box.appendChild(line);
 }
 function avatarHtml() {
