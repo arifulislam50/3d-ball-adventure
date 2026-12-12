@@ -36,20 +36,16 @@ const DAY = [
   ['fairground', '🎠', 'County Fair', 'গ্রামের মেলা'],
 ];
 // Night order: shuffled, and every world's night version comes at least 150 levels after its day version.
-const NIGHT_ORDER = (() => {
-  const n = DAY.length;
-  for (let seed = 2027; ; seed++) {
-    let s = seed; const r = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
-    const p = DAY.map((_, i) => i);
-    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
-    if (p.every((wi, pos) => (n + pos - wi) * LEVELS_PER_WORLD >= 150)) return p;
-  }
-})();
+// Play order of all 100 worlds (50 by day, 50 at night), mixed so players can't see a pattern.
+// n >= 0: DAY[n] by day, n < 0: DAY[-n-1] at night. Day and night of the same world are always
+// at least 12 worlds (72 levels) apart; never more than 3 days or 2 nights in a row.
+// The first 25 worlds keep their old order among themselves (older saves stay in step).
+const ORDER = [0,1,-11,2,3,-19,-42,42,27,-20,4,5,-41,6,-2,7,8,-32,9,10,-36,11,12,13,-25,-31,14,-40,-9,15,16,37,-35,-18,45,-5,-47,41,-1,-26,48,35,-24,36,-34,-27,44,-12,17,-16,-7,18,19,-29,-39,47,29,20,-15,39,32,-6,21,22,23,-13,24,-28,25,-49,-45,49,-14,-46,26,-21,40,-30,-37,34,-17,-33,38,-4,43,28,-23,-50,33,-3,-22,31,-43,-38,30,-48,-44,46,-10,-8];
 const worldPrice = (i) => (i < 2 ? 0 : i < 20 ? Math.round((3000 + Math.pow(i, 1.35) * 900) / 100) * 100 : Math.round((3000 + Math.pow(i, 1.35) * 900) / 1000) * 1000);
-export const WORLDS = [
-  ...DAY.map(([id, icon, en, bn]) => ({ id, base: id, icon, name: { en, bn } })),
-  ...NIGHT_ORDER.map((wi) => { const [id, icon, en, bn] = DAY[wi]; return { id: id + '_n', base: id, night: true, icon, name: { en: en + ' · Night', bn: bn + ' · রাত' } }; }),
-].map((w, i) => ({ ...w, price: worldPrice(i) }));
+export const WORLDS = ORDER.map((k) => {
+  const [id, icon, en, bn] = DAY[k >= 0 ? k : -k - 1];
+  return k >= 0 ? { id, base: id, icon, name: { en, bn } } : { id: id + '_n', base: id, night: true, icon, name: { en: en + ' · Night', bn: bn + ' · রাত' } };
+}).map((w, i) => ({ ...w, price: worldPrice(i) }));
 export const baseWorld = (id) => (id && id.endsWith('_n') ? id.slice(0, -2) : id);
 export const worldIndex = (id) => Math.max(0, WORLDS.findIndex((w) => w.id === id));
 export const worldById = (id) => WORLDS[worldIndex(id)];

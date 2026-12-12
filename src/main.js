@@ -14,7 +14,7 @@ import { generateLevel, segAt, endlessGen, nextChunk } from './levels.js';
 import { buildEnvironment, buildTrack, THEMES } from './world.js';
 import { Particles, Trail, SPRITE, emojiTexture } from './effects.js';
 import { makeSkinMaterial, hasRing } from './skins.js';
-import { ballById, trailById, styleById, petById, powerTime, magnetRadius, coinMult, grantRares, comboWindow } from './catalog.js';
+import { BALLS, ballById, trailById, styleById, petById, powerTime, magnetRadius, coinMult, grantRares, comboWindow } from './catalog.js';
 import { track, addXP } from './progress.js';
 import * as UI from './ui.js';
 import { t } from './i18n.js';
@@ -461,10 +461,10 @@ function completeLevel() {
   save.stats.levels++; track('levels');
   if (S.lostLives === 0) { save.stats.nodeath++; track('nodeath'); }
   if (stars === 3) { track('stars3'); if (prev < 3) save.stats.threeStars++; }
-  if (L.boss) { save.stats.bosses++; track('boss'); }
+  if (S.lvl >= LEVELS_PER_WORLD) { save.stats.bosses++; track('boss'); } // a world finished (old 'bosses' counter)
   track('combo', S.bestCombo);
   save.stats.bestCombo = Math.max(save.stats.bestCombo || 0, S.bestCombo);
-  if (!offlineNoCoins) xpGain(L.boss ? 80 : 25); // (profile level-ups give coins)
+  if (!offlineNoCoins) xpGain(S.lvl >= LEVELS_PER_WORLD ? 80 : 25); // (profile level-ups give coins)
   const rares = grantRares();
   // Finishing the last level of a world opens the next world for free
   let newWorld = null;
@@ -1031,6 +1031,17 @@ export function ballThumb(id) {
   if (prev) setThumb(prev); T.b.rotation.copy(rot);
   return url;
 }
+// Shop opens at once: ball pictures are made in the background (a few per frame) while the menu/loading screen shows.
+export const ballThumbCached = (id) => thumbCache.get(id) || '';
+function warmThumbs() {
+  const todo = BALLS.map((b) => b.id).filter((id) => !thumbCache.has(id));
+  const step = () => {
+    if (S.mode === 'playing' || S.mode === 'intro') return setTimeout(step, 1500); // never during play
+    for (let k = 0; k < 4 && todo.length; k++) ballThumb(todo.shift());
+    if (todo.length) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 let previewOn = false;
 export function previewCanvas() { return thumbRig().r.domElement; }
 export function previewSet(cfg) { setThumb(cfg); }
@@ -1075,7 +1086,7 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 // ---------------- Boot ----------------
 const API = {
   startLevel, startEndless, startChallenge, challengeLevel, startTour, tourWorld, CHALLENGE_COINS, showMenuScene, pauseGame, resumeGame, continueRun, continueCost, skipLevel, skipIntro, tutorialDone,
-  applyLook, applyGraphics, applyAudioSettings, reloadScene, ballThumb, previewCanvas, previewSet, previewActive, exitApp,
+  applyLook, applyGraphics, applyAudioSettings, reloadScene, ballThumb, ballThumbCached, previewCanvas, previewSet, previewActive, exitApp,
   state: S, initAudio, sfx, vibrate, jump,
 };
 // ?bg = website background: just the animated menu scene, cycling through worlds
@@ -1102,5 +1113,6 @@ if (BG_MODE) {
   setInterval(() => { ti = (ti + 1) % tour.length; S.mode = 'menu'; loadLevelWorld(tour[ti], 1); }, 9000);
 } else showMenuScene();
 UI.bootDone();
+setTimeout(warmThumbs, 300);
 animate();
 window.__game = { S, API, save, update, loseLife, jump, groundAt, ball, ballZ: () => ball.position.z, THEMES, WORLDS, worldIndex, GAME };

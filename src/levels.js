@@ -225,7 +225,7 @@ function buildLevel(worldId, d, boss, seed) {
 export const obstacleTarget = (d) => Math.round(5 + d * 24);
 
 export function generateLevel(worldId, lvl, seed) {
-  const wi = WORLDS.findIndex((w) => w.id === worldId), boss = lvl === LEVELS_PER_WORLD;
+  const wi = WORLDS.findIndex((w) => w.id === worldId), boss = false; // no boss levels: every level is a normal level, one after another
   const d = difficulty(wi, lvl);
   const base = seed ?? (wi + 1) * 7919 + lvl * 131;
   // Try a few layouts and keep the one whose obstacle count is closest to the target for this level number,

@@ -81,14 +81,14 @@ function rarePopups(rares) { if (rares?.length) setTimeout(() => popup(`<img src
 
 // ---------------- Menu ----------------
 function updateWallets() { document.querySelectorAll('.walletAmt').forEach((e) => (e.textContent = save.coins)); }
-// Red dots only for something new inside (gift, free spin, newly affordable item / claimable mission).
+// Red dots only for something new inside (newly affordable item / claimable mission).
 // Once the player opens that panel the dot stays off until something new appears. Hidden while offline.
-const shopSig = () => { const n = affordableNew(); return (giftAvailable() || freeSpin() || n) ? `${todayStr()}|${giftAvailable() ? 'g' : ''}${freeSpin() ? 's' : ''}|${n ? 'n' : ''}` : ''; };
+const shopSig = () => (affordableNew() ? 'new' : ''); // only when a new item can be bought (cleared when the shop is opened)
 const missionSig = () => { const c = claimableCount(); return c > 0 ? `${todayStr()}|${c}` : ''; };
 function seenDots() { save.dots = save.dots || {}; return save.dots; }
 function updateDots() {
   const on = isOnline(), d = seenDots(), ss = shopSig(), ms = missionSig();
-  $('shopDot').classList.toggle('hidden', !on || !ss || d.shop === ss);
+  $('shopDot').classList.toggle('hidden', !on || !ss);
   $('missionDot').classList.toggle('hidden', !on || !ms || d.mission === ms);
   $('shopNew').classList.add('hidden');
 }
@@ -123,7 +123,7 @@ function buildLevels() {
   const p = prog(selWorld);
   for (let i = 1; i <= LEVELS_PER_WORLD; i++) {
     const b = document.createElement('button'), locked = i > p.unlocked, st = p.stars[i] || 0;
-    b.className = `lvl${locked ? ' locked' : ''}${i === LEVELS_PER_WORLD ? ' boss' : ''}`; b.style.background = worldBg(selWorld);
+    b.className = `lvl${locked ? ' locked' : ''}`; b.style.background = worldBg(selWorld);
     const gl = globalLevel(WORLDS.findIndex((w) => w.id === selWorld), i);
     b.innerHTML = locked ? '🔒' : `${gl}<small>${'★'.repeat(st)}${'☆'.repeat(3 - st)}</small>`;
     if (!locked) click(b, () => api.startLevel(selWorld, i));
@@ -186,6 +186,13 @@ async function shopAdCoins() {
   else { adFail(); }
   updateShopAd();
 }
+const BLANK = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+// fill ball pictures that are not ready yet, a few per frame, so the shop opens at once
+function fillThumbs(grid) {
+  const imgs = [...grid.querySelectorAll('img[data-ball]')].filter((i) => i.src === BLANK);
+  const step = () => { for (let k = 0; k < 6 && imgs.length; k++) { const i = imgs.shift(); i.src = api.ballThumb(i.dataset.ball); } if (imgs.length) requestAnimationFrame(step); };
+  if (imgs.length) requestAnimationFrame(step);
+}
 function buildShop() {
   updateShopAd();
   updateWallets(); buildOffer(); preview();
@@ -200,11 +207,12 @@ function buildShop() {
   if (shopTab === 'balls') {
     for (const b of BALLS) {
       const owned = save.owned.ball.includes(b.id);
-      grid.appendChild(itemCard({ thumb: `<img src="${api.ballThumb(b.id)}" loading="lazy">`, name: b.name, owned, equipped: save.equip.ball === b.id, price: b.price, legend: b.legendary,
+      grid.appendChild(itemCard({ thumb: `<img src="${api.ballThumbCached(b.id) || BLANK}" data-ball="${b.id}">`, name: b.name, owned, equipped: save.equip.ball === b.id, price: b.price, legend: b.legendary,
         rare: !!b.rare && !owned, rareHow: b.rare ? t('rare_' + b.rare) : '',
         onBuy: () => buy(b.price, () => { save.owned.ball.push(b.id); save.equip.ball = b.id; }, re),
         onEquip: () => { save.equip.ball = b.id; persist(); re(); }, onPreview: () => preview({ ball: b.id }) }));
     }
+    fillThumbs(grid);
   } else if (shopTab === 'worlds') {
     for (const w of WORLDS) {
       const owned = ownsWorld(w.id);
