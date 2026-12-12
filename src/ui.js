@@ -1,7 +1,7 @@
 // All menus and HUD. The game calls these functions; buttons call back into the game API.
 import { GAME, WORLDS, LEVELS_PER_WORLD, worldById, todayStr, globalLevel } from './config.js';
 import { save, persist, prog, resetSave } from './storage.js';
-import { t, tName, lang, applyI18n, LANGS } from './i18n.js';
+import { t, tName, lang, applyI18n } from './i18n.js';
 import { BALLS, TRAILS, STYLE, PETS, UPGRADES, SPECIAL, DAILY_REWARDS, SPIN_PRIZES, ballById, rareUnlocked, LEGEND_PACK } from './catalog.js';
 import { ensureMissions, ACHIEVEMENTS, claimableCount, giftAvailable, giftDay, claimGift, freeSpin, spinWheel, givePrize, openMysteryBox, dailyOffer, ownsWorld, xpNeeded, TITLES, FRAMES, legendPackOwned, buyLegendPack, affordableNew, markSeen } from './progress.js';
 import { THEMES } from './world.js';
@@ -148,7 +148,7 @@ function buy(price, give, after) {
 function preview(cfg = {}) { api.previewSet({ ball: save.equip.ball, eyes: save.equip.eyes, hat: save.equip.hat, face: save.equip.face, back: save.equip.back, ...cfg }); }
 function trailSwatch(tr) {
   if (tr.emoji) return `<div class="ico" style="background:rgba(255,255,255,.15)">${tr.emoji}</div>`;
-  const g = { ball: '#ffb52e,#ffe28a', rainbow: '#ff4f4f,#ffe14a,#5ad65a,#3fb7ff,#b05aff', fire: '#fff27a,#ff7a1a,#c81a00', ice: '#ffffff,#8ad8ff', gold: '#fff6c0,#ffd23a,#c89400', neon: '#2ff7ff,#ff4fd8' }[tr.look] || '#7ad8ff,#ffffff';
+  const g = { ball: '#ffb52e,#ffe28a', rainbow: '#ff4f4f,#ffe14a,#5ad65a,#3fb7ff,#b05aff', fire: '#fff27a,#ff7a1a,#c81a00', ice: '#ffffff,#8ad8ff', gold: '#fff6c0,#ffd23a,#c89400', neon: '#2ff7ff,#ff4fd8', ocean: '#1a99ff,#1acfb3,#1ab8e0', toxic: '#80ff1a,#33ff1a,#1aff1a', sunset: '#ff8c4d,#ff6a80,#ff4db3', candy: '#ff4d99 0 25%,#ffffff 25% 50%,#ff4d99 50% 75%,#ffffff 75%', bd: '#00a651 0 60%,#f2263f 60%', galaxy: '#7a3aff,#b05aff,#3a1a8a', aurora: '#3affb0,#5ad1ff,#b07aff', lava: '#ffe14a,#ff5a1f,#8a0a00', mint: '#b8ffe0,#3ad8a0', sakura: '#ffd6e8,#ff8fbf', ocean2: '#003a8a,#1ab8ff', royal: '#2a1a8a,#ffd23a' }[tr.look] || (tr.color ? `#${tr.color.toString(16).padStart(6, '0')},#ffffff` : '#7ad8ff,#ffffff');
   return `<div class="ico" style="background:linear-gradient(135deg,${g})">${tr.mode === 'spark' ? '⚡' : ''}</div>`;
 }
 function itemCard({ thumb, name, owned, equipped, price, rare, rareHow, onBuy, onEquip, onPreview, removable, legend }) {
@@ -218,7 +218,7 @@ function buildShop() {
       const owned = save.owned.trail.includes(tr.id);
       grid.appendChild(itemCard({ thumb: trailSwatch(tr), name: tr.name, owned, equipped: save.equip.trail === tr.id, price: tr.price,
         onBuy: () => buy(tr.price, () => { save.owned.trail.push(tr.id); save.equip.trail = tr.id; }, re),
-        onEquip: () => { save.equip.trail = tr.id; persist(); re(); }, legend: tr.price >= 2000 }));
+        onEquip: () => { save.equip.trail = tr.id; persist(); re(); }, legend: tr.price >= 40000 }));
     }
   } else if (shopTab === 'style') {
     const groups = [['eyes', t('eyes')], ['hat', t('hats')], ['face', t('face')], ['back', t('backSlot')]];
@@ -226,7 +226,7 @@ function buildShop() {
       const h = document.createElement('div'); h.className = 'subhead'; h.textContent = label; grid.appendChild(h);
       for (const s of STYLE.filter((x) => x.slot === slot)) {
         const owned = save.owned.style.includes(s.id), eq = save.equip[slot] === s.id;
-        grid.appendChild(itemCard({ thumb: `<div class="ico" style="background:rgba(255,255,255,.15)">${s.icon}</div>`, name: s.name, owned, equipped: eq, price: s.price, removable: true, legend: s.price >= 1500,
+        grid.appendChild(itemCard({ thumb: `<div class="ico" style="background:rgba(255,255,255,.15)">${s.icon}</div>`, name: s.name, owned, equipped: eq, price: s.price, removable: true, legend: s.price >= 40000,
           onBuy: () => buy(s.price, () => { save.owned.style.push(s.id); save.equip[slot] = s.id; }, re),
           onEquip: () => { save.equip[slot] = eq ? null : s.id; persist(); re(); }, onPreview: () => preview({ [slot]: s.id }) }));
       }
@@ -234,7 +234,7 @@ function buildShop() {
     const h = document.createElement('div'); h.className = 'subhead'; h.textContent = t('pets'); grid.appendChild(h);
     for (const p of PETS) {
       const owned = save.owned.pet.includes(p.id), eq = save.equip.pet === p.id;
-      grid.appendChild(itemCard({ thumb: `<div class="ico" style="background:rgba(255,255,255,.15)">${p.icon}</div>`, name: p.name, owned, equipped: eq, price: p.price, removable: true, legend: p.price >= 3000,
+      grid.appendChild(itemCard({ thumb: `<div class="ico" style="background:rgba(255,255,255,.15)">${p.icon}</div>`, name: p.name, owned, equipped: eq, price: p.price, removable: true, legend: p.price >= 40000,
         onBuy: () => buy(p.price, () => { save.owned.pet.push(p.id); save.equip.pet = p.id; }, re),
         onEquip: () => { save.equip.pet = eq ? null : p.id; persist(); re(); } }));
     }
@@ -292,12 +292,13 @@ function updateSpinBtn() {
 }
 function doSpin(paidByAd) {
   if (spinning || needNet()) return;
-  if (paidByAd === true) { /* video watched */ }
-  else if (!freeSpin()) { if (save.coins < SPECIAL.spin) { api.sfx.error(); message(t('notEnough')); return; } save.coins -= SPECIAL.spin; }
+  let mode = 'free';
+  if (paidByAd === true) mode = 'ad';
+  else if (!freeSpin()) { if (save.coins < SPECIAL.spin) { api.sfx.error(); message(t('notEnough')); return; } save.coins -= SPECIAL.spin; mode = 'coins'; }
   else save.spin.last = todayStr();
   persist(); updateWallets();
   spinning = true;
-  const idx = spinWheel(), n = SPIN_PRIZES.length, seg = 360 / n;
+  const idx = spinWheel(mode), n = SPIN_PRIZES.length, seg = 360 / n;
   const target = 360 - (idx + 0.5) * seg;
   wheelAngle += 360 * 5 + ((target - (wheelAngle % 360)) + 360) % 360;
   $('wheel').style.transform = `rotate(${wheelAngle}deg)`;
@@ -391,9 +392,6 @@ function buildSettings() {
   const slider = (k, label, min, max, step) => { const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = s[k]; i.addEventListener('input', () => { s[k] = Number(i.value); after(k); }); row(label, i); };
   const link = (label, fn, cls = '') => { const b = document.createElement('button'); b.className = `linkbtn ${cls}`; b.textContent = label; click(b, fn); body.appendChild(b); return b; };
 
-  sec('s_language');
-  { const box = document.createElement('div'); box.className = 'opts'; body.appendChild(box);
-    LANGS.forEach(([code, name]) => { const b = document.createElement('button'); b.className = `opt${lang() === code ? ' on' : ''}`; b.textContent = name; click(b, () => { s.lang = code; after('lang'); buildSettings(); }); box.appendChild(b); }); }
   sec('s_sound'); toggle('music', t('music')); slider('musicVol', t('musicVol'), 0, 1, 0.05); toggle('sfx', t('sfx')); slider('sfxVol', t('sfxVol'), 0, 1, 0.05); toggle('vibe', t('vibe'));
   sec('s_controls'); choice('control', t('controls'), ['drag', 'joystick']); slider('sens', t('sens'), 5, 14, 0.5); choice('jump', t('jumpBy'), ['tap', 'swipe', 'button']); choice('difficulty', t('difficultyLbl'), ['easy', 'normal', 'hard']); choice('ballSpeed', t('ballSpeed'), ['slow', 'normal', 'fast']); toggle('ghost', t('ghost')); toggle('reminders', t('reminders'));
   sec('s_graphics'); choice('quality', t('quality'), ['auto', 'low', 'medium', 'high']); toggle('battery', t('battery'));
@@ -797,6 +795,6 @@ export function bootDone() {
     setTimeout(() => $('loading').classList.add('hidden'), 450);
     // Daily gift reminder on first open of the day
     if (giftAvailable() && save.stats.levels > 0) setTimeout(() => message(t('dailyGift') + ' 🎁', 2200), 800);
-  }, 1100);
+  }, Math.max(300, 4100 - performance.now())); // the loading screen shows for about 4 seconds (2027 badge, then the bar)
 }
 export { lang };

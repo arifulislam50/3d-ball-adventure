@@ -105,6 +105,12 @@ export class Trail {
       case 'candy': return (Math.floor(i / 3) % 2) ? c.setRGB(1, 1, 1) : c.setRGB(1, 0.3, 0.6);
       case 'bd': return (i % 6 < 2) ? c.setRGB(0.95, 0.15, 0.25) : c.setRGB(0, 0.65, 0.32);
       case 'galaxy': return c.setHSL(0.72 + Math.sin(t * 2 + f * 5) * 0.08, 0.9, 0.55);
+      case 'aurora': return c.setHSL(0.42 + Math.sin(t * 1.5 + f * 4) * 0.14, 1, 0.6);
+      case 'lava': return c.setRGB(1, 0.85 - f * 0.6, 0.25 - f * 0.25);
+      case 'mint': return c.setRGB(0.72 - f * 0.5, 1, 0.88 - f * 0.25);
+      case 'sakura': return c.setRGB(1, 0.84 - f * 0.3, 0.91 - f * 0.15);
+      case 'ocean2': return c.setRGB(0.1 - f * 0.1, 0.72 - f * 0.5, 1 - f * 0.45);
+      case 'royal': return (i % 4 < 2) ? c.setRGB(0.16, 0.1, 0.55) : c.setRGB(1, 0.82, 0.23);
       default: return c.copy(this.color);
     }
   }

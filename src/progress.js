@@ -119,10 +119,12 @@ export function claimGift() {
 
 // ---- Lucky spin ----
 export const freeSpin = () => save.spin.last !== todayStr();
-export function spinWheel() {
-  const total = SPIN_PRIZES.reduce((a, p) => a + p.w, 0);
+// mode: 'free' (30/50), 'ad' (100), 'coins' (30/50, sometimes 100)
+export function spinWheel(mode = 'free') {
+  const w = (p) => (mode === 'ad' ? (p.n === 100 ? 1 : 0) : p.n === 100 ? (mode === 'coins' ? 0.6 : 0) : p.w);
+  const total = SPIN_PRIZES.reduce((a, p) => a + w(p), 0);
   let k = Math.random() * total, idx = 0;
-  for (let i = 0; i < SPIN_PRIZES.length; i++) { k -= SPIN_PRIZES[i].w; if (k <= 0) { idx = i; break; } }
+  for (let i = 0; i < SPIN_PRIZES.length; i++) { k -= w(SPIN_PRIZES[i]); if (k <= 0) { idx = i; break; } }
   return idx;
 }
 export function givePrize(p) {

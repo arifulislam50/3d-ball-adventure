@@ -56,7 +56,80 @@ export const THEMES = {
     top: 0xb8bcc8, side: 0x6a6e7a, bridge: 0x8a96b0, water: 0x000000, island: 0x9a9ea8, ambient: 'stars', planets: true, night: true, below: 'none', kit: 'moon', gravity: 0.5, edge: 0x8ad8ff },
   space: { skyTop: 0x02010a, skyBottom: 0x1a0f3a, fog: 0x0a0820, fogFar: 170, hemi: [0xa0a8ff, 0x101020, 1.3], sun: 1.7,
     top: 0x7a88a8, side: 0x2a3048, bridge: 0x4a5a7a, water: 0x000000, island: 0x5a5a66, ambient: 'stars', planets: true, neon: 0x5ad1ff, edge: 0x5ad1ff, night: true, below: 'none', gravity: 0.62 },
+  // ---- 2027 edition: American worlds ----
+  canyon: { skyTop: 0x4a8ad8, skyBottom: 0xffd8a8, fog: 0xf0b88a, fogFar: 150, hemi: [0xfff0e0, 0x8a4a2a, 1.9], sun: 2.4, sunColor: 0xfff0c8,
+    top: 0xd8784a, side: 0xa8482a, bridge: 0x8a5a3a, water: 0xb8603a, island: 0xc8683a, clouds: true, birds: true, below: 'dunes', kit: 'canyon' },
+  wildwest: { skyTop: 0x5aa0e0, skyBottom: 0xffe8b8, fog: 0xf0d8a8, fogFar: 150, hemi: [0xfff4e0, 0x8a6a3a, 1.9], sun: 2.4, sunColor: 0xfff0c0,
+    top: 0xd8b070, side: 0x9a6a3a, bridge: 0x7a4a22, water: 0xd8b070, island: 0xd0a060, clouds: true, birds: true, below: 'dunes', kit: 'wildwest' },
+  bigcity: { skyTop: 0x6aa8e8, skyBottom: 0xe8f0ff, fog: 0xd0dcf0, fogFar: 150, hemi: [0xf4f8ff, 0x5a606a, 1.8], sun: 2.2,
+    top: 0x8a929e, side: 0x5a606a, bridge: 0xffc83a, water: 0x3a6a9a, island: 0x6a727e, clouds: true, below: 'water', kit: 'bigcity', edge: 0xffd23a },
+  vegas: { skyTop: 0x0a0420, skyBottom: 0x5a1a6a, fog: 0x2a1040, fogFar: 120, hemi: [0xff9ae8, 0x1a1030, 1.2], sun: 0.8,
+    top: 0x3a2a4a, side: 0x1a1028, bridge: 0xffd23a, water: 0x100820, island: 0x2a1a3a, ambient: 'stars', neon: 0xff3ad8, edge: 0xffd23a, night: true, below: 'water', kit: 'vegas' },
+  hawaii: { skyTop: 0x2ab0ff, skyBottom: 0xe8fff8, fog: 0xc8f0f0, fogFar: 160, hemi: [0xffffff, 0x4a8a5a, 1.9], sun: 2.5,
+    top: 0x6ad86a, side: 0x3a2a22, bridge: 0xa87a4a, water: 0x10c8d8, island: 0xf0e0b0, clouds: true, birds: true, below: 'water', kit: 'hawaii' },
+  route66: { skyTop: 0x3a8ae8, skyBottom: 0xffe0c0, fog: 0xf0d0b0, fogFar: 150, hemi: [0xfff0e0, 0x8a5a3a, 1.9], sun: 2.4,
+    top: 0x4a4a52, side: 0xb8683a, bridge: 0xe8e8e8, water: 0xd89a5a, island: 0xd8925a, clouds: true, birds: true, below: 'dunes', kit: 'route66', edge: 0xffd23a },
+  yellowstone: { skyTop: 0x5ab0e8, skyBottom: 0xf0f8ff, fog: 0xd8e8f0, fogFar: 140, hemi: [0xf4fff4, 0x4a6a3a, 1.9], sun: 2.2,
+    top: 0x6aa84a, side: 0x6a4a2a, bridge: 0x8a6a3a, water: 0x3ac8c8, island: 0x5a9a3a, clouds: true, birds: true, below: 'water', kit: 'yellowstone' },
+  studio: { skyTop: 0x3a2a6a, skyBottom: 0xffb88a, fog: 0xd89aa0, fogFar: 140, hemi: [0xffe0d8, 0x4a2a3a, 1.7], sun: 2.0, sunColor: 0xffd0a0,
+    top: 0xd8c8a8, side: 0x8a2a2a, bridge: 0xd4142a, water: 0x3a3050, island: 0xc8b898, below: 'water', kit: 'studio', edge: 0xffd23a },
+  rocket: { skyTop: 0x3a7ae8, skyBottom: 0xf0f4ff, fog: 0xdce6f4, fogFar: 160, hemi: [0xffffff, 0x6a6e78, 1.9], sun: 2.3,
+    top: 0xc8ccd4, side: 0x6a6e78, bridge: 0xff6a2a, water: 0x2a7ab8, island: 0x9aa0a8, clouds: true, below: 'water', kit: 'rocket', edge: 0xff6a2a },
+  goldenbay: { skyTop: 0x8ab8e0, skyBottom: 0xf0f0f0, fog: 0xe0e4ea, fogNear: 20, fogFar: 120, hemi: [0xffffff, 0x5a6a6a, 1.8], sun: 1.9,
+    top: 0x8a9a7a, side: 0x5a5a5a, bridge: 0xd8502a, water: 0x3a6a8a, island: 0x7a9a6a, clouds: true, birds: true, below: 'water', kit: 'goldenbay' },
+  countryside: { skyTop: 0x4aa8ff, skyBottom: 0xf0fae0, fog: 0xdcf0d0, fogFar: 150, hemi: [0xfffff0, 0x4f7a35, 1.9], sun: 2.3,
+    top: 0x8ad85a, side: 0x8a5a2a, bridge: 0xb03a2a, water: 0x4aa0d8, island: 0x7cc84a, clouds: true, birds: true, below: 'water', kit: 'countryside' },
+  suburb: { skyTop: 0x5ab8ff, skyBottom: 0xf8f8ff, fog: 0xe0f0ff, fogFar: 150, hemi: [0xffffff, 0x5a8a4a, 1.9], sun: 2.3,
+    top: 0x7ed06a, side: 0x9a8a7a, bridge: 0xf0f0f0, water: 0x5ab0e0, island: 0x7ed06a, clouds: true, birds: true, below: 'water', kit: 'suburb' },
+  farm: { skyTop: 0x6ab0f0, skyBottom: 0xfff0c8, fog: 0xf4e4c0, fogFar: 150, hemi: [0xfff8e0, 0x7a6a2a, 1.9], sun: 2.3, sunColor: 0xfff0c0,
+    top: 0xe8c85a, side: 0x8a5a2a, bridge: 0xb0703a, water: 0x5aa0c8, island: 0xc8b04a, clouds: true, birds: true, below: 'water', kit: 'farm' },
+  flowervalley: { skyTop: 0x7ab8ff, skyBottom: 0xfff0fa, fog: 0xffe6f2, fogFar: 150, hemi: [0xfff8ff, 0x5a8a4a, 1.9], sun: 2.2,
+    top: 0x8ae07a, side: 0x7a5a3a, bridge: 0xffb3d9, water: 0x6ac0e8, island: 0x9ae88a, clouds: true, birds: true, ambient: 'petals', below: 'water', kit: 'flowers' },
+  lakeside: { skyTop: 0x4a98e0, skyBottom: 0xe0f4ff, fog: 0xd0e8f4, fogFar: 150, hemi: [0xf4fbff, 0x3a6a3a, 1.9], sun: 2.2,
+    top: 0x6ab85a, side: 0x6a4a2a, bridge: 0x9a6a3a, water: 0x2a7ab8, island: 0x5aa84a, clouds: true, birds: true, below: 'water', kit: 'lakeside' },
+  boardwalk: { skyTop: 0x2aa0ff, skyBottom: 0xfff8e0, fog: 0xe0f4ff, fogFar: 160, hemi: [0xffffff, 0xc8a070, 1.9], sun: 2.5,
+    top: 0xc8a070, side: 0x8a6a4a, bridge: 0xe8d0a0, water: 0x1ab0d8, island: 0xf5deaa, clouds: true, birds: true, below: 'water', kit: 'boardwalk' },
+  mountaintown: { skyTop: 0x5a98e0, skyBottom: 0xf0f6ff, fog: 0xdce8f4, fogFar: 150, hemi: [0xffffff, 0x5a6a5a, 1.9], sun: 2.2,
+    top: 0x7aa86a, side: 0x7a6a5a, bridge: 0x8a5a3a, water: 0x4a90c0, island: 0x6a9a5a, clouds: true, birds: true, below: 'water', kit: 'mountain' },
+  orchard: { skyTop: 0x6ab8f8, skyBottom: 0xfff8e8, fog: 0xf0f4e0, fogFar: 150, hemi: [0xfffff0, 0x5a7a3a, 1.9], sun: 2.3,
+    top: 0x9ad06a, side: 0x8a5a2a, bridge: 0xc8402a, water: 0x5ab0d8, island: 0x8ac85a, clouds: true, birds: true, below: 'water', kit: 'orchard' },
+  bayou: { skyTop: 0x6a8a7a, skyBottom: 0xd8e0b8, fog: 0xa8b890, fogNear: 18, fogFar: 100, hemi: [0xe8f0d8, 0x2a3a22, 1.6], sun: 1.6,
+    top: 0x5a7a3a, side: 0x4a3a28, bridge: 0x6a5a3a, water: 0x3a5a3a, island: 0x4a6a32, ambient: 'fireflies', birds: true, below: 'water', kit: 'bayou' },
+  redwood: { skyTop: 0x4a90c8, skyBottom: 0xd8ecd8, fog: 0xa8c8a8, fogNear: 20, fogFar: 110, hemi: [0xf0fff0, 0x2a4a2a, 1.7], sun: 1.9,
+    top: 0x5a8a4a, side: 0x7a3a22, bridge: 0x8a4a2a, water: 0x3a7a6a, island: 0x4a7a3a, birds: true, below: 'water', kit: 'redwood' },
+  snowcabin: { skyTop: 0x6aa0e0, skyBottom: 0xf4f8ff, fog: 0xe8f0fa, fogFar: 130, hemi: [0xffffff, 0x7a8aa8, 2.0], sun: 2.0,
+    top: 0xf4faff, side: 0x8a6a4a, bridge: 0xa86a3a, water: 0x7ab8e0, island: 0xf4faff, clouds: true, ambient: 'snow', below: 'water', kit: 'snowcabin' },
+  downtown: { skyTop: 0x2a3a7a, skyBottom: 0xff9a6a, fog: 0xc87a7a, fogFar: 130, hemi: [0xffd8c0, 0x2a2a3a, 1.6], sun: 1.8, sunColor: 0xffc890,
+    top: 0x5a5e6a, side: 0x3a3e48, bridge: 0xffc83a, water: 0x2a3a5a, island: 0x4a4e5a, below: 'water', kit: 'downtown', edge: 0xffd23a, neon: 0xffa040 },
+  harbor: { skyTop: 0x4a9ae8, skyBottom: 0xf0f8ff, fog: 0xd8ecf8, fogFar: 160, hemi: [0xffffff, 0x5a5048, 1.9], sun: 2.3,
+    top: 0x9a8a72, side: 0x5a5048, bridge: 0x8a6a4a, water: 0x1a6ab0, island: 0xb0a080, clouds: true, birds: true, below: 'water', kit: 'harbor' },
+  prairie: { skyTop: 0x5aa8f0, skyBottom: 0xfff4d0, fog: 0xf4ecd0, fogFar: 160, hemi: [0xfffff0, 0x7a6a3a, 1.9], sun: 2.4,
+    top: 0xc8c060, side: 0x8a6a3a, bridge: 0x9a7a4a, water: 0x6ab0d0, island: 0xb8b050, clouds: true, birds: true, below: 'water', kit: 'prairie' },
+  fairground: { skyTop: 0x7a9aff, skyBottom: 0xffe8f0, fog: 0xf4e4f0, fogFar: 150, hemi: [0xffffff, 0x6a6a4a, 1.9], sun: 2.3,
+    top: 0x8ad86a, side: 0x8a4a3a, bridge: 0xff5a5a, water: 0x5ab0e8, island: 0x8ad86a, clouds: true, birds: true, below: 'water', kit: 'fair', edge: 0xffd23a },
 };
+
+// ---- Night versions (levels 301-600): same scenery under a dark sky with stars. Worlds that are already dark get new colours. ----
+const mixC = (a, b, t) => { const A = new THREE.Color(a), B = new THREE.Color(b); return A.lerp(B, t).getHex(); };
+const hueC = (a, dh) => { const c = new THREE.Color(a), h = {}; c.getHSL(h); return c.setHSL((h.h + dh + 1) % 1, h.s, h.l).getHex(); };
+for (const id of Object.keys(THEMES)) {
+  const T = THEMES[id];
+  let N;
+  if (T.night) {
+    const keys = ['skyTop', 'skyBottom', 'fog', 'top', 'side', 'bridge', 'water', 'island', 'neon', 'edge'];
+    N = { ...T, hemi: [hueC(T.hemi[0], 0.35), T.hemi[1], T.hemi[2]] };
+    for (const k of keys) if (T[k] !== undefined) N[k] = hueC(T[k], 0.35);
+  } else {
+    N = { ...T, skyTop: mixC(T.skyTop, 0x02041a, 0.88), skyBottom: mixC(T.skyBottom, 0x16204a, 0.78), fog: mixC(T.fog, 0x0c1430, 0.8),
+      fogFar: Math.round(T.fogFar * 0.92), hemi: [mixC(T.hemi[0], 0x8a9aff, 0.55), mixC(T.hemi[1], 0x050510, 0.6), T.hemi[2] * 0.62], sun: T.sun * 0.45,
+      sunColor: 0xe8ecff, top: mixC(T.top, 0x1a2040, 0.28), side: mixC(T.side, 0x10142a, 0.35), island: mixC(T.island, 0x1a2040, 0.3),
+      water: mixC(T.water, 0x050a20, 0.55), cloudColor: 0x4a5478, birds: false, stars: true, night: true, edge: T.edge || 0xffe9a0 };
+    if (T.ambient === 'petals' || T.ambient === 'leaves') N.ambient = 'fireflies';
+  }
+  N.base = id;
+  THEMES[id + '_n'] = N;
+}
+const baseOf = (id) => (THEMES[id] && THEMES[id].base) || id;
 
 const mat = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.8, ...o });
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -147,7 +220,7 @@ export function buildEnvironment(scene, themeId, quality) {
   disposables.push(sky.geometry, skyMat);
   anim.push((dt, t, b) => sky.position.copy(b));
 
-  if (themeId !== 'ocean') {
+  if (baseOf(themeId) !== 'ocean') {
     const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: roundSprite(T.night ? '#f4f1ff' : '#fff6c8', !T.night), color: T.sunColor || 0xffffff, fog: false, depthWrite: false }));
     sunSprite.scale.set(T.night ? 22 : 46, T.night ? 22 : 46, 1); root.add(sunSprite); disposables.push(sunSprite.material);
     anim.push((dt, t, b) => sunSprite.position.set(b.x - 60, b.y + 70, b.z - 260));
@@ -195,7 +268,7 @@ export function buildEnvironment(scene, themeId, quality) {
     for (let i = 0; i < (low ? 4 : 8); i++) {
       const g = new THREE.Group(); let flap;
       if (T.birds) {
-        const m = mat(themeId === 'desert' ? 0x5a3a2a : 0x2b2b3a, { roughness: 1 }); const wg = new THREE.BoxGeometry(1.1, 0.06, 0.35); disposables.push(m, wg);
+        const m = mat(baseOf(themeId) === 'desert' ? 0x5a3a2a : 0x2b2b3a, { roughness: 1 }); const wg = new THREE.BoxGeometry(1.1, 0.06, 0.35); disposables.push(m, wg);
         const lp = new THREE.Group(), rp = new THREE.Group(), l = new THREE.Mesh(wg, m), r = new THREE.Mesh(wg, m);
         l.position.x = -0.5; r.position.x = 0.5; lp.add(l); rp.add(r); g.add(lp, rp);
         flap = (t, ph) => { const f = Math.sin(t * 9 + ph) * 0.6; lp.rotation.z = f; rp.rotation.z = -f; };
@@ -272,7 +345,7 @@ function themeMats(themeId) {
     crumble: mat(0xc9a36a, { roughness: 1 }),
     edge: mat(T.edge || 0xffffff, T.edge ? { emissive: T.edge, emissiveIntensity: 0.9 } : { roughness: 0.5 }),
     island: mat(T.island), dirt: mat(T.side), trunk: mat(0x8b5737), leafA: mat(0x3fb36a), leafB: mat(0x6bd36a),
-    flowerR: mat(0xff6b8a), flowerY: mat(0xffe14a), cactus: mat(0x3f9e4f), rock: mat(themeId === 'desert' ? 0xd49a5a : 0x9aa3ad),
+    flowerR: mat(0xff6b8a), flowerY: mat(0xffe14a), cactus: mat(0x3f9e4f), rock: mat(baseOf(themeId) === 'desert' ? 0xd49a5a : 0x9aa3ad),
     pyramid: mat(0xe0b06a), snow: mat(0xffffff, { roughness: 0.6 }), pine: mat(0x2f7d5a), crystal: mat(0x9ee8ff, { emissive: 0x58d0ff, emissiveIntensity: 0.6, roughness: 0.2 }),
     carrot: mat(0xff8a1a), building: new THREE.MeshStandardMaterial({ map: windowTexture(), emissive: 0xffffff, roughness: 0.7, emissiveIntensity: 0.9 }),
     stick: mat(0xffffff, { roughness: 0.4 }), candyA: mat(0xff4f9a, { roughness: 0.3 }), candyB: mat(0x4ad6ff, { roughness: 0.3 }), candyC: mat(0xffe14a, { roughness: 0.3 }), candyD: mat(0x7ee37a, { roughness: 0.3 }),
@@ -291,6 +364,8 @@ function themeMats(themeId) {
 const cmCache = new Map();
 const cm = (hex, o = {}) => { const k = hex + JSON.stringify(o); if (!cmCache.has(k)) cmCache.set(k, mat(hex, o)); return cmCache.get(k); };
 const glowM = (hex, i = 0.9) => cm(hex, { emissive: hex, emissiveIntensity: i, roughness: 0.4 });
+let WIN = null; // lit windows for the city worlds
+const winMat = () => { if (!WIN) { const t = windowTexture(); WIN = new THREE.MeshStandardMaterial({ map: t, emissiveMap: t, emissive: 0xffffff, emissiveIntensity: 0.8, roughness: 0.7 }); } return WIN; };
 
 // Scenery recipes for the newer worlds. (b = batch, ty = top of the little island)
 function kitItem(b, kit, x, ty, z, r, side) {
@@ -302,6 +377,11 @@ function kitItem(b, kit, x, ty, z, r, side) {
   const pumpkin = () => { b.add(G.sph, cm(0xff8a1a, { roughness: 0.6 }), V(x, ty + 0.35, z), E(), V(0.5, 0.38, 0.5)); b.add(G.cyl, cm(0x3a6a2a), V(x, ty + 0.78, z), E(), V(0.05, 0.18, 0.05)); };
   const gift = (col, rib) => { b.add(G.box, cm(col, { roughness: 0.4 }), V(x, ty + 0.3, z), E(0, r * 3, 0), V(0.6, 0.6, 0.6)); b.add(G.box, cm(rib), V(x, ty + 0.3, z), E(0, r * 3, 0), V(0.64, 0.62, 0.12)); b.add(G.box, cm(rib), V(x, ty + 0.3, z), E(0, r * 3, 0), V(0.12, 0.62, 0.64)); };
   const mush = (cap) => { b.add(G.cyl, cm(0xf2ead8), V(x, ty + 0.35, z), E(), V(0.12, 0.7, 0.12)); b.add(G.half, glowM(cap, 0.6), V(x, ty + 0.7, z), E(), V(0.5, 0.35, 0.5)); };
+  const saguaro = () => { b.add(G.cyl, cm(0x3f9e4f), V(x, ty + 0.9, z), E(), V(0.22, 1.8, 0.22)); b.add(G.cyl, cm(0x3f9e4f), V(x + 0.35, ty + 0.95, z), E(0, 0, Math.PI / 2), V(0.12, 0.4, 0.12)); b.add(G.cyl, cm(0x3f9e4f), V(x + 0.52, ty + 1.25, z), E(), V(0.12, 0.6, 0.12)); b.add(G.cyl, cm(0x3f9e4f), V(x - 0.3, ty + 1.2, z), E(0, 0, Math.PI / 2), V(0.11, 0.3, 0.11)); b.add(G.cyl, cm(0x3f9e4f), V(x - 0.43, ty + 1.45, z), E(), V(0.11, 0.5, 0.11)); };
+  const tower = (col, h) => { const tx = x + side * (5 + r * 8), w = 2.4 + r * 2.4; b.add(G.box, winMat(), V(tx, -9 + h / 2, z), E(), V(w, h, w)); b.add(G.box, cm(col), V(tx, -9 + h + 0.3, z), E(), V(w + 0.3, 0.6, w + 0.3)); };
+  const car = (col) => { b.add(G.box, cm(col, { roughness: 0.4 }), V(x, ty + 0.3, z), E(0, 0.3, 0), V(0.55, 0.3, 1.1)); b.add(G.box, cm(col, { roughness: 0.4 }), V(x, ty + 0.55, z - 0.05), E(0, 0.3, 0), V(0.5, 0.25, 0.6)); b.add(G.box, cm(0x9ad8ff, { roughness: 0.2 }), V(x, ty + 0.56, z - 0.05), E(0, 0.3, 0), V(0.52, 0.18, 0.4)); for (const dz of [-0.35, 0.35]) b.add(G.cyl, cm(0x1a1a1a), V(x, ty + 0.15, z + dz), E(0, 0.3, Math.PI / 2), V(0.15, 0.6, 0.15)); };
+  const lamp = (col) => { b.add(G.cyl, cm(0x2a2a2a), V(x, ty + 1.1, z), E(), V(0.05, 2.2, 0.05)); b.add(G.box, cm(0x2a2a2a), V(x + 0.2, ty + 2.2, z), E(), V(0.45, 0.05, 0.05)); b.add(G.sph, glowM(col, 1.2), V(x + 0.38, ty + 2.12, z), E(), V(0.12, 0.1, 0.12)); };
+  const fence = (col) => { for (let k = 0; k < 4; k++) b.add(G.box, cm(col), V(x + (k - 1.5) * 0.4, ty + 0.3, z), E(), V(0.07, 0.6, 0.07)); for (const hy of [0.22, 0.45]) b.add(G.box, cm(col), V(x, ty + hy, z), E(), V(1.3, 0.06, 0.04)); };
   const pine = (leaf, snow) => { b.add(G.cyl, cm(0x6a4a2a), V(x, ty + 0.3, z), E(), V(0.13, 0.6, 0.13)); b.add(G.cone, cm(leaf), V(x, ty + 1.2, z), E(), V(0.8, 1.6, 0.8)); if (snow) b.add(G.cone, cm(0xffffff), V(x, ty + 1.8, z), E(), V(0.45, 0.6, 0.45)); };
   switch (kit) {
     case 'village':
@@ -374,6 +454,165 @@ function kitItem(b, kit, x, ty, z, r, side) {
       else if (r < 0.7) { b.add(G.cyl, cm(0xffffff), V(x, ty + 0.6, z), E(), V(0.05, 1.2, 0.05)); b.add(G.disc, cm([0xff4f9a, 0x4ad6ff, 0xffe14a][Math.floor(r * 30) % 3]), V(x, ty + 1.3, z), E(Math.PI / 2, 0, 0), V(0.45, 0.1, 0.45)); }
       else crystal(0xff9af0, 0.5);
       break;
+    // ---------- 2027 edition: American worlds ----------
+    case 'canyon':
+      if (r < 0.3) { const mx = x + side * (10 + r * 12), h = 9 + r * 10; b.add(G.box, cm(0xc8582a, { roughness: 1 }), V(mx, -9 + h / 2, z - 8), E(0, r * 3, 0), V(6 + r * 5, h, 6)); b.add(G.box, cm(0xe08a5a, { roughness: 1 }), V(mx, -9 + h + 0.4, z - 8), E(0, r * 3, 0), V(6.4 + r * 5, 0.8, 6.4)); }
+      else if (r < 0.55) { b.add(G.dodec, cm(0xb8502a, { roughness: 1 }), V(x, ty + 0.5, z), E(), V(0.7, 0.6, 0.7)); b.add(G.dodec, cm(0xe0905a, { roughness: 1 }), V(x, ty + 1.2, z), E(0, 1, 0), V(0.55, 0.5, 0.55)); b.add(G.dodec, cm(0xb8502a, { roughness: 1 }), V(x, ty + 1.75, z), E(), V(0.42, 0.4, 0.42)); }
+      else if (r < 0.8) saguaro();
+      else rock(0xa8583a, 0.7);
+      break;
+    case 'wildwest':
+      if (r < 0.3) { b.add(G.box, cm(0xa8743a), V(x, ty + 0.55, z), E(), V(1.3, 1.1, 1)); b.add(G.box, cm(0x8a5a2a), V(x, ty + 1.3, z + 0.48), E(), V(1.4, 0.6, 0.06)); b.add(G.box, cm(0xffd23a), V(x, ty + 1.3, z + 0.52), E(), V(0.9, 0.22, 0.02)); b.add(G.box, cm(0x5a3a1a), V(x, ty + 0.3, z + 0.51), E(), V(0.32, 0.55, 0.02)); }
+      else if (r < 0.5) saguaro();
+      else if (r < 0.7) { b.add(G.cyl, cm(0x8a5a2a), V(x, ty + 0.35, z), E(), V(0.3, 0.7, 0.3)); b.add(G.torus, cm(0x3a2a1a), V(x, ty + 0.2, z), E(Math.PI / 2), V(0.31, 0.31, 0.31)); b.add(G.torus, cm(0x3a2a1a), V(x, ty + 0.55, z), E(Math.PI / 2), V(0.31, 0.31, 0.31)); }
+      else if (r < 0.85) { b.add(G.torus, cm(0x7a4a22), V(x, ty + 0.5, z), E(0, 0.4, 0), V(0.45, 0.45, 0.3)); b.add(G.cyl, cm(0x7a4a22), V(x, ty + 0.5, z), E(0, 0.4, Math.PI / 2), V(0.04, 0.85, 0.04)); }
+      else { for (const dx of [-0.35, 0.35]) for (const dz of [-0.35, 0.35]) b.add(G.cyl, cm(0x6a4a2a), V(x + dx, ty + 0.8, z + dz), E(), V(0.06, 1.6, 0.06)); b.add(G.cyl, cm(0x9a6a3a), V(x, ty + 1.9, z), E(), V(0.55, 0.7, 0.55)); b.add(G.cone, cm(0x6a4a2a), V(x, ty + 2.45, z), E(), V(0.6, 0.4, 0.6)); }
+      break;
+    case 'bigcity':
+      if (r < 0.5) tower(0x8a9aaa, 8 + r * 26);
+      else if (r < 0.7) car(0xffc800);
+      else if (r < 0.85) lamp(0xfff0b0);
+      else { b.add(G.cyl, cm(0xd4142a), V(x, ty + 0.3, z), E(), V(0.16, 0.6, 0.16)); b.add(G.sph, cm(0xd4142a), V(x, ty + 0.62, z), E(), V(0.17, 0.12, 0.17)); }
+      break;
+    case 'vegas':
+      if (r < 0.45) { tower(0x2a1a3a, 10 + r * 24); b.add(G.box, glowM([0xff3ad8, 0xffd23a, 0x3affe8][Math.floor(r * 30) % 3], 1.1), V(x + side * (5 + r * 8), -9 + 10 + r * 24 + 1.2, z), E(), V(3.4, 1.4, 0.4)); }
+      else if (r < 0.7) { b.add(G.cyl, cm(0x3a3a4a), V(x, ty + 1, z), E(), V(0.06, 2, 0.06)); b.add(G.box, glowM([0xff3ad8, 0x3affe8, 0xffd23a, 0xff5a3a][Math.floor(r * 40) % 4], 1.2), V(x, ty + 2.1, z), E(0, r * 2, 0), V(1.1, 0.55, 0.1)); }
+      else if (r < 0.85) palm(2.2);
+      else { b.add(G.box, cm(0xffffff, { roughness: 0.3 }), V(x, ty + 0.35, z), E(0, r * 4, 0), V(0.6, 0.6, 0.6)); for (let k = 0; k < 3; k++) b.add(G.sph, cm(0xd4142a), V(x - 0.15 + k * 0.15, ty + 0.66, z - 0.15 + k * 0.15), E(), V(0.06, 0.03, 0.06)); }
+      break;
+    case 'hawaii':
+      if (r < 0.45) palm(2.4);
+      else if (r < 0.65) { b.add(G.ico, cm(0x2f8a3a), V(x, ty + 0.35, z), E(), V(0.6, 0.45, 0.6)); for (let k = 0; k < 4; k++) b.add(G.sph, cm([0xff3a5a, 0xffd23a, 0xff7ac8][k % 3]), V(x + Math.cos(k * 1.6) * 0.45, ty + 0.55, z + Math.sin(k * 1.6) * 0.45), E(), V(0.16, 0.12, 0.16)); }
+      else if (r < 0.8) b.add(G.box, cm([0xff5a3a, 0x3ad8ff, 0xffd23a][Math.floor(r * 30) % 3], { roughness: 0.4 }), V(x, ty + 0.8, z), E(0.1, r * 3, 0.15), V(0.42, 1.6, 0.1));
+      else if (r < 0.95) { b.add(G.cyl, cm(0x7a4a22), V(x, ty + 0.7, z), E(), V(0.07, 1.4, 0.07)); b.add(G.sph, glowM(0xff8a1a, 1.2), V(x, ty + 1.5, z), E(), V(0.16, 0.24, 0.16)); }
+      else { const vx = x + side * 18; b.add(G.cone, cm(0x3a2a22), V(vx, -4, z - 20), E(), V(9, 11, 9)); b.add(G.sph, glowM(0xff5a00, 1), V(vx, 1.4, z - 20), E(), V(1.4, 0.5, 1.4)); }
+      break;
+    case 'route66':
+      if (r < 0.3) car([0x3ad8c8, 0xd4142a, 0xffe14a][Math.floor(r * 30) % 3]);
+      else if (r < 0.5) { b.add(G.cyl, cm(0x8a8a8a), V(x, ty + 0.8, z), E(), V(0.05, 1.6, 0.05)); b.add(G.disc, cm(0xffffff), V(x, ty + 1.6, z + 0.06), E(Math.PI / 2, 0, 0), V(0.45, 0.05, 0.45)); b.add(G.box, cm(0x1a1a1a), V(x, ty + 1.6, z + 0.1), E(), V(0.35, 0.12, 0.02)); }
+      else if (r < 0.7) { b.add(G.box, cm(0xd4142a), V(x, ty + 0.55, z), E(), V(0.45, 1.1, 0.35)); b.add(G.box, cm(0xffffff), V(x, ty + 1.15, z), E(), V(0.5, 0.2, 0.4)); b.add(G.cyl, cm(0x1a1a1a), V(x + 0.3, ty + 0.6, z), E(0, 0, 0.3), V(0.03, 0.6, 0.03)); }
+      else if (r < 0.85) saguaro();
+      else { b.add(G.cyl, cm(0x6a4a2a), V(x, ty + 1.6, z), E(), V(0.07, 3.2, 0.07)); b.add(G.box, cm(0x6a4a2a), V(x, ty + 2.9, z), E(), V(1.1, 0.07, 0.07)); }
+      break;
+    case 'yellowstone':
+      if (r < 0.4) pine(0x2f6a3a, false);
+      else if (r < 0.6) { b.add(G.half, cm(0xe8e0d0), V(x, ty, z), E(), V(0.5, 0.3, 0.5)); b.add(G.cyl, cm(0xffffff, { transparent: true, opacity: 0.55 }), V(x, ty + 1.6, z), E(), V(0.18, 3, 0.18)); b.add(G.sph, cm(0xffffff, { transparent: true, opacity: 0.5 }), V(x, ty + 3.2, z), E(), V(0.5, 0.4, 0.5)); }
+      else if (r < 0.8) { b.add(G.box, cm(0x4a2e1a), V(x, ty + 0.45, z), E(0, r * 4, 0), V(0.9, 0.55, 0.45)); b.add(G.sph, cm(0x3a2412), V(x + 0.5, ty + 0.55, z), E(), V(0.3, 0.32, 0.28)); b.add(G.ico, cm(0x5a3a22), V(x + 0.1, ty + 0.75, z), E(), V(0.45, 0.35, 0.35)); for (const dz of [-0.15, 0.15]) b.add(G.cone, cm(0xe8e0c8), V(x + 0.6, ty + 0.8, z + dz), E(0, 0, -0.6), V(0.04, 0.18, 0.04)); }
+      else { b.add(G.disc, glowM(0x3ad8e8, 0.5), V(x, ty + 0.03, z), E(), V(0.8, 0.04, 0.8)); b.add(G.torus, cm(0xff9a2a), V(x, ty + 0.04, z), E(Math.PI / 2), V(0.8, 0.8, 0.4)); }
+      break;
+    case 'studio':
+      if (r < 0.3) { b.add(G.cyl, cm(0x2a2a2a), V(x, ty + 0.5, z), E(), V(0.1, 1, 0.1)); b.add(G.cyl, cm(0x3a3a3a), V(x, ty + 1.15, z), E(0.6, 0, 0), V(0.3, 0.55, 0.3)); b.add(G.disc, glowM(0xfff0b0, 1.3), V(x, ty + 1.32, z - 0.25), E(0.6, 0, 0), V(0.26, 0.03, 0.26)); }
+      else if (r < 0.5) { b.add(G.box, cm(0x1a1a1a), V(x, ty + 0.9, z), E(), V(0.6, 0.45, 0.35)); for (const dx of [-0.2, 0.22]) b.add(G.disc, cm(0x2a2a2a), V(x + dx, ty + 1.35, z), E(0, 0, Math.PI / 2), V(0.26, 0.06, 0.26)); b.add(G.cyl, cm(0x3a3a3a), V(x, ty + 0.9, z + 0.3), E(Math.PI / 2), V(0.1, 0.3, 0.1)); for (let k = 0; k < 3; k++) b.add(G.cyl, cm(0x3a3a3a), V(x + Math.cos(k * 2.1) * 0.25, ty + 0.35, z + Math.sin(k * 2.1) * 0.25), E(Math.sin(k * 2.1) * 0.3, 0, -Math.cos(k * 2.1) * 0.3), V(0.03, 0.75, 0.03)); }
+      else if (r < 0.7) { b.add(G.box, cm(0x1a1a1a), V(x, ty + 0.35, z), E(0, r * 2, 0), V(0.7, 0.5, 0.05)); b.add(G.box, cm(0xffffff), V(x, ty + 0.66, z), E(0, r * 2, 0.15), V(0.72, 0.12, 0.05)); }
+      else if (r < 0.9) { for (const dx of [-0.3, 0.3]) b.add(G.cyl, cm(0xd8b030, { metalness: 0.7, roughness: 0.3 }), V(x + dx, ty + 0.4, z), E(), V(0.05, 0.8, 0.05)); b.add(G.cyl, cm(0xd4142a), V(x, ty + 0.7, z), E(0, 0, Math.PI / 2), V(0.03, 0.6, 0.03)); }
+      else { const sx = x + side * 12; b.add(G.box, cm(0xe8dcc8), V(sx, -4, z - 6), E(), V(8, 10, 6)); b.add(G.box, cm(0x8a2a2a), V(sx, 1.4, z - 6), E(), V(8.2, 0.8, 6.2)); }
+      break;
+    case 'rocket':
+      if (r < 0.3) { const rx = x + side * (8 + r * 6); b.add(G.cyl, cm(0xf4f4f4), V(rx, -2, z - 6), E(), V(0.9, 14, 0.9)); b.add(G.cone, cm(0xd4142a), V(rx, 6.2, z - 6), E(), V(0.9, 2.4, 0.9)); for (let k = 0; k < 3; k++) b.add(G.box, cm(0x3a3a4a), V(rx + Math.cos(k * 2.1) * 0.9, -8, z - 6 + Math.sin(k * 2.1) * 0.9), E(0, -k * 2.1, 0), V(0.9, 2, 0.1)); b.add(G.box, cm(0x8a8e98), V(rx + 1.8, -1.5, z - 6), E(), V(0.6, 15, 0.6)); }
+      else if (r < 0.55) { b.add(G.cyl, cm(0xdddddd), V(x, ty + 0.5, z), E(), V(0.08, 1, 0.08)); b.add(G.half, cm(0xf0f0f0, { metalness: 0.3 }), V(x, ty + 1.2, z), E(-0.9, 0, 0), V(0.6, 0.25, 0.6)); }
+      else if (r < 0.75) { b.add(G.cyl, cm(0xff8a2a), V(x, ty + 0.6, z), E(), V(0.4, 1.2, 0.4)); b.add(G.half, cm(0xff8a2a), V(x, ty + 1.2, z), E(), V(0.4, 0.25, 0.4)); }
+      else if (r < 0.9) { b.add(G.box, cm(0xc8ccd4), V(x, ty + 0.9, z), E(), V(0.7, 1.8, 0.7)); b.add(G.box, glowM(0x9ae8ff, 0.6), V(x, ty + 1.6, z + 0.36), E(), V(0.55, 0.3, 0.02)); }
+      else { b.add(G.cyl, cm(0xdddddd), V(x, ty + 0.9, z), E(), V(0.03, 1.8, 0.03)); b.add(G.sph, glowM(0xff3a3a, 1.2), V(x, ty + 1.85, z), E(), V(0.08, 0.08, 0.08)); }
+      break;
+    case 'goldenbay':
+      if (r < 0.25) { const gx = x + side * 14; for (const dz of [-1.2, 1.2]) b.add(G.box, cm(0xd8502a), V(gx + dz, 2, z - 12), E(), V(0.7, 22, 0.7)); for (const hy of [6, 12]) b.add(G.box, cm(0xd8502a), V(gx, hy, z - 12), E(), V(3, 0.6, 0.6)); b.add(G.box, cm(0xd8502a), V(gx, -4, z - 12), E(), V(1, 0.6, 30)); }
+      else if (r < 0.5) { const sx = x + side * 4; b.add(G.box, cm(0xffffff), V(sx, -8.6, z), E(), V(0.6, 0.4, 1.8)); b.add(G.cyl, cm(0x8a6a4a), V(sx, -7.4, z), E(), V(0.04, 2.2, 0.04)); b.add(G.cone, cm(0xf8f8f8), V(sx, -7.2, z + 0.35), E(0, Math.PI / 2, 0), V(0.05, 1.8, 0.7)); }
+      else if (r < 0.7) house([0xa8d8f0, 0xf8c8d8, 0xfff0a8][Math.floor(r * 30) % 3], 0x5a5a6a);
+      else if (r < 0.85) b.add(G.cone, cm(0x1f4a2a), V(x, ty + 1.1, z), E(), V(0.35, 2.2, 0.35));
+      else lamp(0xfff0b0);
+      break;
+    case 'countryside':
+      if (r < 0.25) { b.add(G.box, cm(0xb03a2a), V(x, ty + 0.55, z), E(), V(1.2, 1.1, 0.9)); b.add(G.pyr, cm(0x4a3a3a), V(x, ty + 1.35, z), E(0, Math.PI / 4, 0), V(1.0, 0.55, 1.0)); b.add(G.box, cm(0xffffff), V(x, ty + 0.4, z + 0.46), E(), V(0.5, 0.7, 0.02)); }
+      else if (r < 0.45) { b.add(G.cyl, cm(0xb8bcc4, { metalness: 0.4 }), V(x, ty + 1, z), E(), V(0.4, 2, 0.4)); b.add(G.half, cm(0xb8bcc4, { metalness: 0.4 }), V(x, ty + 2, z), E(), V(0.4, 0.3, 0.4)); }
+      else if (r < 0.65) b.add(G.cyl, cm(0xe8c85a, { roughness: 1 }), V(x, ty + 0.3, z), E(0, 0, Math.PI / 2), V(0.32, 0.6, 0.32));
+      else if (r < 0.8) fence(0xffffff);
+      else tree(0x7a4a22, 0x4aa83a, 0x6ac84a, 1.3);
+      break;
+    case 'suburb':
+      if (r < 0.4) house([0xf8e8c8, 0xc8e0f8, 0xf8d0d0, 0xe0f0c8][Math.floor(r * 40) % 4], [0x8a3a2a, 0x3a4a6a, 0x5a5a5a][Math.floor(r * 30) % 3]);
+      else if (r < 0.55) { b.add(G.cyl, cm(0x8a6a4a), V(x, ty + 0.4, z), E(), V(0.04, 0.8, 0.04)); b.add(G.box, cm(0x3a6ab8), V(x, ty + 0.85, z), E(), V(0.25, 0.2, 0.35)); }
+      else if (r < 0.75) b.add(G.ico, cm(0x3a9a3a), V(x, ty + 0.4, z), E(), V(0.6, 0.45, 0.6));
+      else if (r < 0.9) tree(0x7a4a22, 0x3fa83a, 0x5ac84a, 1.4);
+      else fence(0xffffff);
+      break;
+    case 'farm':
+      if (r < 0.5) for (let k = 0; k < 5; k++) { const cx = x + (k - 2) * 0.28, cz = z + (k % 2) * 0.22; b.add(G.cyl, cm(0x5aa83a), V(cx, ty + 0.6, cz), E(), V(0.04, 1.2, 0.04)); b.add(G.cone, cm(0xffd23a), V(cx + 0.05, ty + 0.85, cz), E(0, 0, -0.3), V(0.06, 0.28, 0.06)); b.add(G.cone, cm(0x6ac84a), V(cx, ty + 1.25, cz), E(), V(0.12, 0.35, 0.12)); }
+      else if (r < 0.65) { b.add(G.cyl, cm(0x7a5a3a), V(x, ty + 0.7, z), E(), V(0.05, 1.4, 0.05)); b.add(G.cyl, cm(0x7a5a3a), V(x, ty + 1, z), E(0, 0, Math.PI / 2), V(0.04, 0.9, 0.04)); b.add(G.sph, cm(0xd8b878), V(x, ty + 1.45, z), E(), V(0.18, 0.2, 0.18)); b.add(G.cone, cm(0x8a5a2a), V(x, ty + 1.7, z), E(), V(0.25, 0.25, 0.25)); b.add(G.box, cm(0x3a6ab8), V(x, ty + 0.95, z), E(), V(0.3, 0.4, 0.15)); }
+      else if (r < 0.8) { b.add(G.box, cm(0x2a9a3a), V(x, ty + 0.45, z), E(0, r * 3, 0), V(0.9, 0.5, 0.5)); b.add(G.box, cm(0x2a9a3a), V(x - 0.2, ty + 0.85, z), E(0, r * 3, 0), V(0.4, 0.4, 0.45)); for (const dx of [-0.35, 0.35]) b.add(G.disc, cm(0x1a1a1a), V(x + dx, ty + 0.3, z + 0.28), E(Math.PI / 2, 0, 0), V(dx < 0 ? 0.32 : 0.2, 0.1, dx < 0 ? 0.32 : 0.2)); }
+      else { b.add(G.box, cm(0xb03a2a), V(x, ty + 0.5, z), E(), V(1, 1, 0.8)); b.add(G.pyr, cm(0x4a3a3a), V(x, ty + 1.25, z), E(0, Math.PI / 4, 0), V(0.85, 0.5, 0.85)); }
+      break;
+    case 'flowers':
+      if (r < 0.6) for (let k = 0; k < 6; k++) { const fx = x + Math.cos(k * 1.05) * 0.45, fz = z + Math.sin(k * 1.05) * 0.45; b.add(G.cyl, cm(0x3a9a3a), V(fx, ty + 0.25, fz), E(), V(0.03, 0.5, 0.03)); b.add(G.sph, cm([0xff7ac8, 0xb07aff, 0xffe14a, 0xffffff, 0xff5a5a][(k + Math.floor(r * 10)) % 5]), V(fx, ty + 0.55, fz), E(), V(0.13, 0.11, 0.13)); }
+      else if (r < 0.8) for (let k = 0; k < 4; k++) { b.add(G.cyl, cm(0x3a9a3a), V(x + (k - 1.5) * 0.3, ty + 0.3, z), E(), V(0.03, 0.6, 0.03)); b.add(G.cone, cm([0xff3a6a, 0xffd23a, 0xff8a1a, 0xb07aff][k]), V(x + (k - 1.5) * 0.3, ty + 0.68, z), E(Math.PI, 0, 0), V(0.12, 0.22, 0.12)); }
+      else tree(0x7a4a22, 0xffb3d1, 0xff8fbf, 1.3);
+      break;
+    case 'lakeside':
+      if (r < 0.35) b.add(G.sph, cm([0xd4142a, 0x2a8a4a, 0xffb52e][Math.floor(r * 30) % 3]), V(x + side * 3, -8.75, z), E(0, 0.3, 0), V(0.35, 0.18, 1.2));
+      else if (r < 0.55) { const dx = x + side * 3; b.add(G.box, cm(0x9a6a3a), V(dx, -8.4, z), E(), V(1.2, 0.12, 3)); for (const pz of [-1.2, 0, 1.2]) for (const px of [-0.5, 0.5]) b.add(G.cyl, cm(0x6a4a2a), V(dx + px, -8.8, z + pz), E(), V(0.07, 0.8, 0.07)); }
+      else if (r < 0.8) pine(0x2a6a3a, false);
+      else house(0x9a6a3a, 0x4a3a2a);
+      break;
+    case 'boardwalk':
+      if (r < 0.2) { const fx = x + side * 14; b.add(G.torus, cm(0xffffff), V(fx, 2, z - 14), E(0, Math.PI / 2, 0), V(6, 6, 6)); for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; b.add(G.box, cm([0xff3a5a, 0xffd23a, 0x3ab8ff, 0x7ee37a][k % 4]), V(fx, 2 + Math.sin(a) * 6, z - 14 + Math.cos(a) * 6), E(), V(0.8, 0.8, 0.8)); } b.add(G.box, cm(0xd8d8d8), V(fx, -4, z - 14), E(), V(0.5, 12, 0.5)); }
+      else if (r < 0.45) { b.add(G.cyl, cm(0xffffff), V(x, ty + 0.8, z), E(), V(0.04, 1.6, 0.04)); b.add(G.cone, cm([0xff3a5a, 0x3ab8ff, 0xffd23a][Math.floor(r * 30) % 3]), V(x, ty + 1.6, z), E(), V(0.85, 0.35, 0.85)); }
+      else if (r < 0.65) { for (const dx of [-0.3, 0.3]) for (const dz of [-0.3, 0.3]) b.add(G.cyl, cm(0xffffff), V(x + dx, ty + 0.6, z + dz), E(), V(0.05, 1.2, 0.05)); b.add(G.box, cm(0xd4142a), V(x, ty + 1.4, z), E(), V(0.8, 0.5, 0.8)); b.add(G.pyr, cm(0xffffff), V(x, ty + 1.85, z), E(0, Math.PI / 4, 0), V(0.7, 0.35, 0.7)); }
+      else if (r < 0.85) palm(2);
+      else { b.add(G.box, cm(0xffffff), V(x, ty + 0.45, z), E(), V(0.8, 0.9, 0.6)); b.add(G.half, cm(0xff9ad0), V(x, ty + 0.9, z), E(), V(0.4, 0.4, 0.3)); }
+      break;
+    case 'mountain':
+      if (r < 0.25) { const mx = x + side * (16 + r * 10); b.add(G.cone, cm(0x6a7a8a, { roughness: 1 }), V(mx, -2, z - 18), E(), V(9, 15, 9)); b.add(G.cone, cm(0xffffff), V(mx, 4.2, z - 18), E(), V(3.4, 3, 3.4)); }
+      else if (r < 0.5) { b.add(G.box, cm(0x9a6a3a), V(x, ty + 0.45, z), E(), V(1, 0.9, 0.8)); b.add(G.pyr, cm(0x5a3a2a), V(x, ty + 1.25, z), E(0, Math.PI / 4, 0), V(0.95, 0.8, 0.95)); b.add(G.box, glowM(0xffe08a, 0.5), V(x, ty + 0.5, z + 0.41), E(), V(0.3, 0.3, 0.02)); }
+      else if (r < 0.8) pine(0x2a5a3a, r < 0.6);
+      else rock(0x8a8e94, 0.7);
+      break;
+    case 'orchard':
+      if (r < 0.65) { tree(0x7a4a22, 0x3f9a3a, 0x5ab84a, 1.2, 1); for (let k = 0; k < 5; k++) b.add(G.sph, cm(0xd4142a, { roughness: 0.4 }), V(x + Math.cos(k * 1.3) * 0.6, ty + 1.5 + Math.sin(k * 2) * 0.25, z + Math.sin(k * 1.3) * 0.6), E(), V(0.1, 0.1, 0.1)); }
+      else if (r < 0.85) { b.add(G.box, cm(0x9a6a3a), V(x, ty + 0.2, z), E(), V(0.6, 0.4, 0.45)); for (let k = 0; k < 4; k++) b.add(G.sph, cm(k % 2 ? 0xd4142a : 0x8ad83a), V(x - 0.18 + (k % 2) * 0.35, ty + 0.45, z - 0.1 + (k > 1 ? 0.2 : 0)), E(), V(0.12, 0.12, 0.12)); }
+      else { b.add(G.box, cm(0x9a6a3a), V(x, ty + 0.4, z), E(), V(0.9, 0.3, 0.55)); for (const dx of [-0.35, 0.35]) b.add(G.disc, cm(0x5a3a1a), V(x + dx, ty + 0.25, z + 0.3), E(Math.PI / 2, 0, 0), V(0.22, 0.06, 0.22)); }
+      break;
+    case 'bayou':
+      if (r < 0.45) { b.add(G.cone, cm(0x5a4a32), V(x, ty + 0.9, z), E(), V(0.4, 1.8, 0.4)); b.add(G.ico, cm(0x3a5a2a), V(x, ty + 2, z), E(), V(1.1, 0.6, 1.1)); for (let k = 0; k < 4; k++) b.add(G.cone, cm(0x8a9a7a), V(x + Math.cos(k * 1.6) * 0.7, ty + 1.45, z + Math.sin(k * 1.6) * 0.7), E(Math.PI, 0, 0), V(0.08, 0.7, 0.08)); }
+      else if (r < 0.65) for (let k = 0; k < 3; k++) b.add(G.disc, cm(0x3a8a3a), V(x + side * (3 + k * 0.8), -8.9, z + k * 0.5), E(), V(0.45, 0.04, 0.45));
+      else if (r < 0.8) { const ax = x + side * 3.5; b.add(G.box, cm(0x3a5a2a), V(ax, -8.85, z), E(0, 0.3, 0), V(0.4, 0.2, 1.8)); b.add(G.box, cm(0x3a5a2a), V(ax, -8.8, z + 1.1), E(0, 0.3, 0), V(0.3, 0.16, 0.6)); for (const dx of [-0.1, 0.1]) b.add(G.sph, cm(0xffe14a), V(ax + dx, -8.68, z + 0.95), E(), V(0.04, 0.04, 0.04)); }
+      else { for (const dx of [-0.4, 0.4]) for (const dz of [-0.35, 0.35]) b.add(G.cyl, cm(0x4a3a28), V(x + dx, ty + 0.4, z + dz), E(), V(0.05, 0.8, 0.05)); b.add(G.box, cm(0x7a6a4a), V(x, ty + 1.1, z), E(), V(1, 0.7, 0.8)); b.add(G.pyr, cm(0x5a4a3a), V(x, ty + 1.65, z), E(0, Math.PI / 4, 0), V(0.85, 0.4, 0.85)); }
+      break;
+    case 'redwood':
+      if (r < 0.6) { b.add(G.cyl, cm(0x8a3a22), V(x, ty + 1.8, z), E(), V(0.32, 3.6, 0.32)); b.add(G.cone, cm(0x1f5a2a), V(x, ty + 4.2, z), E(), V(1.1, 2.6, 1.1)); b.add(G.cone, cm(0x2a6a32), V(x, ty + 3.2, z), E(), V(1.3, 1.6, 1.3)); }
+      else if (r < 0.8) for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; b.add(G.cone, cm(0x3a8a3a), V(x + Math.cos(a) * 0.25, ty + 0.4, z + Math.sin(a) * 0.25), E(Math.sin(a) * 0.9, 0, -Math.cos(a) * 0.9), V(0.15, 0.9, 0.04)); }
+      else { b.add(G.cyl, cm(0x6a4a2a), V(x, ty + 0.25, z), E(0, r * 3, Math.PI / 2), V(0.25, 1.4, 0.25)); b.add(G.half, cm(0xd88a3a), V(x + 0.3, ty + 0.5, z), E(), V(0.15, 0.1, 0.15)); }
+      break;
+    case 'snowcabin':
+      if (r < 0.35) { b.add(G.box, cm(0x7a4a2a), V(x, ty + 0.45, z), E(), V(1.1, 0.9, 0.9)); b.add(G.pyr, cm(0xffffff), V(x, ty + 1.25, z), E(0, Math.PI / 4, 0), V(1.0, 0.7, 1.0)); b.add(G.box, cm(0x5a4a4a), V(x + 0.3, ty + 1.5, z), E(), V(0.15, 0.5, 0.15)); b.add(G.box, glowM(0xffd27a, 0.7), V(x, ty + 0.5, z + 0.46), E(), V(0.3, 0.28, 0.02)); }
+      else if (r < 0.6) pine(0x1f6a4a, true);
+      else if (r < 0.8) { b.add(G.box, cm(0xd4142a), V(x, ty + 0.2, z), E(0, r * 3, 0), V(0.45, 0.08, 0.9)); for (const dx of [-0.2, 0.2]) b.add(G.box, cm(0x5a5a5a), V(x + dx, ty + 0.08, z), E(0, r * 3, 0), V(0.04, 0.06, 1)); }
+      else { b.add(G.sph, cm(0xffffff), V(x, ty + 0.45, z), E(), V(0.45, 0.45, 0.45)); b.add(G.sph, cm(0xffffff), V(x, ty + 1.05, z), E(), V(0.3, 0.3, 0.3)); b.add(G.cone, cm(0xff8a1a), V(x, ty + 1.05, z + 0.32), E(Math.PI / 2), V(0.05, 0.2, 0.05)); b.add(G.cyl, cm(0x1a1a1a), V(x, ty + 1.42, z), E(), V(0.22, 0.25, 0.22)); }
+      break;
+    case 'downtown':
+      if (r < 0.5) tower(0x6a5a5a, 6 + r * 16);
+      else if (r < 0.7) lamp(0xffd27a);
+      else if (r < 0.85) { b.add(G.box, cm(0x7a4a2a), V(x, ty + 0.3, z), E(), V(0.9, 0.08, 0.35)); b.add(G.box, cm(0x7a4a2a), V(x, ty + 0.5, z - 0.16), E(), V(0.9, 0.35, 0.06)); for (const dx of [-0.38, 0.38]) b.add(G.box, cm(0x2a2a2a), V(x + dx, ty + 0.15, z), E(), V(0.06, 0.3, 0.35)); }
+      else { b.add(G.cyl, cm(0x2a2a2a), V(x, ty + 1, z), E(), V(0.05, 2, 0.05)); b.add(G.box, cm(0x2a2a2a), V(x, ty + 2.1, z), E(), V(0.25, 0.7, 0.2)); [0xff3a3a, 0xffd23a, 0x3aff6a].forEach((c, k) => b.add(G.sph, glowM(c, k === 2 ? 1.3 : 0.25), V(x, ty + 2.35 - k * 0.22, z + 0.11), E(), V(0.07, 0.07, 0.03))); }
+      break;
+    case 'harbor':
+      if (r < 0.3) { const lx = x + side * 10; for (let k = 0; k < 4; k++) b.add(G.cyl, cm(k % 2 ? 0xd4142a : 0xffffff), V(lx, -8 + k * 1.6 + 0.8, z - 4), E(), V(0.9 - k * 0.08, 1.6, 0.9 - k * 0.08)); b.add(G.cyl, glowM(0xffe08a, 1.2), V(lx, -1, z - 4), E(), V(0.5, 0.8, 0.5)); b.add(G.cone, cm(0x2a2a2a), V(lx, -0.2, z - 4), E(), V(0.6, 0.6, 0.6)); }
+      else if (r < 0.55) { const bx = x + side * 4; b.add(G.box, cm([0x3a6ab8, 0xd4142a, 0xffffff][Math.floor(r * 30) % 3]), V(bx, -8.6, z), E(), V(0.9, 0.5, 2.2)); b.add(G.box, cm(0xf4f4f4), V(bx, -8.05, z + 0.3), E(), V(0.6, 0.6, 0.7)); b.add(G.cyl, cm(0x6a4a2a), V(bx, -7.3, z - 0.4), E(), V(0.03, 1.6, 0.03)); }
+      else if (r < 0.75) { b.add(G.box, cm(0x9a6a3a), V(x, ty + 0.25, z), E(), V(0.5, 0.5, 0.5)); b.add(G.box, cm(0x8a5a2a), V(x + 0.3, ty + 0.25, z + 0.1), E(0, 0.4, 0), V(0.45, 0.5, 0.45)); b.add(G.box, cm(0xa8743a), V(x + 0.1, ty + 0.72, z), E(0, 0.2, 0), V(0.45, 0.45, 0.45)); }
+      else if (r < 0.9) { b.add(G.sph, cm(0xd4142a), V(x + side * 3, -8.7, z), E(), V(0.3, 0.35, 0.3)); b.add(G.cyl, cm(0xffffff), V(x + side * 3, -8.65, z), E(), V(0.31, 0.12, 0.31)); }
+      else b.add(G.torus, cm(0x5a5a5a, { metalness: 0.6 }), V(x, ty + 0.4, z), E(0, r * 3, 0), V(0.35, 0.35, 0.35));
+      break;
+    case 'prairie':
+      if (r < 0.35) { b.add(G.cyl, cm(0x8a8a8a), V(x, ty + 1.4, z), E(), V(0.06, 2.8, 0.06)); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + r * 6; b.add(G.box, cm(0xe8e8e8), V(x + Math.cos(a) * 0.4, ty + 2.8 + Math.sin(a) * 0.4, z + 0.1), E(0, 0, a), V(0.8, 0.12, 0.02)); } b.add(G.box, cm(0xd4142a), V(x - 0.6, ty + 2.8, z + 0.1), E(), V(0.5, 0.25, 0.02)); }
+      else if (r < 0.6) for (let k = 0; k < 6; k++) b.add(G.cone, cm(k % 2 ? 0xd8c860 : 0xb8a840), V(x + (k - 2.5) * 0.18, ty + 0.35, z + (k % 3) * 0.12), E(0, 0, (k - 2.5) * 0.12), V(0.05, 0.7, 0.05));
+      else if (r < 0.8) fence(0x8a6a4a);
+      else { for (let k = 0; k < 5; k++) b.add(G.sph, cm([0xb07aff, 0xffe14a, 0xffffff][k % 3]), V(x + Math.cos(k * 1.3) * 0.4, ty + 0.15, z + Math.sin(k * 1.3) * 0.4), E(), V(0.09, 0.09, 0.09)); rock(0x9a8a7a, 0.4); }
+      break;
+    case 'fair':
+      if (r < 0.2) { const cx = x + side * 12; b.add(G.disc, cm(0xffd23a), V(cx, -7.5, z - 8), E(), V(3.4, 0.4, 3.4)); b.add(G.cyl, cm(0xffffff), V(cx, -5.8, z - 8), E(), V(0.3, 3.4, 0.3)); b.add(G.cone, cm(0xd4142a), V(cx, -3.3, z - 8), E(), V(3.6, 1.6, 3.6)); for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; b.add(G.box, cm([0xff7ac8, 0x3ab8ff, 0xffe14a][k % 3]), V(cx + Math.cos(a) * 2.6, -6.6, z - 8 + Math.sin(a) * 2.6), E(), V(0.5, 0.7, 0.9)); } }
+      else if (r < 0.4) for (let k = 0; k < 4; k++) { const bx = x + (k - 1.5) * 0.3; b.add(G.cyl, cm(0xffffff), V(bx, ty + 0.75, z), E(), V(0.01, 1.5, 0.01)); b.add(G.sph, cm([0xff3a5a, 0x3ab8ff, 0xffd23a, 0x7ee37a][k], { roughness: 0.3 }), V(bx, ty + 1.6 + (k % 2) * 0.2, z), E(), V(0.2, 0.25, 0.2)); }
+      else if (r < 0.6) { b.add(G.cone, cm(0xd4142a), V(x, ty + 0.9, z), E(), V(0.9, 1.8, 0.9)); b.add(G.cone, cm(0xffffff), V(x, ty + 0.9, z), E(0, Math.PI / 8, 0), V(0.91, 1.8, 0.91)); }
+      else if (r < 0.8) { b.add(G.cyl, cm(0xffffff), V(x, ty + 0.4, z), E(), V(0.02, 0.8, 0.02)); b.add(G.sph, cm(0xff9ad0, { roughness: 1 }), V(x, ty + 0.95, z), E(), V(0.3, 0.3, 0.3)); }
+      else tree(0x7a4a22, 0x4aa83a, 0x6ac84a, 1.3);
+      break;
     case 'moon':
       if (r < 0.6) { rock(0x9a9ea8, 0.5 + r * 0.6); }
       else if (r < 0.8) { b.add(G.cyl, cm(0xdddddd), V(x, ty + 0.7, z), E(), V(0.03, 1.4, 0.03)); b.add(G.box, cm(0x3a6aff), V(x + 0.25, ty + 1.2, z), E(), V(0.5, 0.3, 0.02)); }
@@ -384,6 +623,7 @@ function kitItem(b, kit, x, ty, z, r, side) {
 
 function decoItem(batch, M, themeId, p) {
   const { x, y, z, r } = p;
+  themeId = baseOf(themeId);
   const kit = THEMES[themeId].kit;
   if (kit) {
     if (kit !== 'moon' && kit !== 'sky') { batch.add(G.cyl, M.island, V(x, y, z), E(), V(1.6, 0.35, 1.6)); batch.add(G.cone, M.dirt, V(x, y - 1.1, z), E(Math.PI, 0, 0), V(1.55, 1.9, 1.55)); }
@@ -478,7 +718,7 @@ export function buildTrack(parent, data, themeId, quality) {
     } };
     if (s.reverse) marker('🔄', 4, 0, 0.9, 1);
     if (s.belt) marker(s.belt > 0 ? '⏫' : '⏬', 6, s.belt, 0.55);
-    if (s.slick && themeId !== 'ice' && themeId !== 'arctic') marker('❄️', 4, 0, 0.7, 0.9);
+    if (s.slick && baseOf(themeId) !== 'ice' && baseOf(themeId) !== 'arctic') marker('❄️', 4, 0, 0.7, 0.9);
     if (s.wind) for (let k = 0; k < 5; k++) {
       const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTexture('💨', 64), transparent: true, opacity: 0.85, depthWrite: false }));
       sp.scale.set(0.9, 0.9, 1); if (s.wind < 0) sp.material.rotation = Math.PI; root.add(sp); disposables.push(sp.material);

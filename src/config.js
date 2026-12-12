@@ -2,7 +2,7 @@
 export const GAME = {
   name: 'Marblo',
   subtitle: 'Island Roll',
-  version: '3.6.1',
+  version: '3.7.0',
   appId: 'com.smartplaystudio.marblo',
   privacyUrl: 'https://arifulislam50.github.io/marblo-privacy/privacy-policy.html',
   storeUrl: '',  // Play Store link goes here once the game is published (empty = no link in shares)
@@ -12,50 +12,55 @@ export const GAME = {
   contactUrl: 'mailto:mmdarifulislam781@gmail.com?subject=Marblo',
 };
 
-export const LEVELS_PER_WORLD = 6; // level 6 of every world is a BOSS level
+export const LEVELS_PER_WORLD = 6; // a new world (scenery) every 6 levels; difficulty only depends on the level number
 
-// 25 worlds x 6 levels = 150 levels. A new world every 6 levels.
-export const WORLDS = [
-  { id: 'meadow', price: 0, icon: '🌿', name: { en: 'Green Meadow', bn: 'সবুজ মাঠ' } },
-  { id: 'desert', price: 0, icon: '🏜️', name: { en: 'Sunset Desert', bn: 'মরুভূমি' } },
-  { id: 'village', price: 2000, icon: '🌾', name: { en: 'Bangla Village', bn: 'বাংলার গ্রাম' } },
-  { id: 'ice', price: 3200, icon: '❄️', name: { en: 'Frozen Peaks', bn: 'বরফের পাহাড়' } },
-  { id: 'beach', price: 4400, icon: '🏖️', name: { en: "Cox's Bazar Beach", bn: 'কক্সবাজার সৈকত' } },
-  { id: 'city', price: 5600, icon: '🌃', name: { en: 'Neon City', bn: 'নিয়ন শহর' } },
-  { id: 'candy', price: 6800, icon: '🍬', name: { en: 'Candy Land', bn: 'ক্যান্ডি ল্যান্ড' } },
-  { id: 'sundarbans', price: 8000, icon: '🐅', name: { en: 'Sundarbans', bn: 'সুন্দরবন' } },
-  { id: 'ocean', price: 9600, icon: '🌊', name: { en: 'Under the Sea', bn: 'সমুদ্রের নিচে' } },
-  { id: 'autumn', price: 11200, icon: '🍁', name: { en: 'Autumn Hills', bn: 'শরতের পাহাড়' } },
-  { id: 'volcano', price: 12800, icon: '🌋', name: { en: 'Volcano', bn: 'আগ্নেয়গিরি' } },
-  { id: 'pirate', price: 14400, icon: '🏴‍☠️', name: { en: 'Pirate Island', bn: 'জলদস্যুর দ্বীপ' } },
-  { id: 'cherry', price: 16000, icon: '🌸', name: { en: 'Cherry Garden', bn: 'চেরি বাগান' } },
-  { id: 'jungle', price: 18400, icon: '🌴', name: { en: 'Deep Jungle', bn: 'গভীর জঙ্গল' } },
-  { id: 'forest', price: 20800, icon: '🍄', name: { en: 'Magic Forest', bn: 'জাদুর বন' } },
-  { id: 'dino', price: 24000, icon: '🦖', name: { en: 'Dino Valley', bn: 'ডাইনোসর উপত্যকা' } },
-  { id: 'halloween', price: 27200, icon: '🎃', name: { en: 'Spooky Night', bn: 'ভূতুড়ে রাত' } },
-  { id: 'crystal', price: 30400, icon: '💎', name: { en: 'Crystal Caves', bn: 'ক্রিস্টাল গুহা' } },
-  { id: 'festive', price: 34400, icon: '🎄', name: { en: 'Winter Festival', bn: 'শীতের উৎসব' } },
-  { id: 'sky', price: 38400, icon: '☁️', name: { en: 'Sky Kingdom', bn: 'মেঘের রাজ্য' } },
-  { id: 'factory', price: 43200, icon: '🤖', name: { en: 'Robot Factory', bn: 'রোবট কারখানা' } },
-  { id: 'arctic', price: 48000, icon: '🌌', name: { en: 'Aurora Arctic', bn: 'মেরুজ্যোতি' } },
-  { id: 'rainbow', price: 56000, icon: '🌈', name: { en: 'Rainbow Land', bn: 'রংধনুর দেশ' } },
-  { id: 'moon', price: 68000, icon: '🌕', name: { en: 'Moon Base', bn: 'চাঁদের ঘাঁটি' } },
-  { id: 'space', price: 80000, icon: '🚀', name: { en: 'Outer Space', bn: 'মহাকাশ' } },
+// 50 worlds by day (levels 1-300), then the same 50 worlds at night in a shuffled order (levels 301-600).
+const DAY = [
+  ['meadow', '🌿', 'Green Meadow', 'সবুজ মাঠ'], ['desert', '🏜️', 'Sunset Desert', 'মরুভূমি'], ['village', '🌾', 'Bangla Village', 'বাংলার গ্রাম'],
+  ['ice', '❄️', 'Frozen Peaks', 'বরফের পাহাড়'], ['beach', '🏖️', "Cox's Bazar Beach", 'কক্সবাজার সৈকত'], ['city', '🌃', 'Neon City', 'নিয়ন শহর'],
+  ['candy', '🍬', 'Candy Land', 'ক্যান্ডি ল্যান্ড'], ['sundarbans', '🐅', 'Sundarbans', 'সুন্দরবন'], ['ocean', '🌊', 'Under the Sea', 'সমুদ্রের নিচে'],
+  ['autumn', '🍁', 'Autumn Hills', 'শরতের পাহাড়'], ['volcano', '🌋', 'Volcano', 'আগ্নেয়গিরি'], ['pirate', '🏴‍☠️', 'Pirate Island', 'জলদস্যুর দ্বীপ'],
+  ['cherry', '🌸', 'Cherry Garden', 'চেরি বাগান'], ['jungle', '🌴', 'Deep Jungle', 'গভীর জঙ্গল'], ['forest', '🍄', 'Magic Forest', 'জাদুর বন'],
+  ['dino', '🦖', 'Dino Valley', 'ডাইনোসর উপত্যকা'], ['halloween', '🎃', 'Spooky Night', 'ভূতুড়ে রাত'], ['crystal', '💎', 'Crystal Caves', 'ক্রিস্টাল গুহা'],
+  ['festive', '🎄', 'Winter Festival', 'শীতের উৎসব'], ['sky', '☁️', 'Sky Kingdom', 'মেঘের রাজ্য'], ['factory', '🤖', 'Robot Factory', 'রোবট কারখানা'],
+  ['arctic', '🌌', 'Aurora Arctic', 'মেরুজ্যোতি'], ['rainbow', '🌈', 'Rainbow Land', 'রংধনুর দেশ'], ['moon', '🌕', 'Moon Base', 'চাঁদের ঘাঁটি'],
+  ['space', '🚀', 'Outer Space', 'মহাকাশ'],
+  ['canyon', '🏞️', 'Grand Canyon', 'গ্র্যান্ড ক্যানিয়ন'], ['wildwest', '🤠', 'Wild West', 'ওয়াইল্ড ওয়েস্ট'], ['bigcity', '🗽', 'Big City Lights', 'বড় শহরের আলো'],
+  ['vegas', '🎰', 'Casino Strip', 'ঝলমলে রাস্তা'], ['hawaii', '🌺', 'Hawaii', 'হাওয়াই'], ['route66', '🛣️', 'Route 66', 'রুট ৬৬'],
+  ['yellowstone', '🦬', 'Yellowstone', 'ইয়েলোস্টোন'], ['studio', '🎬', 'Movie Studio', 'সিনেমার স্টুডিও'], ['rocket', '🛰️', 'Rocket Launch', 'রকেট উৎক্ষেপণ'],
+  ['goldenbay', '🌉', 'Golden Bay', 'গোল্ডেন বে'], ['countryside', '🚜', 'Countryside', 'গ্রামের মাঠ'], ['suburb', '🏡', 'Sunny Suburb', 'রোদেলা পাড়া'],
+  ['farm', '🌽', 'Corn Farm', 'ভুট্টার খামার'], ['flowervalley', '🌷', 'Flower Valley', 'ফুলের উপত্যকা'], ['lakeside', '🛶', 'Lakeside', 'লেকের ধার'],
+  ['boardwalk', '🎡', 'Beach Boardwalk', 'সৈকতের বোর্ডওয়াক'], ['mountaintown', '🏔️', 'Mountain Town', 'পাহাড়ি শহর'], ['orchard', '🍎', 'Apple Orchard', 'আপেল বাগান'],
+  ['bayou', '🐊', 'Bayou Swamp', 'বেয়ু জলাভূমি'], ['redwood', '🌲', 'Redwood Forest', 'রেডউড বন'], ['snowcabin', '🛷', 'Snowy Cabins', 'বরফের কেবিন'],
+  ['downtown', '🏙️', 'Downtown', 'শহরের কেন্দ্র'], ['harbor', '⚓', 'Fishing Harbor', 'মাছ ধরার বন্দর'], ['prairie', '🐎', 'Prairie', 'তৃণভূমি'],
+  ['fairground', '🎠', 'County Fair', 'গ্রামের মেলা'],
 ];
+// Night order: shuffled, and every world's night version comes at least 150 levels after its day version.
+const NIGHT_ORDER = (() => {
+  const n = DAY.length;
+  for (let seed = 2027; ; seed++) {
+    let s = seed; const r = () => ((s = (s * 1103515245 + 12345) >>> 0) / 4294967296);
+    const p = DAY.map((_, i) => i);
+    for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [p[i], p[j]] = [p[j], p[i]]; }
+    if (p.every((wi, pos) => (n + pos - wi) * LEVELS_PER_WORLD >= 150)) return p;
+  }
+})();
+const worldPrice = (i) => (i < 2 ? 0 : i < 20 ? Math.round((3000 + Math.pow(i, 1.35) * 900) / 100) * 100 : Math.round((3000 + Math.pow(i, 1.35) * 900) / 1000) * 1000);
+export const WORLDS = [
+  ...DAY.map(([id, icon, en, bn]) => ({ id, base: id, icon, name: { en, bn } })),
+  ...NIGHT_ORDER.map((wi) => { const [id, icon, en, bn] = DAY[wi]; return { id: id + '_n', base: id, night: true, icon, name: { en: en + ' · Night', bn: bn + ' · রাত' } }; }),
+].map((w, i) => ({ ...w, price: worldPrice(i) }));
+export const baseWorld = (id) => (id && id.endsWith('_n') ? id.slice(0, -2) : id);
 export const worldIndex = (id) => Math.max(0, WORLDS.findIndex((w) => w.id === id));
 export const worldById = (id) => WORLDS[worldIndex(id)];
 
-// Difficulty 0..1: later worlds are harder, and it rises inside each world.
-// Level numbers run straight through all worlds: world 1 = 1-6, world 2 = 7-12 ... world 25 = 145-150
+// Level numbers run straight through all worlds: world 1 = 1-6, world 2 = 7-12 ... world 100 = 595-600
 export const TOTAL_LEVELS = () => WORLDS.length * LEVELS_PER_WORLD;
 export const globalLevel = (wi, lvl) => wi * LEVELS_PER_WORLD + lvl;
-// Difficulty climbs smoothly with the global level number (never drops when a new world starts).
-// Boss levels get a small extra spike.
-export const difficulty = (wi, lvl) => {
-  const g = globalLevel(wi, lvl), n = WORLDS.length * LEVELS_PER_WORLD;
-  const base = Math.pow((g - 1) / (n - 1), 0.9) * 0.96;
-  return Math.min(1, base + (lvl === LEVELS_PER_WORLD ? 0.035 : 0));
-};
+// Difficulty climbs smoothly with the level number 1-600 and never drops (not at a new world, not after level 6).
+// The early part rises a little faster so players feel it getting harder within the first levels.
+export const difficultyAt = (g) => { const n = WORLDS.length * LEVELS_PER_WORLD; return Math.min(1, Math.pow((g - 1) / (n - 1), 0.8) * 0.98); };
+export const difficulty = (wi, lvl) => difficultyAt(globalLevel(wi, lvl));
 
 export const todayStr = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 export const dateSeed = (s = todayStr()) => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
@@ -71,6 +76,6 @@ export const ADS = {
   everyLevels: 3,       // one full-screen ad after every 3 finished levels
   everyRuns: 3,         // ...and after every 3 endless runs
   maxContinues: 3,      // out of lives: up to 3 continues, each by watching a video
-  freeCoins: 50,        // shop: watch a video for coins (50, growing to at most 100)
+  freeCoins: 100,       // shop: watch a video for 100 coins
   freeCoinsPerDay: 5,
 };

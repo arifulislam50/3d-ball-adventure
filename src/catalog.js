@@ -95,6 +95,70 @@ export const BALLS = [
   { id: 'halfway', name: 'Halfway Hero', price: 0, rare: 'level75', trail: 0xb05aff },
   { id: 'allstar', name: 'All-Star', price: 0, rare: 'stars100', trail: 0xffe14a },
   { id: 'legend150', name: 'Legend 150', price: 0, rare: 'level150', trail: 0xffd23a },
+  // ---- 2027 edition ----
+  { id: 'b_baseball', name: 'Baseball', price: 120, trail: 0xffb52e },
+  { id: 'b_football', name: 'Football', price: 140, trail: 0x3fb7ff },
+  { id: 'b_golf', name: 'Golf', price: 100, trail: 0xff4a6a },
+  { id: 'b_ninepool', name: '9-Ball', price: 160, trail: 0x7ee37a },
+  { id: 'b_flag', name: 'Stars & Stripes', price: 420, trail: 0xffe14a },
+  { id: 'b_pizza', name: 'Pizza', price: 180, trail: 0xb05aff },
+  { id: 'b_donutblue', name: 'Blue Donut', price: 200, trail: 0xffffff },
+  { id: 'b_cactus', name: 'Cactus', price: 150, trail: 0x5ad1ff },
+  { id: 'b_denim', name: 'Denim', price: 170, trail: 0xffb52e },
+  { id: 'b_plaid', name: 'Plaid', price: 190, trail: 0x3fb7ff },
+  { id: 'b_disco2', name: 'Disco Party', price: 380, trail: 0xff4a6a },
+  { id: 'b_watermelonslice', name: 'Melon Slice', price: 130, trail: 0x7ee37a },
+  { id: 'b_lemon', name: 'Lemon', price: 90, trail: 0xffe14a },
+  { id: 'b_lime', name: 'Lime', price: 90, trail: 0xb05aff },
+  { id: 'b_blueberry', name: 'Blueberry', price: 110, trail: 0xffffff },
+  { id: 'b_bubblegum', name: 'Bubblegum', price: 120, trail: 0x5ad1ff },
+  { id: 'b_cottoncandy', name: 'Cotton Candy', price: 220, trail: 0xffb52e },
+  { id: 'b_sunset', name: 'Sunset', price: 240, trail: 0x3fb7ff },
+  { id: 'b_ocean2', name: 'Ocean Waves', price: 260, trail: 0xff4a6a },
+  { id: 'b_desert', name: 'Dunes', price: 210, trail: 0x7ee37a },
+  { id: 'b_forest', name: 'Forest', price: 230, trail: 0xffe14a },
+  { id: 'b_snow', name: 'Snowy', price: 160, trail: 0xb05aff },
+  { id: 'b_night', name: 'Night Sky', price: 300, trail: 0xffffff },
+  { id: 'b_starry', name: 'Starry', price: 320, trail: 0x5ad1ff },
+  { id: 'b_redstar', name: 'Red Stars', price: 250, trail: 0xffb52e },
+  { id: 'b_bluestar', name: 'Blue Stars', price: 250, trail: 0x3fb7ff },
+  { id: 'b_chess', name: 'Chess', price: 200, trail: 0xff4a6a },
+  { id: 'b_racing', name: 'Racing Flag', price: 280, trail: 0x7ee37a },
+  { id: 'b_candycorn', name: 'Candy Corn', price: 150, trail: 0xffe14a },
+  { id: 'b_peppermint', name: 'Peppermint', price: 170, trail: 0xb05aff },
+  { id: 'b_bumblebee', name: 'Bumblebee', price: 190, trail: 0xffffff },
+  { id: 'b_police', name: 'Siren', price: 260, trail: 0x5ad1ff },
+  { id: 'b_taxi', name: 'Taxi', price: 240, trail: 0xffb52e },
+  { id: 'b_highway', name: 'Highway', price: 230, trail: 0x3fb7ff },
+  { id: 'b_brick', name: 'Brick', price: 140, trail: 0xff4a6a },
+  { id: 'b_wood', name: 'Wood', price: 130, trail: 0x7ee37a },
+  { id: 'b_marble2', name: 'White Marble', price: 350, trail: 0xffe14a },
+  { id: 'b_granite', name: 'Granite', price: 160, trail: 0xb05aff },
+  { id: 'b_lavender', name: 'Lavender', price: 180, trail: 0xffffff },
+  { id: 'b_aqua', name: 'Aqua', price: 100, trail: 0x5ad1ff },
+  { id: 'b_cherrypop', name: 'Cherry Pop', price: 110, trail: 0xffb52e },
+  { id: 'b_mango', name: 'Mango', price: 140, trail: 0x3fb7ff },
+  { id: 'b_kiwi', name: 'Kiwi', price: 120, trail: 0xff4a6a },
+  { id: 'b_coconut', name: 'Coconut', price: 130, trail: 0x7ee37a },
+  { id: 'b_hawaii', name: 'Aloha', price: 400, trail: 0xffe14a },
+  { id: 'b_desertcamo', name: 'Desert Camo', price: 300, trail: 0xb05aff },
+  { id: 'b_tiedye', name: 'Tie-Dye', price: 450, trail: 0xffffff },
+  { id: 'b_neonpink', name: 'Neon Pink', price: 900, trail: 0x5ad1ff },
+  { id: 'b_neongreen', name: 'Neon Green', price: 900, trail: 0xffb52e },
+  { id: 'b_neonorange', name: 'Neon Orange', price: 900, trail: 0x3fb7ff },
+  { id: 'b_silver', name: 'Silver', price: 1100, trail: 0xff4a6a },
+  { id: 'b_bronze', name: 'Bronze', price: 800, trail: 0x7ee37a },
+  { id: 'b_platinum', name: 'Platinum', price: 1600, trail: 0xffe14a },
+  { id: 'b_amethyst', name: 'Amethyst', price: 1300, trail: 0xb05aff },
+  { id: 'b_topaz', name: 'Topaz', price: 1300, trail: 0xffffff },
+  { id: 'b_jade', name: 'Jade', price: 1400, trail: 0x5ad1ff },
+  { id: 'b_onyx', name: 'Onyx', price: 1500, trail: 0xffb52e },
+  { id: 'b_pearl', name: 'Pearl', price: 1800, trail: 0x3fb7ff },
+  { id: 'b_jackpot', name: 'Jackpot', price: 5000, trail: 0xffd23a, legendary: true },
+  { id: 'b_hollywood', name: 'Walk of Fame', price: 6000, trail: 0xffd23a, legendary: true },
+  { id: 'b_rocket', name: 'Liftoff', price: 7000, trail: 0xff8a1a, legendary: true },
+  { id: 'b_liberty', name: 'Liberty', price: 8000, trail: 0x7affd8, legendary: true },
+  { id: 'b_eagle', name: 'Golden Eagle', price: 10000, trail: 0xffd23a, legendary: true },
 ];
 
 export const TRAILS = [
@@ -132,6 +196,42 @@ export const TRAILS = [
   { id: 'crowns', name: 'Crowns', price: 2500, mode: 'emoji', emoji: '👑', spark: 0xffd23a },
   { id: 'rockets', name: 'Rockets', price: 3500, mode: 'emoji', emoji: '🚀', spark: 0xff8a1a },
   { id: 'planets', name: 'Planets', price: 4500, mode: 'emoji', emoji: '🪐', spark: 0xb07aff },
+  // ---- 2027 edition ----
+  { id: 'aurora2', name: 'Aurora', price: 900, mode: 'ribbon', look: 'aurora', spark: 0x5affc8 },
+  { id: 'lavatrail', name: 'Lava', price: 700, mode: 'ribbon', look: 'lava', spark: 0xff5a1a },
+  { id: 'minttrail', name: 'Mint', price: 300, mode: 'ribbon', look: 'mint' },
+  { id: 'sakuratrail', name: 'Sakura', price: 350, mode: 'ribbon', look: 'sakura' },
+  { id: 'deepsea', name: 'Deep Sea', price: 400, mode: 'ribbon', look: 'ocean2' },
+  { id: 'royaltrail', name: 'Royal', price: 1200, mode: 'ribbon', look: 'royal', spark: 0xffd23a },
+  { id: 'pizzas', name: 'Pizza', price: 300, mode: 'emoji', emoji: '🍕' },
+  { id: 'burgers', name: 'Burgers', price: 320, mode: 'emoji', emoji: '🍔' },
+  { id: 'donuts', name: 'Donuts', price: 340, mode: 'emoji', emoji: '🍩' },
+  { id: 'popcorn', name: 'Popcorn', price: 360, mode: 'emoji', emoji: '🍿' },
+  { id: 'tacos', name: 'Tacos', price: 380, mode: 'emoji', emoji: '🌮' },
+  { id: 'cupcakes', name: 'Cupcakes', price: 400, mode: 'emoji', emoji: '🧁' },
+  { id: 'icecream', name: 'Ice Cream', price: 420, mode: 'emoji', emoji: '🍦' },
+  { id: 'cookies', name: 'Cookies', price: 300, mode: 'emoji', emoji: '🍪' },
+  { id: 'cherries', name: 'Cherries', price: 280, mode: 'emoji', emoji: '🍒' },
+  { id: 'lemons', name: 'Lemons', price: 260, mode: 'emoji', emoji: '🍋' },
+  { id: 'sunflowers', name: 'Sunflowers', price: 380, mode: 'emoji', emoji: '🌻' },
+  { id: 'tulips', name: 'Tulips', price: 400, mode: 'emoji', emoji: '🌷' },
+  { id: 'leaves', name: 'Autumn Leaves', price: 360, mode: 'emoji', emoji: '🍂' },
+  { id: 'snowmen', name: 'Snowmen', price: 450, mode: 'emoji', emoji: '⛄' },
+  { id: 'cacti', name: 'Cacti', price: 320, mode: 'emoji', emoji: '🌵' },
+  { id: 'waves', name: 'Waves', price: 500, mode: 'emoji', emoji: '🌊' },
+  { id: 'rainbows', name: 'Rainbows', price: 700, mode: 'emoji', emoji: '🌈' },
+  { id: 'sparkles', name: 'Sparkles', price: 900, mode: 'emoji', emoji: '✨' },
+  { id: 'dice', name: 'Lucky Dice', price: 800, mode: 'emoji', emoji: '🎲' },
+  { id: 'cards', name: 'Cards', price: 850, mode: 'emoji', emoji: '🃏' },
+  { id: 'cowboy', name: 'Cowboy', price: 900, mode: 'emoji', emoji: '🤠' },
+  { id: 'guitars', name: 'Guitars', price: 1000, mode: 'emoji', emoji: '🎸' },
+  { id: 'cameras', name: 'Movie Camera', price: 1100, mode: 'emoji', emoji: '🎥' },
+  { id: 'cars', name: 'Race Cars', price: 1300, mode: 'emoji', emoji: '🏎️' },
+  { id: 'trophies', name: 'Trophies', price: 1600, mode: 'emoji', emoji: '🏆' },
+  { id: 'gems', name: 'Gems', price: 2000, mode: 'emoji', emoji: '💍' },
+  { id: 'ufos', name: 'UFOs', price: 2500, mode: 'emoji', emoji: '🛸' },
+  { id: 'dragons', name: 'Dragons', price: 3500, mode: 'emoji', emoji: '🐉' },
+  { id: 'fireworks2', name: 'Grand Finale', price: 4000, mode: 'emoji', emoji: '🎇' },
   { id: 'unicorns', name: 'Unicorn Magic', master: 400000, mode: 'emoji', emoji: '🦄', spark: 0xff7ad8 },
 ];
 
@@ -180,6 +280,43 @@ export const STYLE = [
   { id: 'back_balloon', slot: 'back', name: 'Balloon', price: 900, icon: '🎈', emojiHat: true },
   { id: 'back_kite', slot: 'back', name: 'Kite', price: 1300, icon: '🪁', emojiHat: true },
   { id: 'back_rainbow', slot: 'back', name: 'Rainbow arc', price: 4500, icon: '🌈', emojiHat: true },
+  // ---- 2027 edition ----
+  { id: 'hat_cowboy', slot: 'hat', name: 'Cowboy hat', price: 420, icon: '🤠', emojiHat: true },
+  { id: 'hat_baseball', slot: 'hat', name: 'Ball cap', price: 260, icon: '🧢', emojiHat: true },
+  { id: 'hat_chef', slot: 'hat', name: 'Chef hat', price: 380, icon: '👨‍🍳', emojiHat: true },
+  { id: 'hat_santa', slot: 'hat', name: 'Santa hat', price: 500, icon: '🎅', emojiHat: true },
+  { id: 'hat_witch', slot: 'hat', name: 'Witch hat', price: 520, icon: '🧙', emojiHat: true },
+  { id: 'hat_pumpkin', slot: 'hat', name: 'Pumpkin', price: 460, icon: '🎃', emojiHat: true },
+  { id: 'hat_mushroom', slot: 'hat', name: 'Mushroom', price: 340, icon: '🍄', emojiHat: true },
+  { id: 'hat_pizza', slot: 'hat', name: 'Pizza slice', price: 300, icon: '🍕', emojiHat: true },
+  { id: 'hat_burger', slot: 'hat', name: 'Burger', price: 320, icon: '🍔', emojiHat: true },
+  { id: 'hat_donut', slot: 'hat', name: 'Donut', price: 330, icon: '🍩', emojiHat: true },
+  { id: 'hat_icecream', slot: 'hat', name: 'Ice cream', price: 360, icon: '🍦', emojiHat: true },
+  { id: 'hat_tulip', slot: 'hat', name: 'Tulip', price: 280, icon: '🌷', emojiHat: true },
+  { id: 'hat_rose', slot: 'hat', name: 'Rose', price: 300, icon: '🌹', emojiHat: true },
+  { id: 'hat_clover', slot: 'hat', name: 'Clover', price: 320, icon: '🍀', emojiHat: true },
+  { id: 'hat_snowflake', slot: 'hat', name: 'Snowflake', price: 380, icon: '❄️', emojiHat: true },
+  { id: 'hat_lightning', slot: 'hat', name: 'Lightning', price: 600, icon: '⚡', emojiHat: true },
+  { id: 'hat_rocket', slot: 'hat', name: 'Rocket', price: 900, icon: '🚀', emojiHat: true },
+  { id: 'hat_ufo', slot: 'hat', name: 'UFO', price: 1200, icon: '🛸', emojiHat: true },
+  { id: 'hat_unicorn', slot: 'hat', name: 'Unicorn horn', price: 1500, icon: '🦄', emojiHat: true },
+  { id: 'hat_ghost', slot: 'hat', name: 'Ghost', price: 700, icon: '👻', emojiHat: true },
+  { id: 'hat_alien', slot: 'hat', name: 'Alien', price: 800, icon: '👽', emojiHat: true },
+  { id: 'hat_dice', slot: 'hat', name: 'Dice', price: 650, icon: '🎲', emojiHat: true },
+  { id: 'hat_controller', slot: 'hat', name: 'Gamer', price: 750, icon: '🎮', emojiHat: true },
+  { id: 'hat_moon', slot: 'hat', name: 'Moon', price: 1000, icon: '🌙', emojiHat: true },
+  { id: 'hat_gem2', slot: 'hat', name: 'Ring', price: 2500, icon: '💍', emojiHat: true },
+  { id: 'back_kite2', slot: 'back', name: 'Box kite', price: 1000, icon: '🪁', emojiHat: true },
+  { id: 'back_umbrella', slot: 'back', name: 'Umbrella', price: 950, icon: '☂️', emojiHat: true },
+  { id: 'back_guitar', slot: 'back', name: 'Guitar', price: 1400, icon: '🎸', emojiHat: true },
+  { id: 'back_surf', slot: 'back', name: 'Surfboard', price: 1500, icon: '🏄', emojiHat: true },
+  { id: 'back_skate', slot: 'back', name: 'Skateboard', price: 1300, icon: '🛹', emojiHat: true },
+  { id: 'back_shield', slot: 'back', name: 'Shield', price: 1800, icon: '🛡️', emojiHat: true },
+  { id: 'back_sword', slot: 'back', name: 'Sword', price: 2200, icon: '🗡️', emojiHat: true },
+  { id: 'back_bow', slot: 'back', name: 'Bow and arrow', price: 2000, icon: '🏹', emojiHat: true },
+  { id: 'back_parachute', slot: 'back', name: 'Parachute', price: 2600, icon: '🪂', emojiHat: true },
+  { id: 'back_flag', slot: 'back', name: 'Finish flag', price: 1700, icon: '🏁', emojiHat: true },
+  { id: 'back_dragon', slot: 'back', name: 'Dragon wings', price: 4800, icon: '🐉', emojiHat: true },
   { id: 'hat_gem', slot: 'hat', name: 'Gem crown', master: 500000, icon: '💠', emojiHat: true },
 ];
 
@@ -203,33 +340,43 @@ export const PETS = [
   { id: 'pet_lion', name: 'Lion', price: 2500, icon: '🦁' },
   { id: 'pet_tiger', name: 'Tiger', price: 2800, icon: '🐯' },
   { id: 'pet_whale', name: 'Whale', price: 3800, icon: '🐳' },
+  // ---- 2027 edition ----
+  { id: 'pet_eagle', name: 'Eagle', price: 2600, icon: '🦅' },
+  { id: 'pet_horse', name: 'Horse', price: 1800, icon: '🐴' },
+  { id: 'pet_bison', name: 'Bison', price: 2200, icon: '🦬' },
+  { id: 'pet_raccoon', name: 'Raccoon', price: 1500, icon: '🦝' },
+  { id: 'pet_squirrel', name: 'Squirrel', price: 1100, icon: '🐿️' },
+  { id: 'pet_parrot', name: 'Parrot', price: 1700, icon: '🦜' },
+  { id: 'pet_flamingo', name: 'Flamingo', price: 1900, icon: '🦩' },
+  { id: 'pet_dolphin', name: 'Dolphin', price: 3200, icon: '🐬' },
+  { id: 'pet_octopus', name: 'Octopus', price: 2400, icon: '🐙' },
+  { id: 'pet_alien', name: 'Space Buddy', price: 4200, icon: '👾' },
   { id: 'pet_phoenix', name: 'Phoenix', master: 600000, icon: '🐦‍🔥' },
 ];
 
 export const UPGRADES = [
-  { id: 'shield', costs: [800, 2500, 6000, 15000, 35000] },
-  { id: 'magnet', costs: [800, 2500, 6000, 15000, 35000] },
-  { id: 'speed', costs: [800, 2500, 6000, 15000, 35000] },
-  { id: 'double', costs: [1500, 5000, 14000] },
-  { id: 'combo', costs: [3000, 9000, 25000] },
-  { id: 'lives', costs: [8000, 25000, 70000] },
-  { id: 'coinValue', costs: [12000, 40000, 120000] },
-  { id: 'freeShield', costs: [80000] },
+  { id: 'shield', costs: [1500, 5000, 12000, 30000, 70000] },
+  { id: 'magnet', costs: [1500, 5000, 12000, 30000, 70000] },
+  { id: 'speed', costs: [1500, 5000, 12000, 30000, 70000] },
+  { id: 'double', costs: [3000, 10000, 28000] },
+  { id: 'combo', costs: [6000, 18000, 50000] },
+  { id: 'lives', costs: [16000, 50000, 140000] },
+  { id: 'coinValue', costs: [24000, 80000, 200000] },
+  { id: 'freeShield', costs: [160000] },
 ];
-// ---- Prices: set by how long you need to play (about 4,000-6,000 coins per hour of play) ----
-//   a level pays about 150-250, so the cheapest ball takes 2-3 levels
-//   common 500-2,000 · good 2,500-6,000 · rare 7,000-15,000 · legendary 20,000-40,000 · master 60,000-100,000
+// ---- Prices (2027 edition): coins come mostly from rewarded videos; a level pays about 80 ----
+//   common 1,000-4,000 · good 5,000-12,000 · rare 15,000-30,000 · legendary 40,000-80,000 · master 100,000-200,000
 const round = (n) => (n >= 20000 ? Math.round(n / 1000) * 1000 : Math.round(n / 100) * 100);
 export function reprice(p, legendary = false) {
   if (!p) return 0;
-  if (legendary) return round(20000 + Math.min(7000, Math.max(0, p - 3000)) / 7000 * 20000);
-  if (p <= 600) return round(500 + Math.max(0, p - 60) / 540 * 1500);
-  if (p <= 2000) return round(2500 + (p - 600) / 1400 * 3500);
-  return round(7000 + Math.min(4000, p - 2000) / 4000 * 8000);
+  if (legendary) return round(40000 + Math.min(7000, Math.max(0, p - 3000)) / 7000 * 40000);
+  if (p <= 600) return round(1000 + Math.max(0, p - 60) / 540 * 3000);
+  if (p <= 2000) return round(5000 + (p - 600) / 1400 * 7000);
+  return round(15000 + Math.min(4000, p - 2000) / 4000 * 15000);
 }
-const masterPrice = (m) => round(60000 + Math.min(350000, m - 400000) / 350000 * 40000);
+const masterPrice = (m) => round(100000 + Math.min(350000, Math.max(0, m - 400000)) / 350000 * 100000);
 for (const list of [BALLS, TRAILS, STYLE, PETS]) for (const it of list) it.price = it.master ? masterPrice(it.master) : reprice(it.price, !!it.legendary);
-// highest level number finished (1-150), used for rewards
+// highest level number finished (1-600), used for rewards
 export function maxGlobalLevel() {
   let best = 0;
   for (const [w, p] of Object.entries(save.progress || {})) {
@@ -250,14 +397,15 @@ export const magnetRadius = () => 6 + 0.6 * save.upgrades.magnet;
 export const coinMult = () => [1, 1.2, 1.4, 1.7][save.upgrades.coinValue || 0];
 export const comboWindow = () => 1.0 + 0.3 * (save.upgrades.combo || 0);
 
-export const SPECIAL = { tickets: 900, startShield: 1000, skip: 2500, mystery: 3000, spin: 50, legendPack: 45000 };
+export const SPECIAL = { tickets: 1500, startShield: 2000, skip: 5000, mystery: 6000, spin: 50, legendPack: 99000 };
 export const LEGEND_PACK = { ball: 'aurora', trail: 'cometTrail', pet: 'pet_golddragon' };
 export const DAILY_REWARDS = [30, 40, 50, 60, 70, 80, 100];
+// Free spin: 30 or 50 coins. Spin paid by video: 100 coins. Spin paid with coins: mostly 30/50, sometimes 100.
 export const SPIN_PRIZES = [
-  { type: 'coins', n: 20, w: 22, label: '20' }, { type: 'coins', n: 30, w: 20, label: '30' },
-  { type: 'coins', n: 50, w: 14, label: '50' }, { type: 'shield', n: 1, w: 12, label: '🛡️' },
-  { type: 'coins', n: 70, w: 8, label: '70' }, { type: 'box', n: 1, w: 8, label: '📦' },
-  { type: 'shield', n: 1, w: 12, label: '🛡️' }, { type: 'coins', n: 100, w: 4, label: '100' },
+  { type: 'coins', n: 30, w: 1, label: '30' }, { type: 'coins', n: 50, w: 1, label: '50' },
+  { type: 'coins', n: 30, w: 1, label: '30' }, { type: 'coins', n: 100, w: 0, label: '100' },
+  { type: 'coins', n: 50, w: 1, label: '50' }, { type: 'coins', n: 30, w: 1, label: '30' },
+  { type: 'coins', n: 50, w: 1, label: '50' }, { type: 'coins', n: 100, w: 0, label: '100' },
 ];
 
 export const rareUnlocked = (cond) => {

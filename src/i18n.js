@@ -1,6 +1,5 @@
 // English / Bangla text. t('key', {n: 5}) replaces {n}.
 import { save } from './storage.js';
-import { MORE } from './i18n-more.js';
 
 const S = {
   en: {
@@ -142,10 +141,9 @@ const S = {
   },
 };
 
-Object.assign(S, MORE);
-// Languages shown in Settings (English is always the default)
-export const LANGS = [['en', 'English'], ['bn', 'বাংলা'], ['hi', 'हिन्दी'], ['es', 'Español'], ['pt', 'Português'], ['id', 'Indonesia'], ['ar', 'العربية'], ['fr', 'Français'], ['tr', 'Türkçe'], ['ru', 'Русский']];
-export const lang = () => (S[save.settings.lang] ? save.settings.lang : 'en');
+// The game is English only (2027 edition).
+export const LANGS = [['en', 'English']];
+export const lang = () => 'en';
 export function t(key, vars = {}) {
   let s = S[lang()][key] ?? S.en[key] ?? key;
   if (typeof s === 'string') for (const k in vars) s = s.split(`{${k}}`).join(vars[k]);

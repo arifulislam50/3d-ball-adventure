@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import './style.css';
-import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex, globalLevel } from './config.js';
+import { GAME, WORLDS, LEVELS_PER_WORLD, worldIndex, globalLevel, baseWorld } from './config.js';
 import { save, persist, prog } from './storage.js';
 import { initAudio, sfx, playMusic, applyAudioSettings, suspendAudio, resumeAudio } from './audio.js';
 import { vibrate, onBackButton, onAppState, exitApp } from './native.js';
@@ -147,7 +147,7 @@ function applyLook() {
   faceSprite.visible = !!e.face; if (e.face) faceSprite.material.map = accTexture(e.face);
   hatSprite.visible = !!e.hat; if (e.hat) { hatSprite.material.map = accTexture(e.hat); const flat = !styleById(e.hat)?.emojiHat; hatSprite.scale.set(flat ? 0.8 : 0.62, flat ? 0.4 : 0.62, 1); hatSprite.position.y = flat ? R + 0.08 : R + 0.2; }
   [eyeSprite, faceSprite, hatSprite].forEach((s) => (s.material.needsUpdate = true));
-  pet.visible = !!e.pet; if (e.pet) { pet.material.map = emojiTexture(petById(e.pet).icon, 128); pet.material.needsUpdate = true; const big = petById(e.pet).price >= 3000; pet.scale.setScalar(big ? 0.95 : 0.75); }
+  pet.visible = !!e.pet; if (e.pet) { pet.material.map = emojiTexture(petById(e.pet).icon, 128); pet.material.needsUpdate = true; const big = petById(e.pet).price >= 40000; pet.scale.setScalar(big ? 0.95 : 0.75); }
   backSprite.visible = !!e.back; if (e.back) { backSprite.material.map = accTexture(e.back); backSprite.material.needsUpdate = true;
     placeBack(backSprite, e.back); }
   const bi = ballById(e.ball); aura.visible = !!bi.legendary; aura.material.color.setHex(bi.trail);
@@ -242,10 +242,11 @@ export function challengeLevel(day = todayStr()) {
 export function startChallenge() { const c = challengeLevel(); startLevel(c.worldId, c.lvl, { challenge: true, seed: c.seed }); }
 
 // ---- Ghost ball: replays your best run of a level next to you ----
-const GHOST_KEY = 'marblo-ghosts', GHOST_DT = 0.15, GHOST_MAX = 30;
+const GHOST_KEY = 'marblo-ghosts-2027', GHOST_DT = 0.15, GHOST_MAX = 30;
 let ghostRec = null, ghostPlay = null;
 const ghostMesh = new THREE.Mesh(new THREE.SphereGeometry(R, 20, 14), new THREE.MeshBasicMaterial({ color: 0xbfe8ff, transparent: true, opacity: 0.35, depthWrite: false }));
 ghostMesh.visible = false;
+try { localStorage.removeItem('marblo-ghosts'); } catch (e) { /* ignore */ }
 function ghostsLoad() { try { return JSON.parse(localStorage.getItem(GHOST_KEY) || '{}'); } catch (e) { return {}; } }
 function ghostStart(key) {
   ghostRec = key ? { key, pts: [] } : null; ghostPlay = null; ghostMesh.visible = false;
@@ -287,7 +288,7 @@ export function startEndless(worldId, opts = {}) {
   initAudio();
   clearWorld(); ghostStart(null);
   S.challenge = false; S.tour = !!opts.tour;
-  S.worldId = worldId; S.endless = true; S.level = { speed: 7.5, icy: worldId === 'ice', boss: false, theme: worldId };
+  S.worldId = worldId; S.endless = true; S.level = { speed: 7.5, icy: baseWorld(worldId) === 'ice', boss: false, theme: worldId };
   setupEnv(worldId);
   S.gen = endlessGen(worldId, S.tour ? weekId() * 7919 + 17 : undefined);
   appendChunk(); appendChunk();
@@ -447,7 +448,7 @@ function completeLevel() {
   const stars = 1 + (ratio >= 0.5 ? 1 : 0) + (ratio >= 0.8 && S.lostLives === 0 ? 1 : 0);
   const fin = S.contents[0].finish, dx = fin ? ball.position.x - fin.position.x : 0;
   const lane = dx < -1.15 ? 0 : dx > 1.15 ? 2 : 1, gateMult = S.contents[0].gates[lane] || 1;
-  let bonus = Math.round((L.boss ? 120 : 20) * gateMult * (replay ? 0.5 : 1));
+  let bonus = Math.round(10 * gateMult * (replay ? 0.5 : 1)); // about 500 coins per 6 levels in total
   // Offline: each level pays coins only once (the first offline finish). Online play is not limited.
   let offlineNoCoins = false;
   if (!isOnline()) {
@@ -675,7 +676,7 @@ function updatePlay(dt, slow) {
   bp.z -= speed * dt;
 
   // Steering
-  const icy = (L.icy || S.worldId === 'ice' || (S.seg && S.seg.type === 'ice')) && S.onGround;
+  const icy = (L.icy || baseWorld(S.worldId) === 'ice' || (S.seg && S.seg.type === 'ice')) && S.onGround;
   // reverse zones mirror the steering; conveyor belts speed you up or slow you down
   let zone = null;
   for (const s of allSegs()) if ((s.reverse || s.belt) && bp.z <= s.z0 && bp.z >= s.z1) { zone = s; break; }

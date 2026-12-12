@@ -130,7 +130,7 @@ export function freeCoinsLeft() {
   return ADS.freeCoinsPerDay - save.ads.coinsCount;
 }
 // coins for one shop video: grows with how far the player got (200 at the start, up to 600)
-export function adCoinAmount() { return Math.min(100, ADS.freeCoins + Math.floor(maxGlobalLevel() / 3)); }
+export function adCoinAmount() { return ADS.freeCoins; }
 export function useFreeCoins() { freeCoinsLeft(); save.ads.coinsCount++; persist(); }
 
 // Browser-only stand-in so every ad button can be tried on a computer.
