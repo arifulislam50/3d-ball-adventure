@@ -631,7 +631,7 @@ export function showComplete(o) {
     else { ad.disabled = false; adFail(); }
   };
   skipInterstitial = false; levelAdPending = true;
-  if (o.offlineNoCoins) $('completeText').innerHTML += `<br>📶 ${esc(t('offlineCoinsDone'))}`;
+  if (o.offline) $('completeText').innerHTML = `📶 ${esc(t('offlineCoinsDone'))}`;
   if (o.worldWaiting) setTimeout(() => popup('📶', t('noNetTitle'), esc(t('worldWaiting'))), 1500);
   if (o.newWorld) { const nw = worldById(o.newWorld); setTimeout(() => popup(nw.icon, t('worldOpened'), tName(nw.name)), 1500); }
   $('nextBtn').classList.toggle('hidden', !!o.challenge);
@@ -639,6 +639,8 @@ export function showComplete(o) {
   $('nextBtn').onclick = () => leaveComplete(() => {
     api.sfx.click();
     if (o.challenge) { goMenu(); return; }
+    // offline: only levels that are already open can be played
+    if (!isOnline() && (lastInWorld ? !(nextW && ownsWorld(nextW.id)) : prog(o.worldId).unlocked < o.lvl + 1)) { api.sfx.error(); popup('📶', t('noNetTitle'), esc(t('worldWaiting'))); return; }
     if (!lastInWorld) return api.startLevel(o.worldId, o.lvl + 1);
     if (nextW && ownsWorld(nextW.id)) return api.startLevel(nextW.id, prog(nextW.id).unlocked);
     if (nextW) { goMenu(); selWorld = nextW.id; buildLevels(); showPanel('levelsPanel'); return; }
@@ -715,7 +717,13 @@ export function init(a) {
   click('levelsBtn', () => { selWorld = ownsWorld(save.lastWorld) ? save.lastWorld : 'meadow'; buildLevels(); showPanel('levelsPanel'); });
   click('shopBtn', () => { buildShop(); showPanel('shopPanel'); api.previewActive(true); markDot('shop'); markSeen(); });
   click('profileBtn', () => { buildProfile(); showPanel('profilePanel'); });
-  click('profShare', () => { const p = save.profile; doShareText(t('profileShare', { name: p.name || 'Player', lvl: p.level, title: t(TITLES.find((x) => x.id === p.title)?.key || 'ti_rookie'), lv: save.stats.levels, coins: save.stats.coins, run: save.stats.endlessBest })); });
+  click('profShare', async () => {
+    const p = save.profile, title = t(TITLES.find((x) => x.id === p.title)?.key || 'ti_rookie');
+    const text = t('profileShare', { name: p.name || 'Player', lvl: p.level, title, lv: save.stats.levels, coins: save.stats.coins, run: save.stats.endlessBest });
+    // profile card picture (own gallery photo, or the equipped ball) + the text as caption
+    const img = await makeScoreImage({ big: `LV ${p.level}`, sub: `${title} · ${save.stats.levels} levels · ${save.stats.endlessBest || 0} m`, ballSrc: p.photo || api.ballThumb(save.equip.ball), name: p.name || 'Player', round: !!p.photo });
+    const r = await shareImage(img, text); if (r === 'copied') message('📋 ✔');
+  });
   $('profName').addEventListener('change', () => { save.profile.name = $('profName').value.trim().slice(0, 16); persist(); if (Cloud.cloud.user && isOnline()) Cloud.push().catch(() => {}); });
   click('profNameEdit', () => { const i = $('profName'); i.focus(); i.select(); });
   click('profAvatarWrap', () => $('photoInput').click());

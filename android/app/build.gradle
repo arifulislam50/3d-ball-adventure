@@ -12,7 +12,7 @@ android {
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNum
-        versionName "1.0.${buildNum}"
+        versionName (System.getenv("PROJECT_VERSION_NAME") ?: "1.0.${buildNum}")
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // phones only (ARM); drops emulator-only x86 libraries
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }

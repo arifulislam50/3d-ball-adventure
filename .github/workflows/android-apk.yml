@@ -21,6 +21,11 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v5
 
+      # Optional fixed version name (release-version.txt, e.g. 1.0.36). versionCode always goes up.
+      - name: Version name
+        run: |
+          if [ -f release-version.txt ]; then echo "PROJECT_VERSION_NAME=$(tr -d ' \n' < release-version.txt)" >> "$GITHUB_ENV"; fi
+
       - name: Set up Node.js
         uses: actions/setup-node@v5
         with:
@@ -93,7 +98,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v1.0.${{ github.run_number }}"
+          TAG="v${PROJECT_VERSION_NAME:-1.0.${{ github.run_number }}}"
+          gh release delete "$TAG" --cleanup-tag -y 2>/dev/null || true
           FILES="out/marblo.apk"; [ -f out/marblo.aab ] && FILES="$FILES out/marblo.aab"
           gh release create "$TAG" $FILES \
             --title "Marblo $TAG" \

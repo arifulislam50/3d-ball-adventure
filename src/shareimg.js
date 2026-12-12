@@ -8,7 +8,7 @@ const native = Capacitor.isNativePlatform();
 const loadImg = (src) => new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = src; });
 
 // big: main line (e.g. "2450 m"), sub: small line, ballSrc: data URL of the ball picture
-export async function makeScoreImage({ big, sub, ballSrc, name }) {
+export async function makeScoreImage({ big, sub, ballSrc, name, round }) {
   const W = 1080, c = document.createElement('canvas'); c.width = W; c.height = W;
   const g = c.getContext('2d');
   const bg = g.createLinearGradient(0, 0, 0, W); bg.addColorStop(0, '#3a8cff'); bg.addColorStop(1, '#1b3b8f');
@@ -22,7 +22,10 @@ export async function makeScoreImage({ big, sub, ballSrc, name }) {
   g.fillText(GAME.name.toUpperCase(), W / 2, 170);
   g.font = '800 40px system-ui, sans-serif'; g.fillStyle = '#ffd23a'; g.fillText(GAME.subtitle.toUpperCase(), W / 2, 225);
   const img = ballSrc ? await loadImg(ballSrc) : null;
-  if (img) { g.shadowOffsetY = 14; g.drawImage(img, W / 2 - 190, 280, 380, 380); }
+  if (img && round) { // profile photo: round, with a white ring
+    g.save(); g.shadowOffsetY = 14; g.fillStyle = '#fff'; g.beginPath(); g.arc(W / 2, 470, 200, 0, Math.PI * 2); g.fill(); g.restore();
+    g.save(); g.beginPath(); g.arc(W / 2, 470, 184, 0, Math.PI * 2); g.clip(); g.drawImage(img, W / 2 - 184, 286, 368, 368); g.restore();
+  } else if (img) { g.shadowOffsetY = 14; g.drawImage(img, W / 2 - 190, 280, 380, 380); }
   g.shadowOffsetY = 8; g.fillStyle = '#fff'; g.font = '900 130px system-ui, sans-serif'; g.fillText(big, W / 2, 800);
   g.font = '800 46px system-ui, sans-serif'; g.fillStyle = '#e8f1ff'; g.fillText(sub, W / 2, 875);
   if (name) { g.font = '700 38px system-ui, sans-serif'; g.fillStyle = '#ffd23a'; g.fillText('— ' + name + ' —', W / 2, 940); }

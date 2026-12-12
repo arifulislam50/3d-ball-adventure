@@ -389,9 +389,9 @@ function runOver() {
   UI.hudHide();
   if (S.endless) {
     const dist = Math.floor(S.distance), best = save.stats.endlessBest, isBest = dist > best;
+    if (!isOnline()) { S.coinsF = 0; UI.showGameOver({ endless: true, dist, best, isBest: false, coins: 0, offline: true, continues: S.continues, rares: [], tour: false, tourBest: null }); return; }
     save.stats.bestCombo = Math.max(save.stats.bestCombo || 0, S.bestCombo); track('combo', S.bestCombo);
     save.stats.endlessBest = Math.max(best, dist); track('endless', dist); if (isOnline()) xpGain(Math.floor(dist / 10));
-    if (!isOnline()) S.coinsF = 0; // offline: coins only for the first finish of a level
     const runCoins = coinsEarned();
     save.coins += runCoins; S.coinsF = 0; const rares = grantRares(); persist();
     let tourBest = null;
@@ -404,7 +404,7 @@ function runOver() {
     UI.showGameOver({ endless: true, dist, best: save.stats.endlessBest, isBest, coins: runCoins, offline: !isOnline(), continues: S.continues, rares, tour: S.tour, tourBest });
   } else {
     const key = `${S.worldId}:${S.lvl}`; FAILS[key] = (FAILS[key] || 0) + 1;
-    if (!isOnline()) S.coinsF = 0;
+    if (!isOnline()) S.coinsF = 0; // offline: no coins
     save.coins += coinsEarned(); const c = coinsEarned(); S.coinsF = 0; persist();
     UI.showGameOver({ endless: false, coins: c, continues: S.continues });
   }
@@ -446,15 +446,11 @@ function completeLevel() {
   let earned = coinsEarned();
   const ratio = S.coinTotal ? rawEarned / (S.coinTotal * coinMult() * diffMods().coins) : 1;
   const stars = 1 + (ratio >= 0.5 ? 1 : 0) + (ratio >= 0.8 && S.lostLives === 0 ? 1 : 0);
+  if (!isOnline()) return completeOffline(stars);
   const fin = S.contents[0].finish, dx = fin ? ball.position.x - fin.position.x : 0;
   const lane = dx < -1.15 ? 0 : dx > 1.15 ? 2 : 1, gateMult = S.contents[0].gates[lane] || 1;
   let bonus = Math.round(10 * gateMult * (replay ? 0.5 : 1)); // about 500 coins per 6 levels in total
-  // Offline: each level pays coins only once (the first offline finish). Online play is not limited.
-  let offlineNoCoins = false;
-  if (!isOnline()) {
-    const k = `${S.worldId}:${S.lvl}`; save.offlinePaid = save.offlinePaid || {};
-    if (save.offlinePaid[k]) { S.coinsF = 0; bonus = 0; offlineNoCoins = true; } else save.offlinePaid[k] = 1;
-  }
+  const offlineNoCoins = false;
   earned = coinsEarned();
   const p = prog(S.worldId), prev = p.stars[S.lvl] || 0;
   p.stars[S.lvl] = Math.max(prev, stars);
@@ -475,14 +471,20 @@ function completeLevel() {
   if (S.lvl >= LEVELS_PER_WORLD) {
     const nw = WORLDS[worldIndex(S.worldId) + 1];
     if (nw && !save.worlds.includes(nw.id)) {
-      if (isOnline()) { save.worlds.push(nw.id); newWorld = nw.id; }
-      else save.pendingWorld = nw.id; // opens as soon as the phone is online again
+      save.worlds.push(nw.id); newWorld = nw.id;
     }
   }
   persist();
   for (let i = 0; i < 4; i++) sparks.emit(new THREE.Vector3(ball.position.x + (i - 1.5), ball.position.y + 2, ball.position.z - 2), [0xffd23a, 0xff5a8a, 0x5ad1ff, 0x7ee37a][i], 25, 6, 1.2, 5, 1, 0.45);
   S.lastReward = earned + bonus;
   UI.showComplete({ stars, earned, bonus, gateMult, combo: S.bestCombo, collected: S.coinTotal, boss: L.boss, time, best: p.best[S.lvl], record: record && !!oldBest, worldId: S.worldId, lvl: S.lvl, rares, newWorld, offlineNoCoins, worldWaiting: !newWorld && !!save.pendingWorld && S.lvl >= LEVELS_PER_WORLD });
+}
+
+// Offline: the level can be played, but nothing is saved: no coins, no XP, no stars/time, no new level or world.
+function completeOffline(stars) {
+  S.coinsF = 0; S.lastReward = 0; persist();
+  const time = Math.round(S.time * 10) / 10, best = prog(S.worldId).best[S.lvl];
+  UI.showComplete({ stars, earned: 0, bonus: 0, gateMult: 1, combo: S.bestCombo, collected: S.coinTotal, boss: S.level.boss, time, best: best || time, record: false, worldId: S.worldId, lvl: S.lvl, rares: [], offline: true });
 }
 
 function completeChallenge() {
@@ -773,7 +775,7 @@ function updatePlay(dt, slow) {
   if (S.combo && S.time - S.lastCoinT > comboWindow()) S.combo = 0;
 
   // Hidden treasure chests (jump to grab)
-  for (const W of S.contents) for (const ch of W.chests) if (!ch.taken && ch.mesh.position.distanceTo(bp) < 1.05) {
+  for (const W of S.contents) for (const ch of W.chests) if (!ch.taken && isOnline() && ch.mesh.position.distanceTo(bp) < 1.05) {
     ch.taken = true; ch.mesh.visible = false;
     const n = Math.round((60 + Math.random() * 90) * coinMult());
     S.coinsF += n; save.stats.chests = (save.stats.chests || 0) + 1; save.chests[`${S.worldId}:${S.lvl}`] = true; track('chest'); persist();
