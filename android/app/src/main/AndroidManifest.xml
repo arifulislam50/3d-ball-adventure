@@ -26,6 +26,19 @@
             android:name="com.google.android.gms.ads.APPLICATION_ID"
             android:value="ca-app-pub-2709515252282246~5678916555" />
 
+        <!-- Meta (Facebook) SDK: only active when an App ID is provided at build time -->
+        <meta-data android:name="com.facebook.sdk.ApplicationId" android:value="@string/facebook_app_id" />
+        <meta-data android:name="com.facebook.sdk.ClientToken" android:value="@string/facebook_client_token" />
+        <meta-data android:name="com.facebook.sdk.AutoInitEnabled" android:value="${fbEnabled}" />
+        <meta-data android:name="com.facebook.sdk.AutoLogAppEventsEnabled" android:value="${fbEnabled}" />
+        <meta-data android:name="com.facebook.sdk.AdvertiserIDCollectionEnabled" android:value="${fbEnabled}" />
+        <provider
+            android:name="com.facebook.internal.FacebookInitProvider"
+            android:authorities="${applicationId}.FacebookInitProvider"
+            android:exported="false"
+            android:enabled="${fbEnabled}"
+            tools:replace="android:enabled" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"

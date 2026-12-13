@@ -17,6 +17,9 @@ jobs:
     runs-on: ubuntu-latest
     env:
       PROJECT_BUILD_NUMBER: ${{ github.run_number }}
+      # Meta (Facebook) SDK turns on only when both are set in repo Settings
+      FACEBOOK_APP_ID: ${{ vars.FACEBOOK_APP_ID }}
+      FACEBOOK_CLIENT_TOKEN: ${{ secrets.FACEBOOK_CLIENT_TOKEN }}
     steps:
       - name: Checkout source
         uses: actions/checkout@v5

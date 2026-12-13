@@ -3,6 +3,10 @@ apply plugin: 'com.android.application'
 // Build number from Codemagic (always increasing) -> Play Store versionCode
 def buildNum = (System.getenv("PROJECT_BUILD_NUMBER") ?: System.getenv("BUILD_NUMBER") ?: "1").toInteger()
 def keystorePath = System.getenv("CM_KEYSTORE_PATH")
+// Meta (Facebook) SDK: stays OFF until FACEBOOK_APP_ID and FACEBOOK_CLIENT_TOKEN are set (GitHub repo variable/secret)
+def fbAppId = (System.getenv("FACEBOOK_APP_ID") ?: "").trim()
+def fbClientToken = (System.getenv("FACEBOOK_CLIENT_TOKEN") ?: "").trim()
+def fbOn = (fbAppId && fbClientToken) ? "true" : "false"
 
 android {
     namespace = "com.arifulislam50.marblo"
@@ -13,6 +17,9 @@ android {
         targetSdkVersion rootProject.ext.targetSdkVersion
         versionCode buildNum
         versionName (System.getenv("PROJECT_VERSION_NAME") ?: "1.0.${buildNum}")
+        resValue "string", "facebook_app_id", (fbAppId ?: "0")
+        resValue "string", "facebook_client_token", (fbClientToken ?: "none")
+        manifestPlaceholders += [fbEnabled: fbOn]
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         // phones only (ARM); drops emulator-only x86 libraries
         ndk { abiFilters 'armeabi-v7a', 'arm64-v8a' }
@@ -61,6 +68,8 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
+    // Meta (Facebook) SDK core: counts installs/app opens for Facebook ads (off without an App ID)
+    implementation 'com.facebook.android:facebook-core:18.3.0'
 }
 
 apply from: 'capacitor.build.gradle'
