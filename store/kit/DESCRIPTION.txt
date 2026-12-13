@@ -1,5 +1,5 @@
 === APP NAME (max 30) ===
-Marblo: Rolling Ball Adventure
+Marblo: Island Roll 2027
 
 === PACKAGE NAME ===
 com.smartplaystudio.marblo
